@@ -33,6 +33,15 @@
   .usa span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:600 13px "Inter",sans-serif;color:var(--text-soft)}
   .erro{margin-top:14px;padding:14px 18px;border-left:3px solid #B4500B;background:rgba(180,80,11,.07);border-radius:0 10px 10px 0;max-width:720px}
   .pre{white-space:pre-line}
+  .passos-l.ck{list-style:none;padding-left:0}
+  .ckl{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  .ckl input{margin-top:5px;width:18px;height:18px;flex:none}
+  .ckl input:checked + span{color:var(--text-dim);text-decoration:line-through}
+  .aplicar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 16px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}
+  .aplicar .sel{max-width:170px}
+  .dia-b.hoje-d h3{color:var(--blue)}
+  .tag-et{cursor:pointer;background:#fff}
+  .tag-et:hover{border-color:var(--blue);color:var(--blue)}
   details.estr{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:12px;overflow:hidden}
   details.estr summary{cursor:pointer;padding:16px 20px;list-style:none;display:flex;flex-direction:column;gap:2px}
   details.estr summary::-webkit-details-marker{display:none}
@@ -320,8 +329,8 @@
     ]
   };
 
-  var estado = { pessoas:[], ck:{}, ativa:0, modo:"j", estr:0 };
-  try{ var g = JSON.parse(localStorage.getItem(KEY) || "null"); if(g){ estado = g; if(!estado.ck) estado.ck = {}; if(!estado.modo) estado.modo = "j"; if(!estado.estr) estado.estr = 0; } }catch(e){}
+  var estado = { pessoas:[], ck:{}, ativa:0, modo:"j", estr:0, plano:[], sp:{}, paraE:"", abrirK:null };
+  try{ var g = JSON.parse(localStorage.getItem(KEY) || "null"); if(g){ estado = g; if(!estado.ck) estado.ck = {}; if(!estado.modo) estado.modo = "j"; if(!estado.estr) estado.estr = 0; if(!estado.plano) estado.plano = []; if(!estado.sp) estado.sp = {}; } }catch(e){}
   function gravar(){ try{ localStorage.setItem(KEY, JSON.stringify(estado)); }catch(e){} }
   function hojeStr(){ var d = new Date(); return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
   function somar(dias){ var d = new Date(); d.setDate(d.getDate()+dias); return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
@@ -449,7 +458,9 @@
   var elMo = document.getElementById("modos");
   function desenharModos(){
     elMo.innerHTML = "";
-    [["j","Jornada · 9 etapas"],["e","Estratégias · 7 aulas"]].forEach(function(m){
+    var hojeI = (new Date().getDay() + 6) % 7;
+    var pend = estado.plano.filter(function(x){ return x.dia === hojeI && !x.feito; }).length;
+    [["j","Jornada · 9 etapas"],["e","Estratégias · 7 aulas"],["s","Minha semana" + (pend ? " · " + pend + " hoje" : "")]].forEach(function(m){
       var b = document.createElement("button"); b.type = "button"; b.className = "btn small" + (estado.modo === m[0] ? "" : " off"); b.textContent = m[1];
       b.addEventListener("click", function(){ estado.modo = m[0]; gravar(); desenhar(); });
       elMo.appendChild(b);
@@ -465,8 +476,8 @@
     });
     var a = ESTR[estado.estr];
     var h = "<h2>" + (estado.estr+1) + " · " + esc(a.t) + "</h2><p class='obj'>" + esc(a.obj) + "</p>";
-    h += "<div class='usa'><span>Usa nas etapas:</span>" + a.usa.map(function(u){ return "<span>" + esc(u) + "</span>"; }).join("") + "</div>";
-    h += "<div class='bloco'><h3>Estratégias prontas a aplicar</h3><p class='nota' style='margin-bottom:10px'>Abra uma estratégia, siga os passos e copie o modelo.</p><div id='estrat'></div></div>";
+    h += "<div class='usa'><span>Ferramentas desta aula:</span>" + a.usa.map(function(u){ return "<span class='tag-et' data-et='" + (parseInt(u, 10) - 1) + "' role='button' tabindex='0'>" + esc(u) + "</span>"; }).join("") + "</div>";
+    h += "<div class='bloco'><h3>Estratégias prontas a aplicar</h3><p class='nota' style='margin-bottom:10px'>Abra uma estratégia, marque os passos à medida que os faz, copie o modelo e junte-a à sua semana.</p><div class='para'><label for='sp2' style='margin:0'>Aplicar a:</label><select class='sel' id='sp2'></select></div><div id='estrat'></div></div>";
     h += "<div class='bloco'><h3>Base da aula</h3><ol class='passos-l'>" + a.passos.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol><div class='erro'><b>Erro comum.</b> " + esc(a.erro) + "</div></div>";
     if(a.ltv){
       h += "<div class='bloco'><h3>Calculadora de LTV</h3><p class='nota' style='margin-bottom:12px'>Os valores abaixo são só um exemplo. Troque pelos seus.</p><div class='calc'>" +
@@ -498,23 +509,57 @@
       };
       document.getElementById("i1").addEventListener("input", ci); ci();
     }
+    Array.prototype.forEach.call(elPn.querySelectorAll("[data-et]"), function(t){
+      t.addEventListener("click", function(){ irEtapa(parseInt(t.getAttribute("data-et"), 10)); });
+    });
+    var sp2 = document.getElementById("sp2");
+    sp2.innerHTML = "<option value=''>Sem nome (usar [nome])</option>" + estado.pessoas.map(function(p){ return "<option value='" + p.id + "'>" + esc(p.nome) + "</option>"; }).join("");
+    sp2.value = estado.paraE || "";
+    var pesE = estado.pessoas.filter(function(p){ return p.id === estado.paraE; })[0];
+    if(!pesE){ sp2.value = ""; }
+    sp2.addEventListener("change", function(){ estado.paraE = sp2.value; gravar(); desenhar(); });
+    var DIAS = ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+    var hojeI = (new Date().getDay() + 6) % 7;
     var es = document.getElementById("estrat");
+    var aberta = (estado.abrirK != null) ? estado.abrirK : 0;
     (ESTRAT[estado.estr] || []).forEach(function(x, k){
-      var d = document.createElement("details"); d.className = "estr"; if(k === 0) d.open = true;
+      var key = estado.estr + "-" + k;
+      var d = document.createElement("details"); d.className = "estr"; if(k === aberta) d.open = true;
       var sm = document.createElement("summary"); sm.innerHTML = "<b>" + esc(x.n) + "</b><span>" + esc(x.o) + "</span>"; d.appendChild(sm);
       var corpo = document.createElement("div"); corpo.className = "estr-c";
-      corpo.innerHTML = "<ol class='passos-l'>" + x.p.map(function(t){ return "<li>" + esc(t).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>") + "</li>"; }).join("") + "</ol><div class='estr-k'><b>Como medir:</b> " + esc(x.k) + "</div>";
+      corpo.innerHTML = "<ol class='passos-l ck'>" + x.p.map(function(t, i){ var kk = key + "-" + i; return "<li><label class='ckl'><input type='checkbox' data-sp='" + kk + "'" + (estado.sp[kk] ? " checked" : "") + "><span>" + esc(t).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>") + "</span></label></li>"; }).join("") + "</ol><div class='estr-k'><b>Como medir:</b> " + esc(x.k) + "</div>" +
+        "<div class='aplicar'><select class='sel dia'>" + DIAS.map(function(n, i){ return "<option value='" + i + "'" + (i === hojeI ? " selected" : "") + ">" + n + "</option>"; }).join("") + "</select><button type='button' class='btn small add'>Adicionar à minha semana</button><button type='button' class='btn ghost small abrir'>Abrir a ferramenta</button></div>";
+      Array.prototype.forEach.call(corpo.querySelectorAll("[data-sp]"), function(c){
+        c.addEventListener("change", function(){ estado.sp[c.getAttribute("data-sp")] = c.checked; gravar(); });
+      });
+      var add = corpo.querySelector(".add");
+      add.addEventListener("click", function(){
+        var dia = parseInt(corpo.querySelector(".dia").value, 10);
+        var ja = estado.plano.some(function(z){ return z.a === estado.estr && z.k === k && z.dia === dia; });
+        if(!ja) estado.plano.push({ id:id(), a:estado.estr, k:k, dia:dia, feito:false });
+        gravar(); desenharModos();
+        add.textContent = ja ? "Já está em " + DIAS[dia] : "Adicionado a " + DIAS[dia]; add.classList.add("feito");
+        setTimeout(function(){ add.textContent = "Adicionar à minha semana"; add.classList.remove("feito"); }, 1800);
+      });
+      corpo.querySelector(".abrir").addEventListener("click", function(){ irEtapa(parseInt(a_usa(), 10) - 1); });
       x.m.forEach(function(m){
-        var texto = m.replace(/\{nome\}/g, "[nome]");
+        var texto = m.replace(/\{nome\}/g, pesE ? pesE.nome : "[nome]");
         var b = document.createElement("div"); b.className = "balao";
         var pp = document.createElement("p"); pp.className = "pre"; pp.innerHTML = esc(texto).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>");
         var ac = document.createElement("div"); ac.className = "acoes";
         var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn ghost small copiar"; bt.textContent = "Copiar modelo";
         bt.addEventListener("click", function(){ copiar(texto, bt); });
-        ac.appendChild(bt); b.appendChild(pp); b.appendChild(ac); corpo.appendChild(b);
+        ac.appendChild(bt);
+        if(pesE && soDigitos(pesE.tel)){
+          var wa = document.createElement("a"); wa.className = "btn small"; wa.target = "_blank"; wa.rel = "noopener"; wa.textContent = "WhatsApp";
+          wa.href = "https://wa.me/" + soDigitos(pesE.tel) + "?text=" + encodeURIComponent(texto); ac.appendChild(wa);
+        }
+        b.appendChild(pp); b.appendChild(ac); corpo.appendChild(b);
       });
       d.appendChild(corpo); es.appendChild(d);
     });
+    estado.abrirK = null;
+    function a_usa(){ return ESTR[estado.estr].usa[0]; }
     var lm = document.getElementById("lm");
     a.msgs.forEach(function(m){
       var texto = m.replace(/\{nome\}/g, "[nome]");
@@ -527,8 +572,47 @@
     });
   }
 
+  function irEtapa(i){
+    estado.modo = "j"; estado.ativa = i; paraId = ""; gravar(); desenhar();
+    window.scrollTo({ top: elPn.offsetTop - 20, behavior: "smooth" });
+  }
+  var DIAS_S = ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+  function desenharSemana(){
+    elEt.innerHTML = "";
+    var hoje = (new Date().getDay() + 6) % 7;
+    var h = "<h2>Minha semana</h2><p class='obj'>As estratégias que escolheu para cada dia. Marque como feitas à medida que as aplica. Para juntar mais, abra uma estratégia e toque em «Adicionar à minha semana».</p>" +
+      "<div class='acoes' style='margin-top:12px'><button type='button' class='btn small' id='sug'>Montar uma semana sugerida</button><button type='button' class='btn ghost small' id='lim'>Limpar a semana</button></div>";
+    DIAS_S.forEach(function(d, i){ h += "<div class='bloco dia-b" + (i === hoje ? " hoje-d" : "") + "'><h3>" + d + (i === hoje ? " · hoje" : "") + "</h3><div id='dia" + i + "'></div></div>"; });
+    elPn.innerHTML = h;
+    document.getElementById("sug").addEventListener("click", function(){
+      [[0,0,0],[2,1,0],[2,0,1],[3,0,1],[2,2,2],[0,1,3],[5,0,4],[6,0,4],[3,2,5]].forEach(function(t){
+        if(!estado.plano.some(function(z){ return z.a === t[0] && z.k === t[1] && z.dia === t[2]; })) estado.plano.push({ id:id(), a:t[0], k:t[1], dia:t[2], feito:false });
+      });
+      gravar(); desenhar();
+    });
+    document.getElementById("lim").addEventListener("click", function(){ if(confirm("Limpar todas as estratégias da semana?")){ estado.plano = []; gravar(); desenhar(); } });
+    DIAS_S.forEach(function(d, i){
+      var box = document.getElementById("dia" + i);
+      var its = estado.plano.filter(function(z){ return z.dia === i; });
+      if(!its.length){ box.innerHTML = "<div class='vazio'>Nada marcado para este dia.</div>"; return; }
+      its.forEach(function(z){
+        var x = ESTRAT[z.a][z.k];
+        var row = document.createElement("div"); row.className = "pess";
+        row.innerHTML = "<label class='ckl'><input type='checkbox'" + (z.feito ? " checked" : "") + "><span><b>" + esc(x.n) + "</b><br><span class='ds'>" + esc(ESTR[z.a].n) + " · " + esc(x.o) + "</span></span></label>";
+        row.querySelector("input").addEventListener("change", function(ev){ z.feito = ev.target.checked; gravar(); desenharModos(); });
+        var ac = document.createElement("div"); ac.className = "acoes";
+        var ab = document.createElement("button"); ab.type = "button"; ab.className = "btn small"; ab.textContent = "Abrir";
+        ab.addEventListener("click", function(){ estado.modo = "e"; estado.estr = z.a; estado.abrirK = z.k; gravar(); desenhar(); window.scrollTo({ top: elPn.offsetTop - 20, behavior: "smooth" }); });
+        var rm = document.createElement("button"); rm.type = "button"; rm.className = "btn ghost small"; rm.textContent = "Remover";
+        rm.addEventListener("click", function(){ estado.plano = estado.plano.filter(function(q){ return q.id !== z.id; }); gravar(); desenhar(); });
+        ac.appendChild(ab); ac.appendChild(rm); row.appendChild(ac); box.appendChild(row);
+      });
+    });
+  }
+
   function desenhar(){
     desenharModos();
+    if(estado.modo === "s"){ desenharSemana(); return; }
     if(estado.modo === "e"){ desenharEstr(); return; }
     desenharEtapas();
     if(estado.ativa === 99) desenharHoje(); else desenharEtapa();
