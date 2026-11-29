@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <script src="/tracking.js" defer></script>
-<title>As 7 ferramentas · Kit Agenda Cheia</title>
+<title>As 9 ferramentas · Kit Agenda Cheia</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -15,12 +15,14 @@
 <link rel="stylesheet" href="/kit-precificacao/kit.css">
 <meta name="theme-color" content="#FFFFFF">
 <style>
-  .etapas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:28px}
+  .etapas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:28px}
   .et{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 8px;text-align:center;cursor:pointer;font:600 13px/1.25 "Inter",sans-serif;color:var(--text)}
   .et b{display:block;font:800 20px/1 var(--display);margin-bottom:4px}
   .et small{display:block;font-weight:500;color:var(--text-soft);font-size:11px;margin-top:3px}
   .et.on{border-color:var(--blue);background:rgba(31,99,201,.07);box-shadow:0 0 0 1px var(--blue)}
   .et.hoje b{color:#B4500B}
+  .video{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;max-width:860px}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .painel{margin-top:28px}
   .painel h2{font:800 26px/1.15 var(--display);margin-bottom:6px}
   .painel .obj{color:var(--text-soft);max-width:680px;margin-bottom:6px}
@@ -48,7 +50,7 @@
   .link-grande{display:inline-block;margin-top:8px}
   .rodape-ferr{margin-top:40px;display:flex;gap:10px;flex-wrap:wrap}
   @media (max-width:860px){
-    .etapas{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .etapas{grid-template-columns:repeat(2,minmax(0,1fr))}
     .form{grid-template-columns:1fr 1fr}
     .pess,.balao{grid-template-columns:1fr}
   }
@@ -65,10 +67,16 @@
 <main>
   <div class="wrap">
     <div class="hero">
-      <div class="eyebrow">Kit Agenda Cheia · As 7 ferramentas</div>
+      <div class="eyebrow">Kit Agenda Cheia · As 9 ferramentas</div>
       <h1>Nunca mais fique sem clientes.</h1>
       <p>Uma ferramenta para cada etapa da jornada, da captação ao pós-venda. Regista cada pessoa, vê quem tem de contactar hoje e copia a mensagem certa. Tudo fica guardado só neste aparelho.</p>
     </div>
+
+    <section class="bloco" id="workshop" style="margin-top:28px">
+      <h3>Gravação do workshop</h3>
+      <p class="nota" style="margin-bottom:12px">Veja primeiro. Depois use as ferramentas abaixo.</p>
+      <div class="video"><iframe src="https://www.youtube.com/embed/bGsCd5ijZcM" title="Gravação do workshop" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+    </section>
 
     <div class="etapas" id="etapas"></div>
     <div class="painel" id="painel"></div>
@@ -104,6 +112,14 @@
         "Olá, {nome}! Vi que me segue há algum tempo. Já pensou em marcar [serviço]? Tenho horários livres esta semana.",
         "Olá, {nome}! Trabalho com [serviço] aqui em [zona]. Gostava de lhe oferecer [uma avaliação ou uma experiência] para conhecer o meu trabalho. Quando lhe dava jeito?",
         "Olá, {nome}! Vi que está a [situação, ex.: preparar um evento]. Se quiser, ajudo-a com [serviço]. Quer que lhe guarde um horário?" ] },
+    { n:"Qualificação", obj:"Perceber se a pessoa tem o problema, a vontade e a possibilidade, antes de propor o que quer que seja. Primeiro qualificar, depois nutrir, depois vender.", dias:1,
+      acoes:["Fazer 3 perguntas: o que procura, para quando, o que já tentou","Escrever a resposta na nota da pessoa","Só avançar quando souber o que ela precisa","Se não for para si, indicar com educação e fechar a conversa"],
+      msgs:[
+        "Olá, {nome}! Para lhe indicar o mais adequado, posso fazer-lhe 3 perguntas rápidas? Primeira: o que procura neste momento?",
+        "Obrigada, {nome}. E para quando gostava de ter isto resolvido?",
+        "Já experimentou [alternativa] antes? O que gostou e o que não gostou?",
+        "{nome}, pelo que me contou, o mais indicado para si é [serviço]. Quer que lhe explique como funciona?",
+        "Percebo, {nome}. Neste momento talvez não seja o ideal para si, mas se mudar de ideias é só dizer." ] },
     { n:"Nutrição", obj:"Aquecer quem ainda não está pronta. Dar valor antes de pedir a marcação, para que a confiança cresça.", dias:4,
       acoes:["Enviar 1 dica útil por semana a quem ainda não marcou","Mostrar 1 resultado real por semana (com autorização da cliente)","Perguntar o que mais a incomoda, para indicar o serviço certo"],
       msgs:[
@@ -140,7 +156,15 @@
         "Olá, {nome}! Passaram uns dias. Está tudo a correr bem? Se houver algo a corrigir, diga-me.",
         "{nome}, ficaria muito agradecida se pudesse deixar uma avaliação sobre o seu atendimento: [link]. Ajuda-me muito.",
         "Já podemos marcar a próxima, {nome}? Tenho [dia] às [hora].",
-        "Se conhecer alguém que goste de [serviço], pode indicar-me. Fico muito agradecida." ] }
+        "Se conhecer alguém que goste de [serviço], pode indicar-me. Fico muito agradecida." ] },
+    { n:"Fidelização", obj:"Manter a cliente por perto depois do pós-venda, para voltar, indicar e comprar mais vezes. Uma cliente que fica vale mais do que uma nova.", dias:7,
+      acoes:["Marcar a próxima visita antes de ela sair","Contactar as clientes ativas a cada 4 a 6 semanas","Listar as suas melhores clientes e tratá-las primeiro","Agradecer sempre e pedir indicações"],
+      msgs:[
+        "Olá, {nome}! Já passaram [número] semanas desde o seu último atendimento. Quer que lhe guarde a próxima marcação?",
+        "{nome}, queria agradecer-lhe a confiança. Como é uma das minhas clientes de sempre, quero avisá-la primeiro de [novidade].",
+        "Olá, {nome}! Passei a fazer [serviço novo] e lembrei-me de si. Quer experimentar na próxima vez?",
+        "{nome}, se uma amiga sua quiser conhecer o meu trabalho, diga-lhe para me escrever e mencionar o seu nome. Fico muito agradecida.",
+        "Parabéns, {nome}! Desejo-lhe um dia lindo. Se quiser comemorar com [serviço], tenho [dia] livre." ] }
   ];
 
   var estado = { pessoas:[], ck:{}, ativa:0 };
