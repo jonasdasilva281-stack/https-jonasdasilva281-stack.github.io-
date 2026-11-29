@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script src="/tracking.js" defer></script>
+<title>As 7 ferramentas · Kit Agenda Cheia</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/kit-precificacao/kit.css">
+<meta name="theme-color" content="#FFFFFF">
+<style>
+  .etapas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:28px}
+  .et{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 8px;text-align:center;cursor:pointer;font:600 13px/1.25 "Inter",sans-serif;color:var(--text)}
+  .et b{display:block;font:800 20px/1 var(--display);margin-bottom:4px}
+  .et small{display:block;font-weight:500;color:var(--text-soft);font-size:11px;margin-top:3px}
+  .et.on{border-color:var(--blue);background:rgba(31,99,201,.07);box-shadow:0 0 0 1px var(--blue)}
+  .et.hoje b{color:#B4500B}
+  .painel{margin-top:28px}
+  .painel h2{font:800 26px/1.15 var(--display);margin-bottom:6px}
+  .painel .obj{color:var(--text-soft);max-width:680px;margin-bottom:6px}
+  .bloco{margin-top:34px}
+  .bloco h3{font:800 18px/1.2 var(--display);margin-bottom:12px}
+  .form{display:grid;grid-template-columns:1.3fr 1.1fr 1.6fr 1fr auto;gap:10px;align-items:end}
+  .form input[type=date],.sel{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:500 15px "Inter",sans-serif;background:#fff;color:var(--text)}
+  .pess{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+  .pess:last-child{border-bottom:1px solid var(--line)}
+  .pess .nm{font-weight:700}
+  .pess .ds{color:var(--text-soft);font-size:14px}
+  .pess .atraso{color:#B4500B;font-weight:700}
+  .acoes{display:flex;flex-wrap:wrap;gap:8px}
+  .vazio{color:var(--text-dim);padding:14px 0}
+  .para{display:flex;gap:10px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+  .para .sel{max-width:320px}
+  .balao{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+  .balao:last-child{border-bottom:1px solid var(--line)}
+  .balao p{font-size:16px;max-width:640px}
+  .balao mark{background:rgba(31,99,201,.14);border-radius:4px;padding:0 4px}
+  .copiar.feito{background:#2E8B57;border-color:#2E8B57;color:#fff}
+  .lista-ck{list-style:none;padding:0;margin:0}
+  .lista-ck li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line-soft)}
+  .lista-ck input{margin-top:5px;width:18px;height:18px}
+  .link-grande{display:inline-block;margin-top:8px}
+  .rodape-ferr{margin-top:40px;display:flex;gap:10px;flex-wrap:wrap}
+  @media (max-width:860px){
+    .etapas{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .form{grid-template-columns:1fr 1fr}
+    .pess,.balao{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body class="claro">
+<header>
+  <div class="wrap">
+    <a class="brand" href="https://hubadvance.pt/"><img src="/logo-advance.png" alt="Advance" width="30" height="30"><span>Advance Lab</span></a>
+    <a class="voltar" href="/kit-agenda-cheia/obrigado/">&larr; Voltar ao Kit</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div class="eyebrow">Kit Agenda Cheia · As 7 ferramentas</div>
+      <h1>Nunca mais fique sem clientes.</h1>
+      <p>Uma ferramenta para cada etapa da jornada, da captação ao pós-venda. Regista cada pessoa, vê quem tem de contactar hoje e copia a mensagem certa. Tudo fica guardado só neste aparelho.</p>
+    </div>
+
+    <div class="etapas" id="etapas"></div>
+    <div class="painel" id="painel"></div>
+    <div class="rodape-ferr">
+      <button type="button" class="btn ghost small" id="csv">Descarregar a minha lista (CSV)</button>
+      <a class="btn ghost small" href="/kit-precificacao/agenda-cheia/Kit-Agenda-Cheia-k7m2.pdf" target="_blank" rel="noopener">Abrir o guia em PDF</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="ano"></span> Advance Lab · Jonas da Silva e Rafa Mendonça</span>
+    <span>Desenvolvido por <a href="https://hubadvance.pt/solutions/">Hub Advance Solutions</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var KEY = "agenda_cheia_ferr_v1";
+  var ETAPAS = [
+    { n:"Captação", obj:"Atrair gente nova. O objetivo é que alguém levante a mão: comente, responda a um story ou mande mensagem.", dias:1,
+      acoes:["Publicar 1 conteúdo por dia (use o Ideias Prontas)","Fazer 4 stories por dia, com uma pergunta ou enquete","Usar 1 palavra para comentar em cada post (ex.: AGENDA)","Responder a todos os comentários e mensagens no mesmo dia","Registar aqui cada pessoa nova que levantou a mão"],
+      link:{t:"Abrir o Ideias Prontas", u:"/ideias-prontas/"},
+      msgs:[
+        "Olá, {nome}! Vi o seu comentário e já lhe envio o que pediu. Posso perguntar-lhe: trabalha em que área, ou o que procura?",
+        "Obrigada por pedir, {nome}! Aqui está: [link]. Se tiver alguma dúvida, diga-me.",
+        "Olá, {nome}! Obrigada por responder ao meu story. Está a pensar em marcar alguma coisa, ou foi só curiosidade?" ] },
+    { n:"Prospeção", obj:"Procurar quem pode ser cliente e dar o primeiro passo. Não espere que venham todas ter consigo.", dias:2,
+      acoes:["Listar 10 pessoas por semana: seguidoras que nunca marcaram, indicações, vizinhas, colegas","Enviar uma mensagem de cada vez, nunca em grupo","Registar aqui quem já contactou e quando voltar a escrever"],
+      msgs:[
+        "Olá, {nome}! A [nome de quem indicou] falou-me de si e disse que gostava de [serviço]. Posso contar-lhe como trabalho, sem compromisso?",
+        "Olá, {nome}! Vi que me segue há algum tempo. Já pensou em marcar [serviço]? Tenho horários livres esta semana.",
+        "Olá, {nome}! Trabalho com [serviço] aqui em [zona]. Gostava de lhe oferecer [uma avaliação ou uma experiência] para conhecer o meu trabalho. Quando lhe dava jeito?",
+        "Olá, {nome}! Vi que está a [situação, ex.: preparar um evento]. Se quiser, ajudo-a com [serviço]. Quer que lhe guarde um horário?" ] },
+    { n:"Nutrição", obj:"Aquecer quem ainda não está pronta. Dar valor antes de pedir a marcação, para que a confiança cresça.", dias:4,
+      acoes:["Enviar 1 dica útil por semana a quem ainda não marcou","Mostrar 1 resultado real por semana (com autorização da cliente)","Perguntar o que mais a incomoda, para indicar o serviço certo"],
+      msgs:[
+        "Olá, {nome}! Lembrei-me de si: [dica útil em 1 linha sobre o serviço]. Se quiser, explico-lhe melhor.",
+        "Olá, {nome}! Fiz este trabalho esta semana e lembrei-me do que me disse. Veja: [foto]. O que acha?",
+        "Olá, {nome}! Posso perguntar-lhe uma coisa? O que mais a incomoda hoje em [área]? Pergunto para lhe indicar o mais adequado.",
+        "Olá, {nome}! Hoje mostrei nos stories como preparo o espaço antes de cada cliente. Se quiser ver, diga-me e envio-lhe." ] },
+    { n:"Acompanhar o lead", obj:"Seguir quem já respondeu e ainda não marcou. A maioria das marcações perde-se por falta de seguimento, não por falta de interesse.", dias:2,
+      acoes:["Escrever de novo ao fim de 1 dia, 3 dias e 7 dias, se não responderem","Propor sempre um dia e uma hora concretos","Registar a data do próximo contacto para não se esquecer"],
+      msgs:[
+        "Olá, {nome}! Só passo para ver se recebeu a minha mensagem. Se tiver alguma dúvida, diga-me.",
+        "Olá, {nome}! Tenho [dia] às [hora] livre. Quer que lhe guarde?",
+        "Olá, {nome}! Estou a organizar a agenda da próxima semana. Quer que lhe reserve um horário, ou prefere que falemos mais tarde?",
+        "Claro, {nome}! Posso ligar-lhe [dia] para tirar as dúvidas?" ] },
+    { n:"Venda", obj:"Fechar a marcação. Proposta clara, duas opções de horário e confirmação por escrito.", dias:1,
+      acoes:["Propor o serviço certo, com o tempo e o que inclui","Dar sempre 2 opções de horário","Pedir confirmação e enviar um lembrete no dia anterior","Para dúvidas e objeções, use os 10 scripts do guia em PDF"],
+      link:{t:"Abrir os scripts de objeções (PDF)", u:"/kit-precificacao/agenda-cheia/Kit-Agenda-Cheia-k7m2.pdf"},
+      msgs:[
+        "{nome}, para [objetivo dela], recomendo [serviço]. Demora cerca de [tempo] e inclui [o que inclui]. Tenho [dia] às [hora] ou [dia] às [hora]. Qual prefere?",
+        "Fica então marcado, {nome}: [dia] às [hora], em [local]. Pode confirmar-me com um 'combinado'? No dia anterior envio-lhe um lembrete.",
+        "Claro, {nome}. Para a ajudar a decidir, diga-me: o que a faz hesitar?",
+        "Para reservar o horário, peço [forma de reserva]. Envio-lhe os dados?" ] },
+    { n:"Remarketing", obj:"Voltar a falar com quem já conhece o seu trabalho e não marcou, ou deixou de aparecer. É a forma mais rápida de encher a agenda.", dias:3,
+      acoes:["Listar as clientes que não vêm há mais de 60 dias","Escrever primeiro sem vender: perguntar como estão","Propor um dia e uma hora","Se não responderem, fechar com educação e voltar daqui a 1 mês"],
+      msgs:[
+        "Olá, {nome}! Estava a olhar para a agenda e lembrei-me de si. Como tem estado? Tenho [dia] livre, quer que lhe guarde?",
+        "Olá, {nome}! Há umas semanas falámos sobre [serviço]. Tenho horários livres a [dia]. Ainda faz sentido para si?",
+        "Olá, {nome}! Entrou [serviço novo] e lembrei-me de si. Posso contar-lhe como funciona?",
+        "{nome}, não quero incomodar. Se deixou de fazer sentido, tudo bem. Se quiser voltar, é só dizer." ] },
+    { n:"Pós-venda", obj:"Cuidar de quem acabou de ser atendida. É aqui que nascem as marcações seguintes, as avaliações e as indicações.", dias:1,
+      acoes:["Escrever no dia 1, no dia 3 e no dia 5 depois do atendimento","Pedir avaliação quando estiver satisfeita","Propor logo a próxima marcação","Pedir uma indicação a quem ficou contente"],
+      msgs:[
+        "Olá, {nome}! Como se sente depois de [serviço]? Tem alguma dúvida sobre os cuidados a ter?",
+        "Olá, {nome}! Passaram uns dias. Está tudo a correr bem? Se houver algo a corrigir, diga-me.",
+        "{nome}, ficaria muito agradecida se pudesse deixar uma avaliação sobre o seu atendimento: [link]. Ajuda-me muito.",
+        "Já podemos marcar a próxima, {nome}? Tenho [dia] às [hora].",
+        "Se conhecer alguém que goste de [serviço], pode indicar-me. Fico muito agradecida." ] }
+  ];
+
+  var estado = { pessoas:[], ck:{}, ativa:0 };
+  try{ var g = JSON.parse(localStorage.getItem(KEY) || "null"); if(g){ estado = g; if(!estado.ck) estado.ck = {}; } }catch(e){}
+  function gravar(){ try{ localStorage.setItem(KEY, JSON.stringify(estado)); }catch(e){} }
+  function hojeStr(){ var d = new Date(); return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
+  function somar(dias){ var d = new Date(); d.setDate(d.getDate()+dias); return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function fmt(d){ if(!d) return ""; var p = d.split("-"); return p[2] + "/" + p[1]; }
+  function id(){ return "p" + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36); }
+
+  function copiar(texto, btn){
+    function ok(){ btn.textContent = "Copiado"; btn.classList.add("feito"); setTimeout(function(){ btn.textContent = "Copiar"; btn.classList.remove("feito"); }, 1600); }
+    function plano(){ var t = document.createElement("textarea"); t.value = texto; t.setAttribute("readonly",""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy"); ok(); }catch(e){} t.remove(); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(texto).then(ok, plano); } else { plano(); }
+  }
+  function soDigitos(t){ var d = String(t||"").replace(/\D/g,""); if(d.length === 9) d = "351" + d; return d; }
+
+  var elEt = document.getElementById("etapas"), elPn = document.getElementById("painel");
+  var paraId = "";
+
+  function desenharEtapas(){
+    var h = hojeStr();
+    elEt.innerHTML = "";
+    ETAPAS.forEach(function(e, i){
+      var ps = estado.pessoas.filter(function(p){ return p.etapa === i; });
+      var dev = ps.filter(function(p){ return p.proxima && p.proxima <= h; }).length;
+      var b = document.createElement("button"); b.type = "button";
+      b.className = "et" + (estado.ativa === i ? " on" : "") + (dev ? " hoje" : "");
+      b.innerHTML = "<b>" + (i+1) + "</b>" + esc(e.n) + "<small>" + ps.length + (ps.length === 1 ? " pessoa" : " pessoas") + (dev ? " · " + dev + " hoje" : "") + "</small>";
+      b.addEventListener("click", function(){ estado.ativa = i; paraId = ""; gravar(); desenhar(); });
+      elEt.appendChild(b);
+    });
+    var tot = estado.pessoas.filter(function(p){ return p.proxima && p.proxima <= h; }).length;
+    var b8 = document.createElement("button"); b8.type = "button";
+    b8.className = "et" + (estado.ativa === 99 ? " on" : "") + (tot ? " hoje" : "");
+    b8.innerHTML = "<b>Hoje</b>Contactar hoje<small>" + tot + " pessoas</small>";
+    b8.addEventListener("click", function(){ estado.ativa = 99; gravar(); desenhar(); });
+    elEt.appendChild(b8);
+  }
+
+  function linhaPessoa(p, mostrarEtapa){
+    var h = hojeStr();
+    var atrasada = p.proxima && p.proxima < h;
+    var d = document.createElement("div"); d.className = "pess";
+    var info = "<div class='nm'>" + esc(p.nome) + "</div><div class='ds'>" +
+      (mostrarEtapa ? esc(ETAPAS[p.etapa].n) + " · " : "") +
+      (p.tel ? esc(p.tel) + " · " : "") +
+      (p.proxima ? "<span class='" + (p.proxima <= h ? "atraso" : "") + "'>Próximo contacto: " + fmt(p.proxima) + (atrasada ? " (em atraso)" : "") + "</span>" : "Sem data marcada") +
+      (p.nota ? "<br>" + esc(p.nota) : "") + "</div>";
+    var l = document.createElement("div"); l.innerHTML = info; d.appendChild(l);
+    var ac = document.createElement("div"); ac.className = "acoes";
+    function botao(t, fn, ghost){ var b = document.createElement("button"); b.type = "button"; b.className = "btn small" + (ghost ? " ghost" : ""); b.textContent = t; b.addEventListener("click", fn); ac.appendChild(b); }
+    botao("Contactei", function(){ p.proxima = somar(ETAPAS[p.etapa].dias + 1); gravar(); desenhar(); }, true);
+    if(p.etapa < ETAPAS.length-1) botao("Avançar", function(){ p.etapa++; p.proxima = somar(ETAPAS[p.etapa].dias); gravar(); desenhar(); });
+    botao("Mensagens", function(){ estado.ativa = p.etapa; paraId = p.id; gravar(); desenhar(); window.scrollTo({top: elPn.offsetTop - 20, behavior:"smooth"}); }, true);
+    botao("Remover", function(){ if(confirm("Remover " + p.nome + "?")){ estado.pessoas = estado.pessoas.filter(function(x){ return x.id !== p.id; }); gravar(); desenhar(); } }, true);
+    d.appendChild(ac);
+    return d;
+  }
+
+  function desenharHoje(){
+    var h = hojeStr();
+    var ps = estado.pessoas.filter(function(p){ return p.proxima && p.proxima <= h; }).sort(function(a,b){ return a.proxima < b.proxima ? -1 : 1; });
+    var bl = "<h2>Contactar hoje</h2><p class='obj'>As pessoas com contacto marcado para hoje ou em atraso, de todas as etapas. Comece por aqui todos os dias.</p><div class='bloco' id='lh'></div>";
+    elPn.innerHTML = bl;
+    var lh = document.getElementById("lh");
+    if(!ps.length){ lh.innerHTML = "<div class='vazio'>Ninguém para contactar hoje. Adicione pessoas nas etapas 1 e 2 para a agenda não parar.</div>"; return; }
+    ps.forEach(function(p){ lh.appendChild(linhaPessoa(p, true)); });
+  }
+
+  function desenharEtapa(){
+    var i = estado.ativa, e = ETAPAS[i], h = hojeStr();
+    var html = "<h2>" + (i+1) + " · " + esc(e.n) + "</h2><p class='obj'>" + esc(e.obj) + "</p>";
+    html += "<div class='bloco'><h3>O que fazer nesta etapa</h3><ul class='lista-ck'>";
+    e.acoes.forEach(function(a, k){ var key = i + "-" + k; html += "<li><input type='checkbox' data-ck='" + key + "'" + (estado.ck[key] ? " checked" : "") + "><span>" + esc(a) + "</span></li>"; });
+    html += "</ul>" + (e.link ? "<a class='btn ghost small link-grande' href='" + e.link.u + "' target='_blank' rel='noopener'>" + esc(e.link.t) + "</a>" : "") + "</div>";
+    html += "<div class='bloco'><h3>Pessoas nesta etapa</h3><form class='form' id='f' autocomplete='off'>" +
+      "<div><label for='fn'>Nome</label><input type='text' id='fn' required placeholder='Ex.: Ana'></div>" +
+      "<div><label for='ft'>Telemóvel (opcional)</label><input type='text' id='ft' inputmode='tel' placeholder='Ex.: 912345678'></div>" +
+      "<div><label for='fo'>Nota</label><input type='text' id='fo' placeholder='Ex.: veio do post de terça'></div>" +
+      "<div><label for='fd'>Próximo contacto</label><input type='date' id='fd' value='" + somar(e.dias) + "'></div>" +
+      "<div><button class='btn small' type='submit'>Adicionar</button></div></form><div id='lp' style='margin-top:14px'></div></div>";
+    html += "<div class='bloco'><h3>Mensagens prontas</h3><div class='para'><label for='sp' style='margin:0'>Para:</label><select class='sel' id='sp'></select></div>" +
+      "<p class='nota' style='margin-bottom:8px'>Envie cada mensagem em separado. Onde estiver [entre parênteses retos], escreva o seu.</p><div id='lm'></div></div>";
+    elPn.innerHTML = html;
+
+    Array.prototype.forEach.call(elPn.querySelectorAll("[data-ck]"), function(c){
+      c.addEventListener("change", function(){ estado.ck[c.getAttribute("data-ck")] = c.checked; gravar(); });
+    });
+    document.getElementById("f").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var n = document.getElementById("fn").value.trim(); if(!n) return;
+      estado.pessoas.push({ id:id(), nome:n, tel:document.getElementById("ft").value.trim(), nota:document.getElementById("fo").value.trim(), etapa:i, proxima:document.getElementById("fd").value || "" });
+      gravar(); desenhar();
+    });
+    var ps = estado.pessoas.filter(function(p){ return p.etapa === i; });
+    var lp = document.getElementById("lp");
+    if(!ps.length) lp.innerHTML = "<div class='vazio'>Ainda ninguém nesta etapa.</div>";
+    ps.forEach(function(p){ lp.appendChild(linhaPessoa(p, false)); });
+
+    var sp = document.getElementById("sp");
+    sp.innerHTML = "<option value=''>Sem nome (usar [nome])</option>" + ps.map(function(p){ return "<option value='" + p.id + "'" + (p.id === paraId ? " selected" : "") + ">" + esc(p.nome) + "</option>"; }).join("");
+    var lm = document.getElementById("lm");
+    function msgs(){
+      var pes = estado.pessoas.filter(function(p){ return p.id === paraId; })[0];
+      lm.innerHTML = "";
+      e.msgs.forEach(function(m){
+        var texto = m.replace(/\{nome\}/g, pes ? pes.nome : "[nome]");
+        var b = document.createElement("div"); b.className = "balao";
+        var p = document.createElement("p"); p.innerHTML = esc(texto).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>");
+        var ac = document.createElement("div"); ac.className = "acoes";
+        var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn ghost small copiar"; bt.textContent = "Copiar";
+        bt.addEventListener("click", function(){ copiar(texto, bt); });
+        ac.appendChild(bt);
+        if(pes && soDigitos(pes.tel)){
+          var wa = document.createElement("a"); wa.className = "btn small"; wa.target = "_blank"; wa.rel = "noopener"; wa.textContent = "WhatsApp";
+          wa.href = "https://wa.me/" + soDigitos(pes.tel) + "?text=" + encodeURIComponent(texto);
+          ac.appendChild(wa);
+        }
+        b.appendChild(p); b.appendChild(ac); lm.appendChild(b);
+      });
+    }
+    sp.addEventListener("change", function(){ paraId = sp.value; msgs(); });
+    msgs();
+  }
+
+  function desenhar(){
+    desenharEtapas();
+    if(estado.ativa === 99) desenharHoje(); else desenharEtapa();
+  }
+
+  document.getElementById("csv").addEventListener("click", function(){
+    var linhas = [["Nome","Telemóvel","Etapa","Próximo contacto","Nota"]];
+    estado.pessoas.forEach(function(p){ linhas.push([p.nome, p.tel, ETAPAS[p.etapa].n, p.proxima, p.nota]); });
+    var csv = linhas.map(function(r){ return r.map(function(c){ return '"' + String(c||"").replace(/"/g,'""') + '"'; }).join(";"); }).join("\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], {type:"text/csv;charset=utf-8"})); a.download = "agenda-cheia-pessoas.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  document.getElementById("ano").textContent = new Date().getFullYear();
+  if(estado.ativa !== 99 && !(estado.ativa >= 0 && estado.ativa < ETAPAS.length)) estado.ativa = 0;
+  desenhar();
+})();
+</script>
+</body>
+</html>
