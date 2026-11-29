@@ -33,6 +33,14 @@
   .usa span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:600 13px "Inter",sans-serif;color:var(--text-soft)}
   .erro{margin-top:14px;padding:14px 18px;border-left:3px solid #B4500B;background:rgba(180,80,11,.07);border-radius:0 10px 10px 0;max-width:720px}
   .pre{white-space:pre-line}
+  details.estr{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:12px;overflow:hidden}
+  details.estr summary{cursor:pointer;padding:16px 20px;list-style:none;display:flex;flex-direction:column;gap:2px}
+  details.estr summary::-webkit-details-marker{display:none}
+  details.estr summary b{font:800 18px var(--display)}
+  details.estr summary span{color:var(--text-soft);font-size:14px}
+  details.estr[open] summary{border-bottom:1px solid var(--line);background:rgba(31,99,201,.05)}
+  .estr-c{padding:14px 20px 8px}
+  .estr-k{margin:10px 0 6px;color:var(--text-soft);font-size:14px}
   .calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px}
   .res{margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#fff;max-width:760px}
   .res b{font:800 28px var(--display)}
@@ -220,6 +228,98 @@
       msgs:["Fico muito contente por ter gostado, {nome}! Se conhecer uma amiga que goste de [serviço], pode indicar-me. Quando ela marcar a primeira vez, tenho uma surpresa para si: [recompensa].","Texto para a cliente reencaminhar: Olá! Faço [serviço] com a [nome] e adoro. Ela está a aceitar novas clientes e, se disseres que vais da minha parte, tens [bónus simples] na primeira visita. O contacto é [número].","{nome}, a sua amiga [nome] marcou! Obrigada pela confiança. A sua recompensa fica guardada para a próxima visita: [recompensa].","Olá, {nome}! A [nome de quem indicou] falou-me muito de si. Na sua primeira visita, [bónus simples]. Tenho [dia] ou [dia] livre. Qual prefere?"] }
   ];
 
+  var ESTRAT = {
+    0:[
+      { n:"Reel da dor + palavra", o:"Levar gente nova a levantar a mão. Use 1 a 2 vezes por semana.",
+        p:["Escolha uma dor que ouve todas as semanas (ex.: a cliente que desmarca em cima da hora).","Grave 30 segundos: a dor nos primeiros 2 segundos, 1 solução e 1 pedido.","Na legenda, peça uma palavra: comente [PALAVRA] e envio-lhe [recurso].","Responda a cada comentário no direct, em mensagens curtas, e registe a pessoa na etapa 1.","Daqui a 3 dias, publique um story a mostrar as respostas (sem nomes) e repita o convite."],
+        m:["Legenda: [Dor numa frase]? Tenho [recurso] que ajuda. Comente [PALAVRA] e eu envio-lhe."], k:"Comentários com a palavra e conversas abertas por reel." },
+      { n:"Carrossel que aprofunda", o:"Transformar quem já a segue em quem confia. Use 1 vez por semana.",
+        p:["Pegue no reel da semana que teve mais comentários.","Faça 6 slides: a dor, o erro comum, a solução em 3 passos, o pedido final.","Publique 2 dias depois do reel, para quem o viu ter uma segunda razão para a ouvir.","Peça 'guarde e partilhe' no último slide, e uma palavra para o direct."],
+        m:["Último slide: Guarde para não perder e envie a quem precisa. Se quiser ajuda com isto, escreva [PALAVRA] no direct."], k:"Guardados, partilhas e mensagens depois do post." },
+      { n:"Stories que vendem (4 por dia)", o:"Passar da audiência à marcação, todos os dias.",
+        p:["08h00 · Ligação: o provérbio do dia ou uma pergunta.","12h00 · Dor: enquete ou caixa de perguntas sobre o problema do dia.","18h00 · Oferta ou prova: mostre o serviço ou o resultado e diga como marcar.","21h00 · Convite direto: escreva [PALAVRA] no direct.","Responda a quem reagir no mesmo dia."],
+        m:["Story das 21h00: Se isto é o que precisa, escreva [PALAVRA] aqui no direct e eu respondo-lhe."], k:"Respostas aos stories e mensagens por dia." },
+      { n:"Prova real", o:"Criar confiança com resultados verdadeiros. Use 1 vez por semana.",
+        p:["Peça autorização à cliente antes de mostrar.","Mostre o antes e o depois e, sobretudo, o que ela sentiu ou o que mudou na vida dela.","Conte em 3 frases o que fez de diferente.","Termine com: se quer isto, escreva [PALAVRA]."],
+        m:["Legenda: Isto foi o que a [primeiro nome da cliente] me disse depois: [frase dela]. Se quer algo assim, escreva [PALAVRA]."], k:"Mensagens que chegam depois do post." }
+    ],
+    1:[
+      { n:"Campanha de público frio", o:"Trazer pessoas novas a conhecê-la. Só tem de custar pouco por pessoa.",
+        p:["Escolha 3 vídeos do dia a dia: o que acontece no seu espaço e as dúvidas que ouve.","Objetivo: visitas ao perfil ou seguidores novos.","Público: pessoas da sua zona interessadas em beleza e estética.","Defina um orçamento diário pequeno e fixo.","Ao fim de alguns dias, mantenha o vídeo que traz seguidores mais baratos e pare os outros."],
+        m:["Texto do anúncio: Um dia no meu espaço. Se gosta de ver como trabalho, siga a página."], k:"Custo por seguidor novo ou por visita ao perfil." },
+      { n:"Campanha de vendas com dois conjuntos", o:"Vender uma oferta concreta. Use quando tiver uma oferta com prazo.",
+        p:["Conjunto 1: público quente, quem já interagiu ou comprou.","Conjunto 2: público frio de profissionais ou clientes do seu tipo de serviço.","Use os mesmos anúncios nos dois, para perceber qual responde melhor.","Ligação direta à página de venda ou ao WhatsApp.","Defina o máximo por dia e compare o custo por mensagem e por venda."],
+        m:["Anúncio: [Dor numa frase]. [Oferta] até [data]. Toque em «Enviar mensagem»."], k:"Custo por mensagem e custo por venda." },
+      { n:"Remarketing nos stories", o:"Voltar a falar com quem viu e não comprou.",
+        p:["Público: quem visitou a página ou viu os seus vídeos e não comprou.","Coloque o anúncio só nos stories.","A mensagem tem de ser diferente da primeira: resolve uma dúvida ou mostra uma prova.","Mantenha-o ativo só 7 dias."],
+        m:["Anúncio: Ficou com dúvidas sobre [serviço]? Responda a esta mensagem e eu explico-lhe, sem compromisso."], k:"Mensagens e marcações vindas de quem já tinha visitado." },
+      { n:"Anúncio que abre conversa no WhatsApp", o:"Transformar cada clique numa conversa qualificada.",
+        p:["Objetivo: mensagens.","Escreva a frase de abertura já pronta.","Configure uma resposta automática com uma pergunta: o que procura neste momento?","Siga depois a ordem qualificar, nutrir, vender.","Registe cada pessoa na etapa 3."],
+        m:["Resposta automática: Olá! Obrigada pelo contacto. Para lhe indicar o mais adequado, o que procura neste momento?"], k:"Custo por conversa e por marcação." }
+    ],
+    2:[
+      { n:"Resposta em 5 minutos com qualificação", o:"Não perder o lead que acabou de chegar.",
+        p:["Responda logo, com a mensagem de boas-vindas.","Faça uma pergunta de cada vez: o que procura, para quando.","Ponha a etiqueta Em conversa.","Só depois de perceber o que a pessoa precisa, proponha o serviço."],
+        m:["Olá! Obrigada pelo seu contacto. Sou a [nome]. Para lhe indicar o mais adequado, o que procura neste momento?"], k:"Tempo até à primeira resposta e percentagem de conversas que viram marcação." },
+      { n:"Estado de vagas", o:"Preencher a agenda do dia sem anúncios.",
+        p:["Todas as manhãs, publique no estado os horários livres de hoje e de amanhã.","Peça: responda SIM para reservar.","Se sobrar vaga ao fim da tarde, publique de novo.","Responda de imediato a quem reagir."],
+        m:["Estado: Vagas hoje: [hora] e [hora]. Responda SIM para reservar."], k:"Vagas preenchidas por semana." },
+      { n:"Lista de transmissão de novidades", o:"Falar com muitas clientes sem escrever uma a uma.",
+        p:["Peça às clientes que guardem o seu número, para receberem a lista.","Separe por grupo: clientes ativas e clientes que sumiram.","Envie no máximo 1 mensagem por semana.","Cada mensagem tem 1 novidade, 1 horário e 1 prazo."],
+        m:["Esta semana tenho [dia] e [dia] livres para [serviço]. Responda SIM e eu guardo-lhe o horário."], k:"Respostas por mensagem enviada." },
+      { n:"Call ou avaliação de 20 minutos", o:"Para serviços de maior valor ou acompanhamentos mais longos.",
+        p:["Qualifique no chat antes de propor.","Proponha uma avaliação ou call de 20 minutos, com 2 horários.","Na call: ouvir, recomendar, marcar. Por esta ordem.","No fim, deixe a próxima ação marcada."],
+        m:["{nome}, para lhe indicar o melhor caminho, proponho uma conversa de 20 minutos. Tenho [dia] às [hora] ou [dia] às [hora]. Qual prefere?"], k:"Percentagem de calls que viram serviço." }
+    ],
+    3:[
+      { n:"Confirmação na véspera", o:"Reduzir faltas e desmarcações em cima da hora.",
+        p:["Envie um SMS 24 horas antes, com nome, dia e hora.","Peça a resposta SIM.","Se não responder, contacte por WhatsApp ou telefone.","Se cancelar, ofereça logo a vaga a quem está em lista de espera."],
+        m:["Olá, {nome}! Lembrete: amanhã às [hora] tem [serviço] no [espaço]. Responda SIM para confirmar."], k:"Faltas por semana." },
+      { n:"Vaga de última hora", o:"Preencher uma desmarcação.",
+        p:["Faça uma lista de clientes com horários flexíveis.","Quando surgir uma vaga, envie SMS a 3 a 5 delas.","Quem responder SIM primeiro fica com a vaga.","Avise as restantes que já está preenchida."],
+        m:["{nome}, abriu uma vaga em [dia] às [hora]. Quer ficar com ela? Responda SIM."], k:"Vagas preenchidas em menos de 1 hora." },
+      { n:"Lembrete de manutenção", o:"Fazer a cliente voltar na altura certa.",
+        p:["Calcule quando cada serviço pede manutenção.","Envie o SMS 3 dias antes da data ideal.","Proponha 2 horários.","Se não responder, mande uma mensagem de WhatsApp dois dias depois."],
+        m:["Olá, {nome}! Já está na altura da manutenção de [serviço]. Tenho [dia] às [hora] ou [dia] às [hora]. Responda 1 ou 2."], k:"Percentagem de lembretes que viram marcação." }
+    ],
+    4:[
+      { n:"Sequência de boas-vindas (3 emails)", o:"Aproximar quem acabou de entrar na sua lista.",
+        p:["Dia 0 · Boas-vindas: quem é e o que vai receber.","Dia 2 · Uma dica útil, com um resultado real.","Dia 5 · Convite para marcar, com 2 horários.","Se clicar ou responder, passe a pessoa à etapa 5."],
+        m:["Assunto: Uma coisa que ajuda já esta semana\nOlá, {nome}!\n[Dica em 3 frases].\nSe quiser que eu veja o seu caso, responda a este email.\n[nome]"], k:"Aberturas, cliques e respostas." },
+      { n:"Newsletter quinzenal 1-1-1", o:"Manter contacto regular sem dar trabalho.",
+        p:["1 dica útil.","1 novidade ou resultado.","1 convite com data e horário.","Envie sempre no mesmo dia da semana."],
+        m:["Assunto: [Dica] e duas vagas para si\nOlá, {nome}!\nDica: [dica].\nNovidade: [novidade].\nTenho [dia] e [dia] livres. Responda a este email para reservar.\n[nome]"], k:"Marcações vindas de cada edição." },
+      { n:"Reativação em 3 emails", o:"Voltar a quem já foi cliente e sumiu.",
+        p:["Dia 0 · Saudades e uma novidade.","Dia 4 · Um resultado de outra cliente.","Dia 9 · Último aviso com um horário concreto.","Quem responder passa à etapa 5."],
+        m:["Assunto: {nome}, já há [tempo] que não nos vemos\nOlá, {nome}!\nEstive a ver a agenda e lembrei-me de si. Tenho [novidade]. Quer que lhe guarde [dia] às [hora]?\n[nome]"], k:"Respostas e marcações da lista parada." }
+    ],
+    5:[
+      { n:"Marcar a próxima antes de sair", o:"Aumentar a frequência com a estratégia mais simples.",
+        p:["No fim do atendimento, abra a agenda à frente da cliente.","Proponha a data da manutenção ideal.","Anote e envie um SMS de lembrete 3 dias antes.","Meça quantas clientes saem com a próxima marcada."],
+        m:["Já podemos deixar marcada a próxima, {nome}? Fica garantido o seu horário."], k:"Percentagem de clientes com a próxima marcada." },
+      { n:"Pacote de sessões", o:"Vender várias visitas de uma vez e aumentar o LTV.",
+        p:["Escolha o serviço que a cliente repete.","Junte 3 ou 4 sessões com horário reservado.","O benefício é o horário garantido ou um extra, não um desconto grande.","Ofereça no fim de um atendimento em que ela ficou contente."],
+        m:["{nome}, muitas clientes preferem o pacote de [número] sessões de [serviço], com [horário reservado ou extra]. Quer que lhe explique?"], k:"Clientes com pacote e visitas por cliente." },
+      { n:"Serviço complementar", o:"Aumentar o valor médio de cada visita.",
+        p:["Liste 2 serviços que combinam com o principal.","Sugira durante o atendimento, numa frase.","Se disser que não, não insista.","Volte a falar disso no pós-venda."],
+        m:["{nome}, muitas clientes de [serviço] aproveitam para fazer também [serviço complementar]. Quer que lhe mostre como é?"], k:"Percentagem de visitas com serviço extra." },
+      { n:"Clube das melhores clientes", o:"Dar mais atenção a quem mais retorno traz.",
+        p:["Liste as 10 clientes que mais voltam.","Ofereça-lhes os horários em primeira mão.","Avise-as primeiro das novidades.","Envie uma mensagem no aniversário de cada uma."],
+        m:["{nome}, como é uma das minhas clientes de sempre, quero avisá-la primeiro: [novidade]. Quer que lhe guarde um horário?"], k:"Visitas por ano das melhores clientes." }
+    ],
+    6:[
+      { n:"Pedido no pico de satisfação", o:"Pedir quando a cliente está mais contente.",
+        p:["Espere por um elogio ou por um resultado de que ela goste.","Agradeça primeiro.","Peça a indicação numa frase, e explique a recompensa.","Entregue-lhe o texto pronto para reencaminhar."],
+        m:["Fico muito contente por ter gostado, {nome}! Se conhecer uma amiga que goste de [serviço], pode indicar-me. Quando ela marcar a primeira vez, tenho uma surpresa para si: [recompensa]."], k:"Pedidos feitos e indicações recebidas." },
+      { n:"Recompensa só depois da primeira visita", o:"Garantir que a indicação nunca dá prejuízo.",
+        p:["A indicada recebe um bónus simples na primeira visita.","Quem indicou recebe a recompensa só depois de a indicada marcar e pagar.","Defina um limite por cliente e um prazo.","Registe tudo na nota da pessoa."],
+        m:["{nome}, a sua amiga [nome] marcou! Obrigada pela confiança. A sua recompensa fica guardada para a próxima visita: [recompensa]."], k:"Custo da recompensa face ao lucro da primeira visita." },
+      { n:"Parceria com profissionais complementares", o:"Ganhar clientes sem gastar dinheiro, com quem serve o mesmo público.",
+        p:["Escolha 2 ou 3 profissionais da sua zona que não são concorrência (ex.: unhas, sobrancelhas, cabelo).","Combine indicarem-se mutuamente.","Troquem um texto de apresentação e um bónus para a cliente indicada.","Registe de quem veio cada cliente nova e agradeça."],
+        m:["Olá, [nome]! Admiro o seu trabalho e acho que as nossas clientes combinam. Que tal indicarmo-nos uma à outra, sem custos? Posso enviar-lhe um texto pronto."], k:"Clientes novas vindas de cada parceira." }
+    ]
+  };
+
   var estado = { pessoas:[], ck:{}, ativa:0, modo:"j", estr:0 };
   try{ var g = JSON.parse(localStorage.getItem(KEY) || "null"); if(g){ estado = g; if(!estado.ck) estado.ck = {}; if(!estado.modo) estado.modo = "j"; if(!estado.estr) estado.estr = 0; } }catch(e){}
   function gravar(){ try{ localStorage.setItem(KEY, JSON.stringify(estado)); }catch(e){} }
@@ -230,7 +330,7 @@
   function id(){ return "p" + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36); }
 
   function copiar(texto, btn){
-    function ok(){ btn.textContent = "Copiado"; btn.classList.add("feito"); setTimeout(function(){ btn.textContent = "Copiar"; btn.classList.remove("feito"); }, 1600); }
+    function ok(){ var ant = btn.textContent; btn.textContent = "Copiado"; btn.classList.add("feito"); setTimeout(function(){ btn.textContent = ant; btn.classList.remove("feito"); }, 1600); }
     function plano(){ var t = document.createElement("textarea"); t.value = texto; t.setAttribute("readonly",""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy"); ok(); }catch(e){} t.remove(); }
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(texto).then(ok, plano); } else { plano(); }
   }
@@ -366,7 +466,8 @@
     var a = ESTR[estado.estr];
     var h = "<h2>" + (estado.estr+1) + " · " + esc(a.t) + "</h2><p class='obj'>" + esc(a.obj) + "</p>";
     h += "<div class='usa'><span>Usa nas etapas:</span>" + a.usa.map(function(u){ return "<span>" + esc(u) + "</span>"; }).join("") + "</div>";
-    h += "<div class='bloco'><h3>Passo a passo</h3><ol class='passos-l'>" + a.passos.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol><div class='erro'><b>Erro comum.</b> " + esc(a.erro) + "</div></div>";
+    h += "<div class='bloco'><h3>Estratégias prontas a aplicar</h3><p class='nota' style='margin-bottom:10px'>Abra uma estratégia, siga os passos e copie o modelo.</p><div id='estrat'></div></div>";
+    h += "<div class='bloco'><h3>Base da aula</h3><ol class='passos-l'>" + a.passos.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol><div class='erro'><b>Erro comum.</b> " + esc(a.erro) + "</div></div>";
     if(a.ltv){
       h += "<div class='bloco'><h3>Calculadora de LTV</h3><p class='nota' style='margin-bottom:12px'>Os valores abaixo são só um exemplo. Troque pelos seus.</p><div class='calc'>" +
         "<div><label for='l1'>Valor médio por visita (€)</label><input type='text' id='l1' inputmode='decimal' value='40'></div>" +
@@ -397,6 +498,23 @@
       };
       document.getElementById("i1").addEventListener("input", ci); ci();
     }
+    var es = document.getElementById("estrat");
+    (ESTRAT[estado.estr] || []).forEach(function(x, k){
+      var d = document.createElement("details"); d.className = "estr"; if(k === 0) d.open = true;
+      var sm = document.createElement("summary"); sm.innerHTML = "<b>" + esc(x.n) + "</b><span>" + esc(x.o) + "</span>"; d.appendChild(sm);
+      var corpo = document.createElement("div"); corpo.className = "estr-c";
+      corpo.innerHTML = "<ol class='passos-l'>" + x.p.map(function(t){ return "<li>" + esc(t).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>") + "</li>"; }).join("") + "</ol><div class='estr-k'><b>Como medir:</b> " + esc(x.k) + "</div>";
+      x.m.forEach(function(m){
+        var texto = m.replace(/\{nome\}/g, "[nome]");
+        var b = document.createElement("div"); b.className = "balao";
+        var pp = document.createElement("p"); pp.className = "pre"; pp.innerHTML = esc(texto).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>");
+        var ac = document.createElement("div"); ac.className = "acoes";
+        var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn ghost small copiar"; bt.textContent = "Copiar modelo";
+        bt.addEventListener("click", function(){ copiar(texto, bt); });
+        ac.appendChild(bt); b.appendChild(pp); b.appendChild(ac); corpo.appendChild(b);
+      });
+      d.appendChild(corpo); es.appendChild(d);
+    });
     var lm = document.getElementById("lm");
     a.msgs.forEach(function(m){
       var texto = m.replace(/\{nome\}/g, "[nome]");
