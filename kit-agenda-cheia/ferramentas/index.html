@@ -406,8 +406,15 @@
   function desenharHoje(){
     var h = hojeStr();
     var ps = estado.pessoas.filter(function(p){ return p.proxima && p.proxima <= h; }).sort(function(a,b){ return a.proxima < b.proxima ? -1 : 1; });
-    var bl = "<h2>Contactar hoje</h2><p class='obj'>As pessoas com contacto marcado para hoje ou em atraso, de todas as etapas. Comece por aqui todos os dias.</p><div class='bloco' id='lh'></div>";
+    var bl = "<h2>Contactar hoje</h2><p class='obj'>As pessoas com contacto marcado para hoje ou em atraso, de todas as etapas. Comece por aqui todos os dias.</p><div class='bloco' id='lh'></div>" +
+      "<div class='bloco'><h3>Rotina do dia</h3><p class='nota' style='margin-bottom:8px'>Cada ferramenta no seu momento. Toque para abrir.</p><div id='rot'></div></div>";
     elPn.innerHTML = bl;
+    [["09h00","Contactar quem está marcado para hoje",99],["10h00","Responder e qualificar quem escreveu",2],["15h00","20 minutos de prospeção",1],["18h00","Stories e conteúdo do dia",0],["20h00","Pós-venda: agradecer e marcar a próxima",7]].forEach(function(r){
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost small"; b.style.cssText = "display:block;margin:0 0 8px;text-align:left;width:100%";
+      b.textContent = r[0] + " · " + r[1];
+      b.addEventListener("click", function(){ if(r[2] === 99){ document.getElementById("lh").scrollIntoView({ behavior:"smooth" }); } else { irEtapa(r[2]); } });
+      document.getElementById("rot").appendChild(b);
+    });
     var lh = document.getElementById("lh");
     if(!ps.length){ lh.innerHTML = "<div class='vazio'>Ninguém para contactar hoje. Adicione pessoas nas etapas 1 e 2 para a agenda não parar.</div>"; return; }
     ps.forEach(function(p){ lh.appendChild(linhaPessoa(p, true)); });
@@ -415,7 +422,8 @@
 
   function desenharEtapa(){
     var i = estado.ativa, e = ETAPAS[i], h = hojeStr();
-    var html = "<h2>" + (i+1) + " · " + esc(e.n) + "</h2><p class='obj'>" + esc(e.obj) + "</p>";
+    var QUANDO = ["Todos os dias: publique de manhã e responda a quem reage no mesmo dia, de preferência na primeira hora.", "Três vezes por semana, em blocos de 20 minutos, quando a agenda tem buracos nos próximos 7 dias.", "Assim que a pessoa escreve: nos primeiros 5 minutos. Responder cedo é o primeiro sinal de confiança.", "Entre o primeiro contacto e a decisão: um toque útil a cada 2 ou 3 dias, sem vender em todas as mensagens.", "Na data marcada aqui. Se a data passou, contacte hoje, antes de qualquer outra coisa.", "Quando a pessoa pergunta preço, data ou como funciona, e só depois de a ouvir e de ela ver prova do seu trabalho.", "3 a 7 dias depois de ela mostrar interesse e não marcar, no máximo uma vez por semana.", "No dia da visita (agradecer), 2 dias depois (perguntar como está) e perto da altura da manutenção.", "No pico de satisfação: quando ela elogia o resultado, e antes da altura da manutenção."];
+    var html = "<h2>" + (i+1) + " · " + esc(e.n) + "</h2><p class='obj'>" + esc(e.obj) + "</p><div class='bloco'><h3>Momento certo</h3><p class='nota'>" + esc(QUANDO[i]) + "</p></div>";
     html += "<div class='bloco'><h3>O que fazer nesta etapa</h3><ul class='lista-ck'>";
     e.acoes.forEach(function(a, k){ var key = i + "-" + k; html += "<li><input type='checkbox' data-ck='" + key + "'" + (estado.ck[key] ? " checked" : "") + "><span>" + esc(a) + "</span></li>"; });
     html += "</ul>" + (e.link ? "<a class='btn ghost small link-grande' href='" + e.link.u + "' target='_blank' rel='noopener'>" + esc(e.link.t) + "</a>" : "") + "</div>";
@@ -495,7 +503,7 @@
     var a = ESTR[estado.estr];
     var h = "<h2>" + (estado.estr+1) + " · " + esc(a.t) + "</h2><p class='obj'>" + esc(a.obj) + "</p>";
     h += "<div class='usa'><span>Ferramentas desta aula:</span>" + a.usa.map(function(u){ return "<span class='tag-et' data-et='" + (parseInt(u, 10) - 1) + "' role='button' tabindex='0'>" + esc(u) + "</span>"; }).join("") + "</div>";
-    h += "<div class='bloco'><h3>Estratégias prontas a aplicar</h3><p class='nota' style='margin-bottom:10px'>Abra uma estratégia, marque os passos à medida que os faz, copie o modelo e junte-a à sua semana.</p><div class='para'><label for='sp2' style='margin:0'>Aplicar a:</label><select class='sel' id='sp2'></select></div><div id='estrat'></div></div>";
+    h += "<div class='bloco'><h3>Estratégias prontas a aplicar</h3><p class='nota' style='margin-bottom:10px'>Siga a ordem de cada aula: veja, faça um passo de cada vez, meça o resultado. Marque os passos, copie o modelo e junte a estratégia à sua semana no dia certo.</p><div class='para'><label for='sp2' style='margin:0'>Aplicar a:</label><select class='sel' id='sp2'></select></div><div id='estrat'></div></div>";
     h += "<div class='bloco'><h3>Base da aula</h3><ol class='passos-l'>" + a.passos.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol><div class='erro'><b>Erro comum.</b> " + esc(a.erro) + "</div></div>";
     if(a.ltv){
       h += "<div class='bloco'><h3>Calculadora de LTV</h3><p class='nota' style='margin-bottom:12px'>Os valores abaixo são só um exemplo. Troque pelos seus.</p><div class='calc'>" +
