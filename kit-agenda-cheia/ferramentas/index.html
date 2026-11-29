@@ -23,6 +23,19 @@
   .et.hoje b{color:#B4500B}
   .video{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;max-width:860px}
   .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .modos{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+  .modos .btn{min-width:200px}
+  .modos .btn.off{background:#fff;color:var(--text);border:1px solid var(--line)}
+  .modos + .etapas{margin-top:16px}
+  .passos-l{margin:0;padding-left:22px}
+  .passos-l li{padding:6px 0;max-width:720px}
+  .usa{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .usa span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:600 13px "Inter",sans-serif;color:var(--text-soft)}
+  .erro{margin-top:14px;padding:14px 18px;border-left:3px solid #B4500B;background:rgba(180,80,11,.07);border-radius:0 10px 10px 0;max-width:720px}
+  .pre{white-space:pre-line}
+  .calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px}
+  .res{margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#fff;max-width:760px}
+  .res b{font:800 28px var(--display)}
   .painel{margin-top:28px}
   .painel h2{font:800 26px/1.15 var(--display);margin-bottom:6px}
   .painel .obj{color:var(--text-soft);max-width:680px;margin-bottom:6px}
@@ -51,6 +64,7 @@
   .rodape-ferr{margin-top:40px;display:flex;gap:10px;flex-wrap:wrap}
   @media (max-width:860px){
     .etapas{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .calc{grid-template-columns:1fr}
     .form{grid-template-columns:1fr 1fr}
     .pess,.balao{grid-template-columns:1fr}
   }
@@ -69,7 +83,7 @@
     <div class="hero">
       <div class="eyebrow">Kit Agenda Cheia · As 9 ferramentas</div>
       <h1>Nunca mais fique sem clientes.</h1>
-      <p>Uma ferramenta para cada etapa da jornada, da captação ao pós-venda. Regista cada pessoa, vê quem tem de contactar hoje e copia a mensagem certa. Tudo fica guardado só neste aparelho.</p>
+      <p>Uma ferramenta para cada etapa da jornada, da captação à fidelização, e uma aula para cada estratégia. Registe cada pessoa, veja quem tem de contactar hoje e copie a mensagem certa. Tudo fica guardado só neste aparelho.</p>
     </div>
 
     <section class="bloco" id="workshop" style="margin-top:28px">
@@ -78,6 +92,7 @@
       <div class="video"><iframe src="https://www.youtube.com/embed/bGsCd5ijZcM" title="Gravação do workshop" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
     </section>
 
+    <div class="modos" id="modos"></div>
     <div class="etapas" id="etapas"></div>
     <div class="painel" id="painel"></div>
     <div class="rodape-ferr">
@@ -167,8 +182,41 @@
         "Parabéns, {nome}! Desejo-lhe um dia lindo. Se quiser comemorar com [serviço], tenho [dia] livre." ] }
   ];
 
-  var estado = { pessoas:[], ck:{}, ativa:0 };
-  try{ var g = JSON.parse(localStorage.getItem(KEY) || "null"); if(g){ estado = g; if(!estado.ck) estado.ck = {}; } }catch(e){}
+  var ESTR = [
+    { n:"Orgânico", t:"Atrair clientes sem pagar anúncios", obj:"O conteúdo é o que faz as pessoas conhecê-la e confiarem em si. Cada publicação tem um só objetivo: levar alguém a levantar a mão.",
+      usa:["1 · Captação","4 · Nutrição"],
+      passos:["Escolha 3 temas ligados às dores das suas clientes (agenda vazia, cliente que some, dúvidas sobre o serviço).","Use cada formato para o que faz melhor: reels para chegar a gente nova, carrosséis para aprofundar, stories para vender.","Publique 1 conteúdo por dia e 4 stories por dia, com uma pergunta ou enquete.","Termine cada conteúdo com um único pedido: comentar uma palavra (ex.: AGENDA) ou enviar mensagem.","Responda a todos os comentários e mensagens no mesmo dia e registe cada pessoa na etapa 1.","Reaproveite: 1 ideia vira 1 reel, 1 carrossel e 3 stories."],
+      erro:"Publicar sem pedir nada, ou pedir 3 coisas diferentes no mesmo conteúdo. Quem não sabe o que fazer a seguir, não faz nada.",
+      msgs:["Olá, {nome}! Vi o seu comentário e já lhe envio o que pediu. Posso perguntar-lhe: o que procura neste momento?","Legenda: [Dor da cliente numa frase]. Guarde este conteúdo e experimente hoje. Se quiser a versão completa, comente [PALAVRA] e eu envio-lhe."] },
+    { n:"Tráfego pago", t:"Pagar para chegar a mais pessoas", obj:"Os anúncios aceleram o que já funciona. Só compensa quando já tem uma oferta clara e conteúdo que as pessoas procuram.",
+      usa:["1 · Captação","7 · Remarketing"],
+      passos:["Comece só quando tiver uma oferta simples e uma página ou conversa de WhatsApp pronta a receber as pessoas.","Use 2 campanhas: uma para público frio, com vídeos do dia a dia da profissional, para trazer seguidores novos; outra de vendas, com ligação direta à página ou ao WhatsApp.","Na campanha de vendas, 2 conjuntos: público quente (quem já interagiu ou comprou) e público frio de profissionais de beleza.","Mostre anúncios nos stories a quem visitou a página e não comprou (remarketing).","Defina o máximo que pode gastar por dia e comece pequeno. Só aumente quando houver mensagens ou vendas durante vários dias seguidos.","Cada anúncio fala de uma dor, uma promessa e um pedido. Dê alguns dias à campanha antes de mudar.","Meça o custo de trazer 1 cliente e compare com o que ela deixa ao longo do tempo (ver aula de LTV)."],
+      erro:"Mexer na campanha todos os dias e anunciar sem ter para onde levar as pessoas. O anúncio traz a visita; a conversa e a oferta é que vendem.",
+      msgs:["Anúncio 1 (dor): Tem a agenda cheia e o dinheiro não chega ao fim do mês? [Promessa em 1 linha]. Toque em «Enviar mensagem» e fale connosco.","Anúncio 2 (remarketing): Viu [serviço ou página] e ficou com dúvidas? Responda a esta mensagem e eu explico-lhe como funciona, sem compromisso."] },
+    { n:"WhatsApp", t:"A conversa que vende", obj:"É o canal onde a maior parte das marcações se fecha. A ordem é sempre a mesma: qualificar, nutrir e só depois vender.",
+      usa:["2 · Prospeção","3 · Qualificação","5 · Acompanhar o lead","6 · Venda"],
+      passos:["Escreva só a quem lhe deu o contacto ou já é cliente.","Siga a ordem: qualificar, nutrir, vender. Nunca vá direto à venda.","Mensagens curtas, uma ideia de cada vez, em blocos separados.","No WhatsApp Business use etiquetas (Nova, Em conversa, Marcou, Cliente, Inativa) para saber em que etapa está cada pessoa.","Crie respostas rápidas para as perguntas que repete todos os dias.","Use a mensagem de ausência fora do horário e o estado diário para mostrar horários livres.","Use a lista de transmissão para novidades, só para quem guardou o seu número."],
+      erro:"Enviar um texto enorme com tudo de uma vez. Ninguém lê. Divida em mensagens curtas e espere a resposta.",
+      msgs:["Olá! Obrigada pelo seu contacto. Sou a [nome], do [espaço]. Para lhe indicar o mais adequado, o que procura neste momento?","Olá! Neste momento estou em atendimento. Respondo-lhe assim que possível, no máximo até [hora]. Obrigada pela paciência!"] },
+    { n:"SMS", t:"O lembrete que não falha", obj:"O SMS é curto e quase sempre lido. Use-o para confirmar, lembrar e avisar de vagas, não para conversas longas.",
+      usa:["6 · Venda","8 · Pós-venda","9 · Fidelização"],
+      passos:["Peça autorização para mensagens promocionais e permita sempre recusar (RGPD).","Mantenha-o curto, com nome, dia e hora.","Use para: confirmar a marcação na véspera, lembrar a manutenção, avisar de uma vaga e dar os parabéns.","Peça uma resposta simples (SIM) para tornar fácil confirmar.","Não envie a mesma pessoa mais do que o necessário."],
+      erro:"Usar o SMS para vender com textos longos. Para isso há o WhatsApp e o email.",
+      msgs:["Olá, {nome}! Lembrete: amanhã às [hora] tem [serviço] no [espaço]. Responda SIM para confirmar.","Olá, {nome}! Já passaram [número] semanas. Quer marcar a manutenção? Tenho [dia] às [hora]. Responda SIM.","{nome}, abriu uma vaga em [dia] às [hora]. Quer ficar com ela? Responda SIM.","Parabéns, {nome}! Se quiser comemorar com [serviço], tenho [dia] livre. [Espaço]"] },
+    { n:"Email", t:"Aproximar sem pressa", obj:"O email é seu: não depende de algoritmo. Serve para manter contacto regular e levar as pessoas, devagar, à marcação.",
+      usa:["4 · Nutrição","7 · Remarketing","9 · Fidelização"],
+      passos:["Recolha emails com autorização: formulário, atendimento ou página.","Envie uma sequência de boas-vindas com 3 emails: quem é, uma dica com um resultado, e o convite para marcar.","Depois, 1 email curto a cada 2 semanas: 1 dica, 1 novidade, 1 convite.","Assunto curto e específico. Um só pedido por email.","Inclua sempre a forma de cancelar a subscrição.","Veja quem abre e quem clica e volte a escrever a quem mostrou interesse."],
+      erro:"Enviar um email só quando precisa de vender. Quem só recebe pedidos, deixa de abrir.",
+      msgs:["Assunto: Bem-vinda, {nome}\nOlá, {nome}!\nObrigada por se juntar. Sou a [nome], [o que faz] em [zona].\nNos próximos dias envio-lhe [o que vai receber]. Se quiser falar comigo, responda a este email.\nUm abraço,\n[nome]","Assunto: Uma vaga para si, {nome}\nOlá, {nome}!\nEsta semana tenho [dia] e [dia] livres para [serviço].\nSe quiser marcar, responda a este email ou escreva-me no WhatsApp: [número].\n[nome]"] },
+    { n:"Aumentar o LTV", t:"Fazer cada cliente valer mais", obj:"LTV é o valor total que uma cliente deixa no seu negócio ao longo do tempo. Aumentá-lo é mais barato do que procurar clientes novas.", ltv:true,
+      usa:["8 · Pós-venda","9 · Fidelização","7 · Remarketing"],
+      passos:["Frequência: marque a próxima visita antes de a cliente sair e lembre a manutenção na altura certa.","Valor médio: sugira o serviço que complementa o que ela já faz, sem pressão.","Pacotes: ofereça pacotes de sessões com horário reservado, para pagar e voltar mais vezes.","Retenção: faça o pós-venda no dia 1, 3 e 5 e fale com as clientes que sumiram.","Indicações: peça uma indicação a quem ficou contente e agradeça sempre.","Medir: veja 3 números, o valor médio por visita, as visitas por ano e há quantos anos a cliente fica.","Use o LTV nos anúncios: quanto cada cliente vale diz-lhe quanto pode gastar a trazê-la."],
+      erro:"Olhar só para a marcação de hoje. Uma cliente que volta 8 vezes por ano vale muito mais do que 8 clientes que vêm uma vez.",
+      msgs:["Já podemos deixar marcada a próxima, {nome}? Fica garantido o seu horário.","Olá, {nome}! Muitas clientes preferem o pacote de [número] sessões de [serviço], com [vantagem, ex.: horário reservado]. Quer que lhe explique como funciona?"] }
+  ];
+
+  var estado = { pessoas:[], ck:{}, ativa:0, modo:"j", estr:0 };
+  try{ var g = JSON.parse(localStorage.getItem(KEY) || "null"); if(g){ estado = g; if(!estado.ck) estado.ck = {}; if(!estado.modo) estado.modo = "j"; if(!estado.estr) estado.estr = 0; } }catch(e){}
   function gravar(){ try{ localStorage.setItem(KEY, JSON.stringify(estado)); }catch(e){} }
   function hojeStr(){ var d = new Date(); return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
   function somar(dias){ var d = new Date(); d.setDate(d.getDate()+dias); return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
@@ -292,7 +340,61 @@
     msgs();
   }
 
+
+  var elMo = document.getElementById("modos");
+  function desenharModos(){
+    elMo.innerHTML = "";
+    [["j","Jornada · 9 etapas"],["e","Estratégias · 6 aulas"]].forEach(function(m){
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn small" + (estado.modo === m[0] ? "" : " off"); b.textContent = m[1];
+      b.addEventListener("click", function(){ estado.modo = m[0]; gravar(); desenhar(); });
+      elMo.appendChild(b);
+    });
+  }
+  function desenharEstr(){
+    elEt.innerHTML = "";
+    ESTR.forEach(function(a, i){
+      var b = document.createElement("button"); b.type = "button"; b.className = "et" + (estado.estr === i ? " on" : "");
+      b.innerHTML = "<b>" + (i+1) + "</b>" + esc(a.n);
+      b.addEventListener("click", function(){ estado.estr = i; gravar(); desenhar(); });
+      elEt.appendChild(b);
+    });
+    var a = ESTR[estado.estr];
+    var h = "<h2>" + (estado.estr+1) + " · " + esc(a.t) + "</h2><p class='obj'>" + esc(a.obj) + "</p>";
+    h += "<div class='usa'><span>Usa nas etapas:</span>" + a.usa.map(function(u){ return "<span>" + esc(u) + "</span>"; }).join("") + "</div>";
+    h += "<div class='bloco'><h3>Passo a passo</h3><ol class='passos-l'>" + a.passos.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol><div class='erro'><b>Erro comum.</b> " + esc(a.erro) + "</div></div>";
+    if(a.ltv){
+      h += "<div class='bloco'><h3>Calculadora de LTV</h3><p class='nota' style='margin-bottom:12px'>Os valores abaixo são só um exemplo. Troque pelos seus.</p><div class='calc'>" +
+        "<div><label for='l1'>Valor médio por visita (€)</label><input type='text' id='l1' inputmode='decimal' value='40'></div>" +
+        "<div><label for='l2'>Visitas por ano</label><input type='text' id='l2' inputmode='decimal' value='8'></div>" +
+        "<div><label for='l3'>Anos que a cliente fica</label><input type='text' id='l3' inputmode='decimal' value='2'></div></div>" +
+        "<div class='res' id='lres'></div></div>";
+    }
+    h += "<div class='bloco'><h3>Mensagens e modelos prontos</h3><div id='lm'></div></div>";
+    elPn.innerHTML = h;
+    if(a.ltv){
+      var n = function(id){ var v = parseFloat(String(document.getElementById(id).value).replace(",", ".")); return isNaN(v) ? 0 : v; };
+      var calc = function(){
+        var ltv = n("l1") * n("l2") * n("l3");
+        document.getElementById("lres").innerHTML = "Cada cliente vale cerca de <b>" + ltv.toLocaleString("pt-PT", {maximumFractionDigits:0}) + " €</b> ao longo do tempo.<br><span class='ds'>Como regra prática, procure não gastar mais de um terço deste valor a conquistar uma cliente nova: cerca de " + (ltv/3).toLocaleString("pt-PT", {maximumFractionDigits:0}) + " €. É uma referência, não uma garantia.</span>";
+      };
+      ["l1","l2","l3"].forEach(function(id){ document.getElementById(id).addEventListener("input", calc); });
+      calc();
+    }
+    var lm = document.getElementById("lm");
+    a.msgs.forEach(function(m){
+      var texto = m.replace(/\{nome\}/g, "[nome]");
+      var b = document.createElement("div"); b.className = "balao";
+      var p = document.createElement("p"); p.className = "pre"; p.innerHTML = esc(texto).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>");
+      var ac = document.createElement("div"); ac.className = "acoes";
+      var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn ghost small copiar"; bt.textContent = "Copiar";
+      bt.addEventListener("click", function(){ copiar(texto, bt); });
+      ac.appendChild(bt); b.appendChild(p); b.appendChild(ac); lm.appendChild(b);
+    });
+  }
+
   function desenhar(){
+    desenharModos();
+    if(estado.modo === "e"){ desenharEstr(); return; }
     desenharEtapas();
     if(estado.ativa === 99) desenharHoje(); else desenharEtapa();
   }
