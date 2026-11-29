@@ -212,7 +212,12 @@
       usa:["8 · Pós-venda","9 · Fidelização","7 · Remarketing"],
       passos:["Frequência: marque a próxima visita antes de a cliente sair e lembre a manutenção na altura certa.","Valor médio: sugira o serviço que complementa o que ela já faz, sem pressão.","Pacotes: ofereça pacotes de sessões com horário reservado, para pagar e voltar mais vezes.","Retenção: faça o pós-venda no dia 1, 3 e 5 e fale com as clientes que sumiram.","Indicações: peça uma indicação a quem ficou contente e agradeça sempre.","Medir: veja 3 números, o valor médio por visita, as visitas por ano e há quantos anos a cliente fica.","Use o LTV nos anúncios: quanto cada cliente vale diz-lhe quanto pode gastar a trazê-la."],
       erro:"Olhar só para a marcação de hoje. Uma cliente que volta 8 vezes por ano vale muito mais do que 8 clientes que vêm uma vez.",
-      msgs:["Já podemos deixar marcada a próxima, {nome}? Fica garantido o seu horário.","Olá, {nome}! Muitas clientes preferem o pacote de [número] sessões de [serviço], com [vantagem, ex.: horário reservado]. Quer que lhe explique como funciona?"] }
+      msgs:["Já podemos deixar marcada a próxima, {nome}? Fica garantido o seu horário.","Olá, {nome}! Muitas clientes preferem o pacote de [número] sessões de [serviço], com [vantagem, ex.: horário reservado]. Quer que lhe explique como funciona?"] },
+    { n:"Indicações", t:"Ganhar clientes por indicação sem perder dinheiro", obj:"Uma cliente indicada chega com confiança e custa muito menos do que um anúncio. Só compensa se a recompensa nunca for maior do que o lucro que a nova cliente deixa.", ind:true,
+      usa:["8 · Pós-venda","9 · Fidelização","1 · Captação"],
+      passos:["Peça no momento certo: logo depois de a cliente ficar contente, no pós-venda.","Recompense depois, nunca antes: a recompensa só é dada quando a indicada fizer a primeira marcação e pagar.","Prefira recompensas que custam pouco e valem muito: horário prioritário, um extra no próximo atendimento ou um brinde simples.","Evite dinheiro e descontos grandes. Ensinam a cliente a esperar promoção e comem a margem.","Recompense as duas: a indicada com um bónus simples na primeira visita, e quem indicou depois de a indicada marcar.","Defina um limite e um prazo, por exemplo um número máximo de recompensas por cliente por mês.","Facilite: dê à cliente um texto pronto para reencaminhar.","Registe quem indicou quem na nota da pessoa (etapa 5) e agradeça sempre."],
+      erro:"Dar a recompensa antes de a indicada marcar, ou oferecer descontos fixos que comem a margem. Recompense o resultado, não a promessa.",
+      msgs:["Fico muito contente por ter gostado, {nome}! Se conhecer uma amiga que goste de [serviço], pode indicar-me. Quando ela marcar a primeira vez, tenho uma surpresa para si: [recompensa].","Texto para a cliente reencaminhar: Olá! Faço [serviço] com a [nome] e adoro. Ela está a aceitar novas clientes e, se disseres que vais da minha parte, tens [bónus simples] na primeira visita. O contacto é [número].","{nome}, a sua amiga [nome] marcou! Obrigada pela confiança. A sua recompensa fica guardada para a próxima visita: [recompensa].","Olá, {nome}! A [nome de quem indicou] falou-me muito de si. Na sua primeira visita, [bónus simples]. Tenho [dia] ou [dia] livre. Qual prefere?"] }
   ];
 
   var estado = { pessoas:[], ck:{}, ativa:0, modo:"j", estr:0 };
@@ -344,7 +349,7 @@
   var elMo = document.getElementById("modos");
   function desenharModos(){
     elMo.innerHTML = "";
-    [["j","Jornada · 9 etapas"],["e","Estratégias · 6 aulas"]].forEach(function(m){
+    [["j","Jornada · 9 etapas"],["e","Estratégias · 7 aulas"]].forEach(function(m){
       var b = document.createElement("button"); b.type = "button"; b.className = "btn small" + (estado.modo === m[0] ? "" : " off"); b.textContent = m[1];
       b.addEventListener("click", function(){ estado.modo = m[0]; gravar(); desenhar(); });
       elMo.appendChild(b);
@@ -369,6 +374,11 @@
         "<div><label for='l3'>Anos que a cliente fica</label><input type='text' id='l3' inputmode='decimal' value='2'></div></div>" +
         "<div class='res' id='lres'></div></div>";
     }
+    if(a.ind){
+      h += "<div class='bloco'><h3>Quanto pode oferecer, sem perder dinheiro</h3><p class='nota' style='margin-bottom:12px'>O valor abaixo é só um exemplo. Troque pelo seu.</p><div class='calc'>" +
+        "<div><label for='i1'>Lucro de uma visita, depois de material e custos (€)</label><input type='text' id='i1' inputmode='decimal' value='25'></div></div>" +
+        "<div class='res' id='ires'></div></div>";
+    }
     h += "<div class='bloco'><h3>Mensagens e modelos prontos</h3><div id='lm'></div></div>";
     elPn.innerHTML = h;
     if(a.ltv){
@@ -379,6 +389,13 @@
       };
       ["l1","l2","l3"].forEach(function(id){ document.getElementById(id).addEventListener("input", calc); });
       calc();
+    }
+    if(a.ind){
+      var ci = function(){
+        var v = parseFloat(String(document.getElementById("i1").value).replace(",", ".")); if(isNaN(v)) v = 0;
+        document.getElementById("ires").innerHTML = "A recompensa não deve passar de cerca de <b>" + (v/2).toLocaleString("pt-PT", {maximumFractionDigits:2}) + " €</b>, ou seja, metade do lucro da primeira visita.<br><span class='ds'>É uma referência prática, não uma garantia. Se a indicada voltar, o lucro das visitas seguintes é todo seu. Prefira recompensar com tempo ou um extra, que custam menos do que o valor que aparentam.</span>";
+      };
+      document.getElementById("i1").addEventListener("input", ci); ci();
     }
     var lm = document.getElementById("lm");
     a.msgs.forEach(function(m){
