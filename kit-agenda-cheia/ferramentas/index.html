@@ -133,6 +133,15 @@
 
 <script>
 (function(){
+  var ORIGENS = [
+    { id:"organico", n:"Conteúdo orgânico", d:"Viu um reel, post ou story e comentou, respondeu ou escreveu.", msg:"Olá, {nome}! Vi que se interessou por [o conteúdo]. Fico contente! O que a trouxe até aqui: está a pensar em [serviço] ou quer só saber mais?", est:[[0,0],[0,1],[0,2],[0,3]] },
+    { id:"anuncio", n:"Anúncio pago", d:"Clicou num anúncio e pediu informação.", msg:"Olá, {nome}! Obrigada por nos contactar a partir do anúncio. Para lhe indicar o mais adequado, posso perguntar-lhe o que procura neste momento?", est:[[1,0],[1,1],[1,2],[1,3],[2,0]] },
+    { id:"indicacao", n:"Indicação de uma amiga ou cliente", d:"Alguém que já confia em si falou de si.", msg:"Olá, {nome}! A [nome de quem indicou] falou-me de si. Fico muito contente por me ter contactado. Conte-me: o que gostava de resolver?", est:[[6,0],[6,1],[6,2]] },
+    { id:"google", n:"Google (Meu Negócio) ou chamada", d:"Viu o espaço no Google e ligou ou escreveu.", msg:"Olá, {nome}! Obrigada pelo seu contacto. Vi que nos encontrou no Google. Posso perguntar-lhe o que procura e para quando?", est:[[2,0],[2,1]] },
+    { id:"lista", n:"Lista de transmissão ou SMS", d:"Respondeu a uma novidade ou vaga que enviou.", msg:"Olá, {nome}! Vi que respondeu à novidade de [assunto]. Quer que lhe guarde o horário de [dia]?", est:[[2,2],[3,1],[3,2]] },
+    { id:"porta", n:"Passou pelo espaço", d:"Conheceu-a presencialmente, na loja ou no espaço.", msg:"Olá, {nome}! Foi um gosto recebê-la no [espaço]. Fica aqui o meu contacto. Que dia lhe dá mais jeito para marcarmos [serviço]?", est:[[2,3],[5,0]] }
+  ];
+  function origemDe(id){ return ORIGENS.filter(function(o){ return o.id === id; })[0]; }
   var KEY = "agenda_cheia_ferr_v1";
   var ETAPAS = [
     { n:"Captação", obj:"Atrair gente nova. O objetivo é que alguém levante a mão: comente, responda a um story ou mande mensagem.", dias:1,
@@ -379,6 +388,7 @@
     var d = document.createElement("div"); d.className = "pess";
     var info = "<div class='nm'>" + esc(p.nome) + "</div><div class='ds'>" +
       (mostrarEtapa ? esc(ETAPAS[p.etapa].n) + " · " : "") +
+      (origemDe(p.origem) ? "Veio de: " + esc(origemDe(p.origem).n) + " · " : "") +
       (p.tel ? esc(p.tel) + " · " : "") +
       (p.proxima ? "<span class='" + (p.proxima <= h ? "atraso" : "") + "'>Próximo contacto: " + fmt(p.proxima) + (atrasada ? " (em atraso)" : "") + "</span>" : "Sem data marcada") +
       (p.nota ? "<br>" + esc(p.nota) : "") + "</div>";
@@ -412,6 +422,7 @@
     html += "<div class='bloco'><h3>Pessoas nesta etapa</h3><form class='form' id='f' autocomplete='off'>" +
       "<div><label for='fn'>Nome</label><input type='text' id='fn' required placeholder='Ex.: Ana'></div>" +
       "<div><label for='ft'>Telemóvel (opcional)</label><input type='text' id='ft' inputmode='tel' placeholder='Ex.: 912345678'></div>" +
+      "<div><label for='fg'>Como chegou</label><select class='sel' id='fg'><option value=''>Não sei</option>" + ORIGENS.map(function(o){ return "<option value='" + o.id + "'>" + esc(o.n) + "</option>"; }).join("") + "</select></div>" +
       "<div><label for='fo'>Nota</label><input type='text' id='fo' placeholder='Ex.: veio do post de terça'></div>" +
       "<div><label for='fd'>Próximo contacto</label><input type='date' id='fd' value='" + somar(e.dias) + "'></div>" +
       "<div><button class='btn small' type='submit'>Adicionar</button></div></form><div id='lp' style='margin-top:14px'></div></div>";
@@ -425,7 +436,7 @@
     document.getElementById("f").addEventListener("submit", function(ev){
       ev.preventDefault();
       var n = document.getElementById("fn").value.trim(); if(!n) return;
-      estado.pessoas.push({ id:id(), nome:n, tel:document.getElementById("ft").value.trim(), nota:document.getElementById("fo").value.trim(), etapa:i, proxima:document.getElementById("fd").value || "" });
+      estado.pessoas.push({ id:id(), nome:n, tel:document.getElementById("ft").value.trim(), nota:document.getElementById("fo").value.trim(), origem:document.getElementById("fg").value, etapa:i, proxima:document.getElementById("fd").value || "" });
       gravar(); desenhar();
     });
     var ps = estado.pessoas.filter(function(p){ return p.etapa === i; });
@@ -439,10 +450,12 @@
     function msgs(){
       var pes = estado.pessoas.filter(function(p){ return p.id === paraId; })[0];
       lm.innerHTML = "";
-      e.msgs.forEach(function(m){
+      var og = pes && origemDe(pes.origem);
+      var lista = (og && i <= 2) ? [og.msg].concat(e.msgs) : e.msgs;
+      lista.forEach(function(m, mi){
         var texto = m.replace(/\{nome\}/g, pes ? pes.nome : "[nome]");
         var b = document.createElement("div"); b.className = "balao";
-        var p = document.createElement("p"); p.innerHTML = esc(texto).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>");
+        var p = document.createElement("p"); p.innerHTML = ((og && i <= 2 && mi === 0) ? "<b>Primeiro contacto · " + esc(og.n) + "</b><br>" : "") + esc(texto).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>");
         var ac = document.createElement("div"); ac.className = "acoes";
         var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn ghost small copiar"; bt.textContent = "Copiar";
         bt.addEventListener("click", function(){ copiar(texto, bt); });
@@ -465,7 +478,7 @@
     elMo.innerHTML = "";
     var hojeI = (new Date().getDay() + 6) % 7;
     var pend = estado.plano.filter(function(x){ return x.dia === hojeI && !x.feito; }).length;
-    [["j","Jornada · 9 etapas"],["e","Estratégias · 7 aulas"],["s","Minha semana" + (pend ? " · " + pend + " hoje" : "")]].forEach(function(m){
+    [["j","Jornada · 9 etapas"],["e","Estratégias · 7 aulas"],["o","De onde vêm"],["s","Minha semana" + (pend ? " · " + pend + " hoje" : "")]].forEach(function(m){
       var b = document.createElement("button"); b.type = "button"; b.className = "btn small" + (estado.modo === m[0] ? "" : " off"); b.textContent = m[1];
       b.addEventListener("click", function(){ estado.modo = m[0]; gravar(); desenhar(); });
       elMo.appendChild(b);
@@ -615,8 +628,27 @@
     });
   }
 
+  function desenharOrigens(){
+    elEt.innerHTML = "";
+    var h = "<h2>De onde vêm as suas clientes</h2><p class='obj'>Cada pessoa percorre a mesma jornada, do primeiro contacto até à fidelização. O que muda é a porta de entrada. Escolha a origem, use a primeira mensagem e aplique as estratégias que a trazem. Quando a confiança está criada, ela não compara preços.</p>";
+    ORIGENS.forEach(function(o){
+      var n = estado.pessoas.filter(function(p){ return p.origem === o.id; }).length;
+      h += "<div class='bloco' data-o='" + o.id + "'><h3>" + esc(o.n) + " <span class='ds'>· " + n + (n === 1 ? " pessoa" : " pessoas") + "</span></h3><p class='nota' style='margin-bottom:8px'>" + esc(o.d) + "</p><div class='balao'><p><b>Primeiro contacto</b><br>" + esc(o.msg).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>") + "</p><div class='acoes'><button type='button' class='btn ghost small cp'>Copiar</button></div></div><div class='usa'><span>Estratégias:</span>" + o.est.map(function(e, q){ return "<span class='tag-et' data-a='" + e[0] + "' data-k='" + e[1] + "' role='button' tabindex='0'>" + esc(ESTRAT[e[0]][e[1]].n) + "</span>"; }).join("") + "</div></div>";
+    });
+    elPn.innerHTML = h;
+    Array.prototype.forEach.call(elPn.querySelectorAll("[data-o]"), function(b){
+      var o = origemDe(b.getAttribute("data-o"));
+      var bt = b.querySelector(".cp");
+      bt.addEventListener("click", function(){ copiar(o.msg.replace(/\{nome\}/g, "[nome]"), bt); });
+    });
+    Array.prototype.forEach.call(elPn.querySelectorAll("[data-a]"), function(t){
+      t.addEventListener("click", function(){ estado.modo = "e"; estado.estr = parseInt(t.getAttribute("data-a"), 10); estado.abrirK = parseInt(t.getAttribute("data-k"), 10); gravar(); desenhar(); window.scrollTo({ top: elPn.offsetTop - 20, behavior: "smooth" }); });
+    });
+  }
+
   function desenhar(){
     desenharModos();
+    if(estado.modo === "o"){ desenharOrigens(); return; }
     if(estado.modo === "s"){ desenharSemana(); return; }
     if(estado.modo === "e"){ desenharEstr(); return; }
     desenharEtapas();
