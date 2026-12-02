@@ -458,7 +458,7 @@ body.venda .box-venda,body.venda .only-venda{display:block}
     <div class="kicker">Perguntas frequentes</div>
     <h2 style="margin-bottom:20px">Dúvidas?</h2>
     <details><summary>Quando e onde é o workshop?</summary><p>Segunda-feira, 11 de janeiro de 2027, das 10h às 13h (hora de Lisboa). É online e em direto, pelo Google Meet.</p></details>
-    <details class="only-venda"><summary>Quanto custa?</summary><p>A pré-venda é a 17 € até 10 de janeiro. A partir daí, o preço normal é 27 €. O pagamento é único.</p></details>
+    <details class="only-venda"><summary>Quanto custa?</summary><p>A pré-venda é a 17 € até 31 de dezembro. A partir de 1 de janeiro, o preço normal é 27 €. O pagamento é único.</p></details>
     <details class="only-venda"><summary>E se não puder estar ao vivo?</summary><p>Recebe a gravação do workshop, para ver quando lhe der jeito.</p></details>
     <details class="only-venda"><summary>Tenho garantia?</summary><p>Sim. Tem 30 dias, a contar do pagamento, para pedir a devolução do valor se não ficar satisfeita. Basta enviar mensagem para @jonassilva.pt no Instagram.</p></details>
     <details class="only-venda"><summary>Como pago e como recebo o acesso?</summary><p>O pagamento é feito pela Stripe, em segurança. Logo a seguir, abre a página de confirmação com o passo seguinte.</p></details>
@@ -563,7 +563,7 @@ if ("IntersectionObserver" in window) {
 
 // ---- Modo venda: a página abre já a vender (acrescente ?lista ao endereço para ver a versão da lista de interessadas) ----
 const SALE_START = new Date("2026-12-01T00:00:00Z");   // a página abre já em modo venda
-const PRESALE_END = new Date("2027-01-10T23:59:59Z");  // 23h59 de Lisboa
+const PRESALE_END = new Date("2026-12-31T23:59:59Z");  // 23h59 de Lisboa
 const EVENT_START = new Date("2027-01-11T10:00:00Z");  // 10h de Lisboa
 const STRIPE_LINK = "https://buy.stripe.com/5kQ5kD4qu0yMetTe9Z1B60s";       // Payment Link da Stripe, 17 € (pré-venda)
 const STRIPE_LINK_FULL = "https://buy.stripe.com/3cI4gz1eiftGadDd5V1B60t";  // Payment Link da Stripe, 27 € (preço normal)
