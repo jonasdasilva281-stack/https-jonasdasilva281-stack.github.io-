@@ -450,7 +450,8 @@ body.locked #app{filter:blur(16px);pointer-events:none;user-select:none}
   var HOOK="https://hooks.zapier.com/hooks/catch/27613638/Cqj8D6CUBSZ33r7BL/";
   function sendHook(lead){
     try{var b=new URLSearchParams({nome:lead.nome,email:lead.email,telefone:lead.telefone,origem:'amiga-indica-amiga'});
-      fetch(HOOK,{method:'POST',mode:'no-cors',body:b,keepalive:true}).catch(function(){})}catch(e){}
+      fetch(HOOK,{method:'POST',mode:'no-cors',body:b,keepalive:true}).catch(function(){})
+      fetch('https://jgrigjpnosogzqpbewdx.supabase.co/rest/v1/leads_entrada',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_zLh98VRheLdpxnak0PqxtQ_4x66kGs9','Authorization':'Bearer sb_publishable_zLh98VRheLdpxnak0PqxtQ_4x66kGs9','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({nome:lead.nome,email:lead.email,telefone:lead.telefone,origem:'Amiga indica amiga (plano-de-dezembro)',area:'mentorias'})}).catch(function(){})}catch(e){}
   }
   function saveLead(lead){
     sendHook(lead);
