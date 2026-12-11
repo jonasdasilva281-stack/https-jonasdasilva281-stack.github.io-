@@ -4165,6 +4165,46 @@ var CONFIG = {
 };
 /* ══════════════════════════════════════════════ */
 
+/* ── LOGIN POR EMAIL (Supabase Auth) ── */
+var HA_TOK=null, HA_LS='hub-sessao', HA_EMAIL_LS='hub-email', HA_CRIAR=false;
+function haHdr(){ return {'apikey':CONFIG.SUPABASE_KEY,'Authorization':'Bearer '+(HA_TOK||CONFIG.SUPABASE_KEY)}; }
+async function haAuthFetch(path,body){
+  var r=await fetch(CONFIG.SUPABASE_URL+'/auth/v1/'+path,{method:'POST',headers:{'apikey':CONFIG.SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  var j=await r.json().catch(function(){return {};});
+  if(!r.ok) throw new Error(j.msg||j.error_description||j.error||('ERRO '+r.status));
+  return j;
+}
+function haGuardar(j){
+  HA_TOK=j.access_token;
+  try{ localStorage.setItem(HA_LS,JSON.stringify({rt:j.refresh_token})); }catch(e){}
+  clearTimeout(window.__haRt);
+  window.__haRt=setTimeout(haRenovar,Math.max(60,(j.expires_in||3600)-300)*1000);
+}
+async function haRenovar(){
+  var rt=''; try{ rt=JSON.parse(localStorage.getItem(HA_LS)||'{}').rt||''; }catch(e){}
+  if(!rt) return false;
+  try{ var j=await haAuthFetch('token?grant_type=refresh_token',{refresh_token:rt}); haGuardar(j); return true; }
+  catch(e){ HA_TOK=null; try{ localStorage.removeItem(HA_LS); }catch(x){} return false; }
+}
+async function haRpc(nome,corpo,comSessao){
+  try{
+    var r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/'+nome,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},comSessao?haHdr():{'apikey':CONFIG.SUPABASE_KEY,'Authorization':'Bearer '+CONFIG.SUPABASE_KEY}),body:JSON.stringify(corpo||{})});
+    return r.ok?await r.json():null;
+  }catch(e){ return null; }
+}
+function haAuthSair(){
+  HA_TOK=null; clearTimeout(window.__haRt);
+  try{ localStorage.removeItem(HA_LS); sessionStorage.removeItem('ha_auth'); sessionStorage.removeItem('ha_area'); }catch(e){}
+}
+function haToggleCriar(){
+  HA_CRIAR=!HA_CRIAR;
+  var p2=document.getElementById('login-pass2-wrap'), b=document.getElementById('login-criar-btn'), bt=document.getElementById('login-entrar-txt');
+  if(p2) p2.style.display=HA_CRIAR?'block':'none';
+  if(b) b.textContent=HA_CRIAR?'Já tenho acesso — entrar':'Primeiro acesso? Criar palavra-passe';
+  if(bt) bt.firstChild.nodeValue=HA_CRIAR?'Criar acesso':'Entrar';
+  var err=document.getElementById('login-error'); if(err) err.style.display='none';
+}
+
 /* ── AUTH ── */
 /* SHA-256 síncrono (a senha deixa de estar escrita no código) */
 function haSha256(str){
@@ -4200,43 +4240,75 @@ function haLockUI(){
   else { if(err) err.removeAttribute('data-lock'); if(inp) inp.disabled=false; }
   return !!msg;
 }
-function doLogin(){
-  var inp=document.getElementById('login-pass');
-  var err=document.getElementById('login-error');
-  if(haLockUI()) return;
-  var L=haLockGet(); if(L.until&&L.until<=Date.now()){ L={n:0}; haLockSet(L); }
-  var pass=inp.value;
-  if(haSha256('hubadvance-sistema:'+pass)===CONFIG.PASSHASH){
-    haLockSet({n:0});
-    sessionStorage.setItem('ha_auth','1');
-    document.getElementById('login-screen').style.display='none';
-    document.getElementById('sb-username').textContent=CONFIG.USERNAME;
-    initApp();
-  } else {
-    L.n=(L.n||0)+1;
-    if(L.n>=CONFIG.MAX_TENTATIVAS){ L={n:0,until:Date.now()+CONFIG.BLOQUEIO_MIN*60000}; haLockSet(L); haLockUI(); return; }
-    haLockSet(L);
-    var rest=CONFIG.MAX_TENTATIVAS-L.n;
-    err.textContent='Senha incorreta. Resta'+(rest===1?'':'m')+' '+rest+' tentativa'+(rest===1?'':'s')+'.';
-    err.style.display='block';
-    inp.value='';
-    inp.focus();
+function haErro(msg){ var err=document.getElementById('login-error'); if(err){ err.textContent=msg; err.style.display='block'; } }
+async function haConcluir(){
+  var nome=await haRpc('meu_perfil',{},true);
+  if(!nome){ haAuthSair(); haErro('Este email não tem acesso ao sistema. Fale com o Jonas.'); return false; }
+  haRpc('login_ok',{},true);
+  try{ sessionStorage.setItem('ha_auth','1'); }catch(e){}
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('sb-username').textContent=nome;
+  initApp();
+  return true;
+}
+async function doLogin(){
+  var em=document.getElementById('login-email'), inp=document.getElementById('login-pass'), p2=document.getElementById('login-pass2');
+  var email=(em.value||'').trim().toLowerCase(), pass=inp.value;
+  if(!email||!pass){ haErro('Preencha o email e a senha.'); return; }
+  if(HA_CRIAR){
+    if(pass.length<10){ haErro('A senha deve ter pelo menos 10 caracteres.'); return; }
+    if(pass!==p2.value){ haErro('As duas senhas não são iguais.'); return; }
   }
+  var btn=document.querySelector('#login-screen .ls-btn'); if(btn) btn.disabled=true;
+  try{
+    try{ localStorage.setItem(HA_EMAIL_LS,email); }catch(e){}
+    if(!HA_CRIAR){
+      var est=await haRpc('login_estado',{p_email:email},false);
+      if(est&&est.bloqueado){
+        var ate=new Date(est.ate).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+        haErro('Acesso bloqueado até às '+ate+' por demasiadas tentativas.'); inp.value=''; return;
+      }
+    }
+    if(HA_CRIAR){
+      var j=await haAuthFetch('signup',{email:email,password:pass});
+      if(!j.access_token){ haErro('Conta criada. Abra o email que enviámos, confirme, e depois entre aqui.'); document.getElementById('login-error').style.background='rgba(16,185,129,.16)'; haToggleCriar(); inp.value=''; p2.value=''; return; }
+      haGuardar(j);
+    } else {
+      var j2=await haAuthFetch('token?grant_type=password',{email:email,password:pass}); haGuardar(j2);
+    }
+    await haConcluir();
+  }catch(e){
+    if(!HA_CRIAR && /invalid login|credentials/i.test(e.message)){
+      var r=await haRpc('login_falhou',{p_email:email},false);
+      if(r&&r.bloqueado) haErro('3 tentativas erradas. Acesso bloqueado durante 15 minutos.');
+      else haErro('Email ou senha incorretos.'+(r&&typeof r.restam==='number'?' Restam '+r.restam+(r.restam===1?' tentativa.':' tentativas.'):''));
+    } else if(/not confirmed/i.test(e.message)) haErro('Confirme primeiro o email que enviámos.');
+    else if(/rate|many/i.test(e.message)) haErro('Demasiadas tentativas. Espere um minuto.');
+    else haErro('Não foi possível entrar ('+e.message+').');
+    inp.value=''; if(p2) p2.value='';
+  }finally{ if(btn) btn.disabled=false; }
 }
 function doLogout(){
   if(!confirm('Tens a certeza que queres sair?')) return;
-  sessionStorage.removeItem('ha_auth');
+  haAuthSair();
   location.reload();
 }
-function checkAuth(){
-  if(sessionStorage.getItem('ha_auth')==='1'){
-    document.getElementById('login-screen').style.display='none';
-    document.getElementById('sb-username').textContent=CONFIG.USERNAME;
-    initApp();
-  } else {
-    document.getElementById('login-screen').style.display='flex';
-    setTimeout(function(){ if(!haLockUI()) document.getElementById('login-pass').focus(); }, 400);
+async function checkAuth(){
+  var ok=false;
+  try{ ok=await haRenovar(); }catch(e){}
+  if(ok){
+    var nome=await haRpc('meu_perfil',{},true);
+    if(nome){
+      try{ sessionStorage.setItem('ha_auth','1'); }catch(e){}
+      document.getElementById('login-screen').style.display='none';
+      document.getElementById('sb-username').textContent=nome;
+      initApp();
+      return;
+    }
+    haAuthSair();
   }
+  document.getElementById('login-screen').style.display='flex';
+  setTimeout(function(){ var em=document.getElementById('login-email'); if(em){ try{ em.value=localStorage.getItem(HA_EMAIL_LS)||''; }catch(e){} (em.value?document.getElementById('login-pass'):em).focus(); } }, 400);
 }
 
 /* ── MOBILE SIDEBAR ── */
@@ -4289,7 +4361,7 @@ function dbSave(data){
   try{ localStorage.setItem('hub_advance_v3_db', payload); }catch(e){}
   if(DB_MODE!=='supabase') return _saveChain;
   _saveChain=_saveChain.then(async function(){
-    var h={'apikey':CONFIG.SUPABASE_KEY,'Authorization':'Bearer '+CONFIG.SUPABASE_KEY};
+    var h=haHdr();
     try{
       // Conflito: alguém gravou noutro dispositivo depois do último carregamento?
       var chk=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+CONFIG.SUPABASE_TABLE+'?id=eq.1&select=updated_at',{headers:h,cache:'no-store'});
@@ -4313,7 +4385,7 @@ function dbSave(data){
 
 async function dbLoad(){
   if(DB_MODE==='supabase'){
-    var h={'apikey':CONFIG.SUPABASE_KEY,'Authorization':'Bearer '+CONFIG.SUPABASE_KEY};
+    var h=haHdr();
     for(var tentativa=0;tentativa<3;tentativa++){
       try{
         var res=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+CONFIG.SUPABASE_TABLE+'?id=eq.1&select=data,updated_at',{headers:h,cache:'no-store'});
@@ -4745,13 +4817,17 @@ body.area-solutions .ha-mentoria-only{display:none!important}
       +'<img class="ls-logo" alt="Hub Advance" src="'+src+'">'
       +'<div class="ls-pill"><i></i>Painel de gestão</div>'
       +'<h1 class="ls-h">Seja bem-vindo à Hub Advance</h1>'
-      +'<p class="ls-p">Introduza a sua senha para entrar no painel.</p>'
+      +'<p class="ls-p">Entre com o seu email e a sua senha.</p>'
       +'<div id="login-error" style="display:none;padding:10px 14px;text-align:center"></div>'
+      +'<div class="ls-field"><span class="ls-lock"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>'
+      +'<input id="login-email" type="email" placeholder="Email" autocomplete="username" onkeydown="if(event.key===\'Enter\')document.getElementById(\'login-pass\').focus()"></div>'
       +'<div class="ls-field"><span class="ls-lock"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span>'
       +'<input id="login-pass" type="password" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()">'
       +'<button class="ls-eye" type="button" aria-label="Mostrar senha" onclick="var i=document.getElementById(\'login-pass\');i.type=i.type===\'password\'?\'text\':\'password\';i.focus()">'
       +'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>'
-      +'<button class="ls-btn" type="button" onclick="doLogin()">Entrar<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
+      +'<div id="login-pass2-wrap" style="display:none"><div class="ls-field"><span class="ls-lock"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span><input id="login-pass2" type="password" placeholder="Repita a senha" autocomplete="new-password" onkeydown="if(event.key===\'Enter\')doLogin()"></div></div>'
+      +'<button class="ls-btn" type="button" onclick="doLogin()"><span id="login-entrar-txt">Entrar</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
+      +'<button id="login-criar-btn" type="button" onclick="haToggleCriar()" style="background:none;border:none;color:rgba(255,255,255,.62);font:600 12px Inter,sans-serif;cursor:pointer;margin-top:12px;padding:6px">Primeiro acesso? Criar palavra-passe</button>'
       +'<div id="login-db-status"></div>'
       +'</div>'
       +'<div class="ls-areas"><span>'+cubo+'Solutions</span><span>'+mont+'Mentorias</span><span>'+adm+'Administração</span></div>'
@@ -4762,7 +4838,7 @@ body.area-solutions .ha-mentoria-only{display:none!important}
 
   // clicar no logótipo → volta ao ecrã de entrada (pede a senha outra vez)
   function goHome(){
-    try{ sessionStorage.removeItem('ha_auth'); sessionStorage.removeItem('ha_area'); }catch(e){}
+    haAuthSair();
     location.reload();
   }
   window.haGoHome=goHome;
@@ -10775,7 +10851,7 @@ window.haMktX=(function(){
 <script>
 (function(){
   var TAB='leads_entrada', ocupado=false;
-  function hdr(extra){ var h={'apikey':CONFIG.SUPABASE_KEY,'Authorization':'Bearer '+CONFIG.SUPABASE_KEY}; for(var k in (extra||{})) h[k]=extra[k]; return h; }
+  function hdr(extra){ var h=haHdr(); for(var k in (extra||{})) h[k]=extra[k]; return h; }
   async function importar(){
     if(ocupado||typeof DB==='undefined'||typeof _loadOK==='undefined'||!_loadOK) return;
     if(typeof CONFIG==='undefined'||!CONFIG.SUPABASE_URL) return;
@@ -10812,7 +10888,7 @@ window.haMktX=(function(){
 <script>
 (function(){
   var TAB='fichas_adesao', ocupado=false, atual=null, estadoTab='', abertoF=null;
-  function hdr(){ return {'apikey':CONFIG.SUPABASE_KEY,'Authorization':'Bearer '+CONFIG.SUPABASE_KEY}; }
+  function hdr(){ return haHdr(); }
   function E(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function nrm(t){ return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim(); }
   function d9(t){ var n=String(t||'').replace(/\D/g,''); return n.length>=9?n.slice(-9):''; }
