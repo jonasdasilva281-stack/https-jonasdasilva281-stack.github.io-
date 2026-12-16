@@ -9431,7 +9431,7 @@ window.haEntrega=(function(){
 .en-seg button{border:0;background:transparent;font:500 12px inherit;color:var(--g4);padding:7px 11px;border-radius:8px;cursor:pointer}
 .en-seg button.on{background:#fff;color:inherit;box-shadow:0 1px 2px rgba(15,23,42,.08)}
 .en-t{padding:0;overflow:hidden}
-.en-r{display:grid;grid-template-columns:minmax(190px,2fr) 1.4fr 1.2fr 1.3fr 90px;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--g6);cursor:pointer}
+.en-r{display:grid;grid-template-columns:minmax(190px,2fr) 1.4fr 1.2fr 1.3fr 1.7fr 90px;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--g6);cursor:pointer}
 .en-r:hover{background:#FAFAFB}
 .en-th{cursor:default;border-top:0;background:#FAFAFB;font-size:11.5px;color:var(--g4);font-weight:500;padding:10px 16px}
 .en-th:hover{background:#FAFAFB}
@@ -9489,6 +9489,16 @@ window.haEntCrm=(function(){
     var u=null, p=null; try{ u=ultimaSessao(a.m); p=proxSessao(a.m); }catch(e){}
     return (p?'Próxima: <b>'+fmtDate(p.data)+'</b>':'<span style="color:var(--g4)">sem sessão marcada</span>')+(u?'<br><span style="color:var(--g4)">Última: '+fmtDate(u.data)+'</span>':'');
   }
+  function jornada(a){
+    var ord={entrada:0,nutricao:1,transformacao:2}, best=-1;
+    var vs=a.vs.filter(function(v){return v.estado==='em_curso';});
+    if(!vs.length) vs=a.vs;
+    vs.forEach(function(v){ var p=(DB.produtos||[]).find(function(x){return x.id===v.produtoId;})||haProdPorNome(v.produto); if(p){ var o=ord[haNivel(p)]; if(o>best) best=o; } });
+    if(best<0&&a.m&&a.m.produto){ var pm=haProdPorNome(a.m.produto); if(pm) best=ord[haNivel(pm)]; }
+    if(best<0) return '<span style="color:var(--g4)">—</span>';
+    var T=[['Entrada','#0C447C','Próximo: convite para a call de 20 min'],['Nutrição','#B7791F','Próximo: decisão sobre a mentoria'],['Mentoria','var(--acc)','Já está na mentoria']][best];
+    return '<span class="tag" style="font-size:9.5px;background:#fff;border:1px solid '+T[1]+';color:'+T[1]+'">'+T[0]+'</span><br><span style="color:var(--g4);font-size:11.5px">'+T[2]+'</span>';
+  }
   function estadoTag(a){
     var e=a.m&&a.m.estado; if(!a.fazer) return '<span class="tag tgr" style="font-size:9.5px">Concluída</span>';
     if(e==='Urgente') return '<span class="tag tr" style="font-size:9.5px">Urgente</span>';
@@ -9522,14 +9532,14 @@ window.haEntCrm=(function(){
       return '<div class="en-r" onclick="haEntCrm.abrir('+i+')"><div class="en-p"><div class="en-av" style="background:'+cor(a.nome)+'">'+esc(ini(a.nome))+'</div><div style="min-width:0"><b>'+esc(a.nome)+'</b><small>'+(tel?'+'+tel:'sem telemóvel')+'</small></div></div>'+
         '<div class="en-s">'+(programas(a).map(esc).join('<br>')||'—')+'</div>'+
         '<div class="en-s">'+(pg==null?'<span style="color:var(--g4)">—</span>':'<div class="sbw" style="width:90px;display:inline-block;vertical-align:middle"><div class="sbb" style="width:'+pg+'%;background:var(--g)"></div></div> '+pg+'%')+'</div>'+
-        '<div class="en-s">'+sess(a)+'</div><div>'+estadoTag(a)+'</div></div>'+det;
+        '<div class="en-s">'+sess(a)+'</div><div class="en-s">'+jornada(a)+'</div><div>'+estadoTag(a)+'</div></div>'+det;
     }).join(''):'<div class="empty" style="padding:18px">Nenhuma aluna encontrada.</div>';
   }
   function crm(){
     var T=alunas(), nF=T.filter(function(a){return a.fazer;}).length;
     var seg=[['fazer','A fazer o programa'],['concluidas','Concluídas'],['todas','Todas']].map(function(x){ return '<button class="'+(filtro===x[0]?'on':'')+'" onclick="haEntCrm.filtrar(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('');
     return '<div class="en-bar"><input id="en-q" placeholder="Procurar aluna por nome ou telemóvel…" oninput="haEntCrm.q()"></div>'+
-      '<div class="card en-t"><div class="en-r en-th"><div>Aluna</div><div>Programa</div><div>Progresso</div><div>Sessões</div><div>Estado</div></div><div id="en-rows">'+linhas()+'</div></div>'+
+      '<div class="card en-t"><div class="en-r en-th"><div>Aluna</div><div>Programa</div><div>Progresso</div><div>Sessões</div><div>Jornada</div><div>Estado</div></div><div id="en-rows">'+linhas()+'</div></div>'+
       '<div style="font-size:12px;color:var(--g4);margin-top:10px">Só entram aqui as alunas ativas. Os leads ficam no Pipeline até comprarem.</div>';
   }
   function barra(){
