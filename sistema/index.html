@@ -11014,5 +11014,57 @@ window.haMktX=(function(){
   var t=setInterval(function(){ if(typeof _loadOK!=='undefined'&&_loadOK){ clearInterval(t); sync(); setInterval(sync,180000); } },2000);
 })();
 </script>
+
+<!-- BLOCO 59 · Marcações: quem marca a chamada em hubadvance.pt/marcar entra sozinho no Pipeline (etapa Closer, próximo passo = a chamada) e na Agenda.
+     Lê a tabela marcacoes do Supabase (importado = false), cria/atualiza o lead e a reunião, e marca como importado. Não apaga nada; ignora linhas de teste e telefones já existentes (só atualiza o lead). -->
+<script>
+(function(){
+  var TAB='marcacoes', ocupado=false;
+  function hdr(extra){ var h=haHdr(); for(var k in (extra||{})) h[k]=extra[k]; return h; }
+  function lx(iso){
+    var d=new Date(iso), data=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+    var hora=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d);
+    return {data:data,hora:hora};
+  }
+  async function importar(){
+    if(ocupado||typeof DB==='undefined'||typeof _loadOK==='undefined'||!_loadOK) return;
+    if(typeof CONFIG==='undefined'||!CONFIG.SUPABASE_URL) return;
+    ocupado=true;
+    try{
+      var r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+TAB+'?importado=eq.false&estado=eq.marcada&teste=eq.false&select=*&order=id.asc&limit=100',{headers:hdr(),cache:'no-store'});
+      if(!r.ok) return;
+      var rows=await r.json(); if(!Array.isArray(rows)||!rows.length) return;
+      DB.leads=DB.leads||[]; DB.reunioes=DB.reunioes||[]; var novos=0, ids=[];
+      rows.forEach(function(x){
+        ids.push(x.id);
+        if(DB.reunioes.some(function(m){return m.marcacaoId===x.id;})) return;     // já importada
+        var q=lx(x.inicio), tel=normalizeTel(x.telefone||''), agora=new Date().toISOString();
+        var origem=/instagram|ig|insta/i.test(x.utm_source||'')?'Instagram':'Outro';
+        var nota='Marcou a chamada de diagnóstico no site ('+q.data.split('-').reverse().join('/')+' às '+q.hora+', hora de Lisboa)'+(x.email?' · Email: '+x.email:'')+(x.mensagem?' · Diz: '+x.mensagem:'');
+        var l=DB.leads.find(function(y){ return tel && normalizeTel(y.contacto||y.tel||'')===tel; });
+        if(l){
+          l.interacoes=l.interacoes||[]; l.interacoes.push({id:Date.now()+novos,tipo:'Chamada marcada',nota:nota,data:agora});
+          if(['novo','sdr','followup','standby'].indexOf(l.etapa)>=0) l.etapa='closer';
+          if(!l.insta&&x.instagram) l.insta=x.instagram;
+        } else {
+          l={id:uid(),nome:(x.nome||'Sem nome'),contacto:(x.telefone||''),insta:(x.instagram||''),origem:origem,produto:'',etapa:'closer',
+             motivo:'',area:(x.area||'mentorias'),notas:nota,createdAt:x.created_at||agora,interacoes:[{id:Date.now()+novos,tipo:'Chamada marcada',nota:nota,data:agora}]};
+          DB.leads.push(l);
+        }
+        l.proxQuem='Jonas'; l.proxAcao='Chamada de diagnóstico'; l.proxData=q.data; l.proxTipo='Videochamada';
+        DB.reunioes.push({id:uid(),who:l.nome,personType:'lead',personId:l.id,data:q.data,hora:q.hora,tipo:'Chamada de diagnóstico',notas:nota,formato:'Videochamada',waNum:(x.telefone||''),estado:'agendada',marcacaoId:x.id});
+        novos++;
+      });
+      save();
+      await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+TAB+'?id=in.('+ids.join(',')+')',{method:'PATCH',headers:hdr({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify({importado:true})});
+      if(novos){ try{ renderAll(); }catch(e){} try{ toast('✓ '+novos+(novos>1?' chamadas marcadas':' chamada marcada')+' no Pipeline e na Agenda'); }catch(e){} }
+    }catch(e){ console.warn('Import marcacoes falhou',e); }
+    finally{ ocupado=false; }
+  }
+  window.haMarcacoes={importar:importar};
+  var t=setInterval(function(){ if(typeof _loadOK!=='undefined'&&_loadOK){ clearInterval(t); importar(); setInterval(importar,120000); } },2000);
+})();
+</script>
+
 </body>
 </html>
