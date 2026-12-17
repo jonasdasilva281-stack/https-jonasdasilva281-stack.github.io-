@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0A1E38">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marque a sua chamada | Hub Advance</title>
+<meta name="description" content="Escolha o dia e a hora e fale com a Hub Advance numa chamada de diagnóstico de 30 minutos.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://hubadvance.pt/marcar/">
+<link rel="icon" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A1E38;--navy-2:#122C4E;--ink:#14233A;--slate:#55667D;--mute:#8497AE;--line:#DDE5EF;--soft:#F2F6FB;--white:#fff;--accent:#2B6FBF;--accent-2:#225DA3;--accent-l:#EAF2FC;--ok:#2E7D5B;--err:#B3363A;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--soft);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3{font-family:'Archivo','Inter',sans-serif;line-height:1.1;letter-spacing:-.01em;color:var(--navy);font-weight:800}
+a{color:inherit}
+.top{background:var(--navy)}
+.top .in{max-width:1080px;margin:0 auto;padding:0 20px;height:68px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;font-family:'Archivo','Inter',Arial,sans-serif;font-weight:800;font-size:19px;color:#fff;text-decoration:none;letter-spacing:.01em}
+.brand img{width:30px;height:30px;object-fit:contain;display:block}
+.brand span{font:600 10.5px 'Inter';letter-spacing:.18em;text-transform:uppercase;color:#8FB6E6;border-left:1px solid rgba(255,255,255,.22);padding-left:11px;margin-left:2px}
+.top .seg{font:500 13px 'Inter';color:#B8C8DD}
+@media(max-width:520px){.top .seg{display:none}}
+.wrap{max-width:1080px;margin:30px auto 56px;padding:0 20px;display:grid;grid-template-columns:360px 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;margin-top:18px}}
+.wrap>*{min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:0 1px 2px rgba(10,30,56,.04),0 10px 30px rgba(10,30,56,.05)}
+.info{padding:0;overflow:hidden}
+.info .foto{position:relative;background:linear-gradient(180deg,#CFE3F7,#fff);line-height:0}
+.info .foto img{width:100%;height:auto;display:block}
+.info .foto::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,rgba(255,255,255,0),#fff)}
+@media(max-width:900px){.info .foto{max-height:280px;overflow:hidden}.info .foto img{height:280px;object-fit:cover;object-position:60% 18%}}
+.info .corpo{padding:4px 28px 26px;position:relative}
+.kick{display:inline-block;font:700 11px 'Inter';letter-spacing:.16em;text-transform:uppercase;color:var(--accent);background:var(--accent-l);border-radius:999px;padding:5px 11px;margin-bottom:12px}
+.info h1{font-size:30px;margin-bottom:10px;text-transform:uppercase}
+.info p{color:var(--slate);font-size:15px;margin-bottom:16px}
+.meta{list-style:none;border-top:1px solid var(--line)}
+.meta li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink)}
+.meta li:last-child{border-bottom:none;padding-bottom:0}
+.meta svg{width:18px;height:18px;flex:none;margin-top:2px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.meta small{display:block;color:var(--mute);font-size:12.5px}
+.step{margin-bottom:28px}
+.step:last-child{margin-bottom:0}
+.step h2{font-size:18px;margin-bottom:13px;display:flex;align-items:center;gap:10px}
+.step h2 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font:700 12px 'Inter';display:inline-flex;align-items:center;justify-content:center}
+.step.off{opacity:.42;pointer-events:none}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.day{flex:0 0 auto;min-width:66px;padding:11px 8px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:pointer;font:inherit;color:var(--ink);transition:border-color .15s,background .15s}
+.day small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.day b{display:block;font:800 21px 'Archivo','Inter',Arial,sans-serif;margin:2px 0;color:var(--navy)}
+.day:hover{border-color:var(--accent)}
+.day.on{background:var(--navy);border-color:var(--navy)}
+.day.on small{color:#9DBFE8}
+.day.on b{color:#fff}
+.day[disabled]{opacity:.35;cursor:not-allowed}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.time{padding:12px 8px;background:#fff;border:1px solid var(--line);border-radius:12px;font:600 15px 'Inter';color:var(--navy);cursor:pointer;transition:border-color .15s,background .15s}
+.time:hover{border-color:var(--accent)}
+.time.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+.empty{font-size:14px;color:var(--slate);background:var(--soft);border-radius:12px;padding:14px}
+label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:5px}
+label em{font-style:normal;font-weight:400;color:var(--mute)}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;font:inherit;color:var(--ink);background:#fff}
+input:focus,textarea:focus{outline:2px solid rgba(43,111,191,.3);border-color:var(--accent)}
+textarea{min-height:84px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.g2{grid-template-columns:1fr}}
+.f{margin-bottom:14px}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--slate);margin:4px 0 16px}
+.chk input{margin-top:3px}
+.chk a{color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;text-decoration:none;padding:16px 22px;border-radius:12px;border:none;background:var(--accent);color:#fff;font:700 16px 'Inter';cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--accent-2)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn.o{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.o:hover{border-color:var(--navy)}
+.err{display:none;background:#FCEDEE;color:var(--err);border-radius:11px;padding:11px 13px;font-size:14px;margin-bottom:14px}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+.ok{text-align:center;padding:12px 4px}
+.ok .tick{width:56px;height:56px;border-radius:50%;background:#E6F3EC;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.ok .tick svg{width:26px;height:26px;stroke:var(--ok);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ok h2{font-size:26px;margin-bottom:6px}
+.ok .when{font:800 18px 'Archivo','Inter',Arial,sans-serif;color:var(--navy);background:var(--accent-l);border-radius:12px;padding:15px;margin:16px 0}
+.ok .when small{display:block;font:400 13px 'Inter';color:var(--slate);margin-top:3px}
+.ok p{color:var(--slate);font-size:15px;margin-bottom:10px}
+.ok .acts{display:grid;gap:10px;margin-top:18px}
+.foot{text-align:center;font-size:12.5px;color:var(--mute);margin:0 0 40px}
+</style>
+<script src="/tracking.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="brand" href="/"><img src="/logo-advance.png" width="30" height="30" alt="">Hub Advance<span id="marcaSub" style="display:none">Solutions</span></a><div class="seg">Marcação de chamada</div></div></header>
+
+<main class="wrap">
+  <aside class="card info">
+    <div class="foto"><img src="/marcar/hero.jpg" width="655" height="595" alt="Jonas e Rafa, Hub Advance" fetchpriority="high"></div>
+    <div class="corpo">
+      <span class="kick">Hub Advance</span>
+      <h1>Chamada de diagnóstico</h1>
+      <p>Em 30 minutos percebemos onde está o negócio, o que o está a travar e qual é o próximo passo certo para si.</p>
+      <ul class="meta">
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div>30 minutos</div></li>
+        <li><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><div>Videochamada<small>O link segue por WhatsApp</small></div></li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><div>Fuso horário<small id="tzNota">Horas de Lisboa</small></div></li>
+      </ul>
+    </div>
+  </aside>
+
+  <section class="card" id="painel">
+    <div id="fluxo">
+      <div class="step" id="s1">
+        <h2><i>1</i>Escolha o dia</h2>
+        <div class="days" id="dias" aria-live="polite"><div class="empty">A carregar horários…</div></div>
+      </div>
+      <div class="step off" id="s2">
+        <h2><i>2</i>Escolha a hora</h2>
+        <div id="horas"><div class="empty">Escolha primeiro um dia.</div></div>
+        <div class="hint" id="horaLx"></div>
+      </div>
+      <form class="step off" id="s3" novalidate autocomplete="on">
+        <h2><i>3</i>Os seus dados</h2>
+        <div class="err" id="erro" role="alert"></div>
+        <div class="g2">
+          <div class="f"><label for="nome">Nome</label><input id="nome" type="text" autocomplete="name" required></div>
+          <div class="f"><label for="tel">WhatsApp</label><input id="tel" type="tel" autocomplete="tel" placeholder="+351 9XX XXX XXX" required></div>
+        </div>
+        <div class="g2">
+          <div class="f"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+          <div class="f"><label for="insta">Instagram <em>(opcional)</em></label><input id="insta" type="text" placeholder="@oseunegocio"></div>
+        </div>
+        <div class="f"><label for="msg">Qual é o seu negócio e o que gostava de resolver? <em>(opcional)</em></label><textarea id="msg"></textarea></div>
+        <input class="hp" type="text" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="chk"><input type="checkbox" id="ok"> <span>Aceito ser contactada(o) por WhatsApp e email para esta chamada. <a href="/privacidade/" target="_blank" rel="noopener">Política de privacidade</a></span></label>
+        <button class="btn" id="enviar" type="submit">Confirmar marcação</button>
+      </form>
+    </div>
+    <div id="feito" style="display:none"></div>
+  </section>
+</main>
+<p class="foot">Hub Advance · hubadvance.pt</p>
+
+<script>
+(function(){
+  /* ── Configuração (alterar só aqui) ── */
+  var SB_URL='https://jgrigjpnosogzqpbewdx.supabase.co';
+  var SB_KEY='sb_publishable_zLh98VRheLdpxnak0PqxtQ_4x66kGs9';
+  var WHATSAPP='351964427068';
+  var DURACAO=30;           // minutos
+  var AVISO_HORAS=24;       // antecedência mínima
+  var DIAS_FRENTE=21;       // quantos dias à frente se pode marcar
+  // Horas de Lisboa por dia da semana (0=domingo … 6=sábado). Horas certas, de 30 em 30 min.
+  var HORAS={1:['10:30','11:30','14:30','17:30'],2:['10:30','11:30','14:30'],3:['10:30','11:30','14:30','17:30'],4:['10:30','11:30','14:30'],5:['10:30','11:30','14:30','17:30']};
+  var AREA=(new URLSearchParams(location.search).get('area')==='solutions')?'solutions':'mentorias';
+
+  var $=function(i){return document.getElementById(i)};
+  if(AREA==='solutions') $('marcaSub').style.display='block';
+  var TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Lisbon';
+  var ocupadas={}, diaSel=null, horaSel=null, abertoEm=Date.now();
+
+  /* ── Fuso horário: horas definidas em Lisboa, mostradas no fuso de quem marca ── */
+  function offLx(ms){
+    var p=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Lisbon',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(new Date(ms)),o={};
+    p.forEach(function(x){o[x.type]=+x.value});
+    return Math.round((Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute)-ms)/60000);
+  }
+  function lxParaUtc(y,m,d,h,mi){
+    var g=Date.UTC(y,m-1,d,h,mi), o=offLx(g), t=g-o*60000, o2=offLx(t);
+    if(o2!==o) t=g-o2*60000; return t;
+  }
+  function hojeLx(){
+    var p=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Lisbon',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()),o={};
+    p.forEach(function(x){o[x.type]=+x.value}); return o;
+  }
+  function fmtH(ms,tz){return new Date(ms).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit',timeZone:tz})}
+  function fmtD(ms,tz,long){return new Date(ms).toLocaleDateString('pt-PT',long?{weekday:'long',day:'numeric',month:'long',timeZone:tz}:{weekday:'short',day:'numeric',month:'short',timeZone:tz})}
+
+  /* ── Montar os dias e horas possíveis ── */
+  function gerar(){
+    var h=hojeLx(), min=Date.now()+AVISO_HORAS*3600000, dias=[];
+    for(var i=0;i<=DIAS_FRENTE;i++){
+      var ref=new Date(Date.UTC(h.year,h.month-1,h.day+i,12)), dow=ref.getUTCDay(), lista=HORAS[dow]||[];
+      var y=ref.getUTCFullYear(), m=ref.getUTCMonth()+1, d=ref.getUTCDate(), slots=[];
+      lista.forEach(function(hm){
+        var t=lxParaUtc(y,m,d,+hm.split(':')[0],+hm.split(':')[1]);
+        if(t>=min && !ocupadas[t]) slots.push(t);
+      });
+      if(slots.length) dias.push({y:y,m:m,d:d,dow:dow,slots:slots,ref:ref.getTime()});
+    }
+    return dias;
+  }
+  var DIAS=[];
+  function pintaDias(){
+    DIAS=gerar(); var box=$('dias');
+    if(!DIAS.length){ box.innerHTML='<div class="empty">Não há horários livres neste momento. Escreva-nos por <a href="https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Olá! Queria marcar uma chamada de diagnóstico.')+'" style="color:var(--accent)">WhatsApp</a>.</div>'; return; }
+    box.innerHTML='';
+    DIAS.forEach(function(x,i){
+      var b=document.createElement('button'); b.type='button'; b.className='day'+(diaSel===i?' on':'');
+      b.innerHTML='<small>'+new Date(x.ref).toLocaleDateString('pt-PT',{weekday:'short',timeZone:'UTC'}).replace('.','')+'</small><b>'+x.d+'</b><small>'+new Date(x.ref).toLocaleDateString('pt-PT',{month:'short',timeZone:'UTC'}).replace('.','')+'</small>';
+      b.onclick=function(){ diaSel=i; horaSel=null; pintaDias(); pintaHoras(); $('s2').classList.remove('off'); $('s3').classList.add('off'); };
+      box.appendChild(b);
+    });
+  }
+  function pintaHoras(){
+    var box=$('horas'), x=DIAS[diaSel]; $('horaLx').textContent='';
+    if(!x){ box.innerHTML='<div class="empty">Escolha primeiro um dia.</div>'; return; }
+    box.innerHTML='<div class="times"></div>'; var g=box.firstChild;
+    x.slots.forEach(function(t){
+      var b=document.createElement('button'); b.type='button'; b.className='time'+(horaSel===t?' on':''); b.textContent=fmtH(t,TZ);
+      b.onclick=function(){ horaSel=t; pintaHoras(); $('s3').classList.remove('off'); try{ $('nome').focus({preventScroll:true}); }catch(e){}
+        if(TZ!=='Europe/Lisbon'&&fmtH(t,TZ)!==fmtH(t,'Europe/Lisbon')) $('horaLx').textContent='Em Lisboa: '+fmtH(t,'Europe/Lisbon')+' · '+fmtD(t,'Europe/Lisbon',false); };
+      g.appendChild(b);
+    });
+    if(horaSel) b0();
+    function b0(){ if(TZ!=='Europe/Lisbon'&&fmtH(horaSel,TZ)!==fmtH(horaSel,'Europe/Lisbon')) $('horaLx').textContent='Em Lisboa: '+fmtH(horaSel,'Europe/Lisbon')+' · '+fmtD(horaSel,'Europe/Lisbon',false); }
+  }
+
+  /* ── Horas já ocupadas (só horas, sem dados de ninguém) ── */
+  function carrega(){
+    var de=new Date().toISOString(), ate=new Date(Date.now()+(DIAS_FRENTE+2)*86400000).toISOString();
+    return fetch(SB_URL+'/rest/v1/rpc/horas_ocupadas',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_de:de,p_ate:ate})})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(l){ ocupadas={}; (l||[]).forEach(function(s){ ocupadas[new Date(s).getTime()]=1; }); })
+      .catch(function(){ throw 1; });
+  }
+  function arranque(){
+    carrega().then(pintaDias).catch(function(){
+      $('dias').innerHTML='<div class="empty">Não foi possível carregar os horários. Escreva-nos por <a href="https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Olá! Queria marcar uma chamada de diagnóstico.')+'" style="color:var(--accent)">WhatsApp</a>.</div>';
+    });
+  }
+  if(TZ!=='Europe/Lisbon') $('tzNota').textContent='Mostradas no seu fuso: '+TZ.replace('_',' ');
+
+  /* ── Enviar ── */
+  function tel(v){ var s=String(v||'').replace(/[^\d+]/g,''); if(s.indexOf('00')===0) s='+'+s.slice(2); if(/^9\d{8}$/.test(s)) s='+351'+s; return s; }
+  function erro(t){ var e=$('erro'); e.textContent=t; e.style.display=t?'block':'none'; if(t) e.scrollIntoView({block:'center',behavior:'smooth'}); }
+  function tokenNovo(){ var a=new Uint8Array(16); (window.crypto||window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join(''); }
+  $('s3').addEventListener('submit',function(ev){
+    ev.preventDefault(); erro('');
+    if($('site').value) return;                                   // ninho de abelha para robôs
+    if(Date.now()-abertoEm<4000){ erro('Aguarde um instante e tente de novo.'); return; }
+    if(!horaSel){ erro('Escolha primeiro o dia e a hora.'); return; }
+    var nome=$('nome').value.trim(), t=tel($('tel').value), em=$('email').value.trim();
+    if(nome.length<2){ erro('Escreva o seu nome.'); return; }
+    if(t.replace(/\D/g,'').length<9){ erro('Confirme o número de WhatsApp, com indicativo (ex.: +351 912 345 678).'); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ erro('Confirme o email.'); return; }
+    if(!$('ok').checked){ erro('Para marcar, aceite ser contactada(o) para esta chamada.'); return; }
+    var insta=$('insta').value.trim().replace(/^@?/,''); insta=insta?'@'+insta:'';
+    var corpo={token:tokenNovo(),tipo:'diagnostico',inicio:new Date(horaSel).toISOString(),duracao_min:DURACAO,estado:'marcada',nome:nome,email:em,telefone:t,instagram:insta,mensagem:$('msg').value.trim().slice(0,800),area:AREA,origem:'marcar',fuso:TZ};
+    try{ var q=new URLSearchParams(location.search); ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){ var v=q.get(k); if(v) corpo[k]=v.slice(0,120); }); if(document.referrer) corpo.referrer=document.referrer.slice(0,200); }catch(e){}
+    var b=$('enviar'); b.disabled=true; b.textContent='A reservar…';
+    fetch(SB_URL+'/rest/v1/marcacoes',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(corpo)})
+      .then(function(r){
+        if(r.status===409){ ocupadas[horaSel]=1; horaSel=null; diaSel=null; b.disabled=false; b.textContent='Confirmar marcação'; pintaDias(); pintaHoras(); $('s2').classList.add('off'); $('s3').classList.add('off'); erro('Esse horário acabou de ser ocupado. Escolha outro, por favor.'); return; }
+        if(!r.ok) throw 0;
+        sucesso(corpo);
+      })
+      .catch(function(){ b.disabled=false; b.textContent='Confirmar marcação'; erro('Não foi possível reservar agora. Tente de novo ou escreva-nos por WhatsApp.'); });
+  });
+
+  /* ── Confirmação ── */
+  function ics(c){
+    var ini=new Date(c.inicio), fim=new Date(ini.getTime()+DURACAO*60000), f=function(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');};
+    var s=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hub Advance//Marcacoes//PT','BEGIN:VEVENT','UID:'+c.token+'@hubadvance.pt','DTSTAMP:'+f(new Date()),'DTSTART:'+f(ini),'DTEND:'+f(fim),'SUMMARY:Chamada de diagnóstico · Hub Advance','DESCRIPTION:O link da videochamada segue por WhatsApp.','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(s);
+  }
+  function sucesso(c){
+    var t=new Date(c.inicio).getTime(), difere=(TZ!=='Europe/Lisbon'&&fmtH(t,TZ)!==fmtH(t,'Europe/Lisbon'));
+    var wa='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Olá! Marquei a chamada de diagnóstico para '+fmtD(t,'Europe/Lisbon',true)+' às '+fmtH(t,'Europe/Lisbon')+' (hora de Lisboa). Chamo-me '+c.nome+'.');
+    $('fluxo').style.display='none'; var f=$('feito'); f.style.display='block';
+    f.innerHTML='<div class="ok"><div class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><h2>Chamada marcada</h2><p>Obrigado, '+esc(c.nome.split(' ')[0])+'. O seu horário está reservado.</p>'
+      +'<div class="when">'+esc(fmtD(t,TZ,true))+' · '+fmtH(t,TZ)+'<small>'+(difere?'No seu fuso ('+esc(TZ.replace('_',' '))+') · em Lisboa: '+fmtH(t,'Europe/Lisbon'):'Hora de Lisboa')+' · '+DURACAO+' minutos</small></div>'
+      +'<p>Enviámos a confirmação para o seu email (veja também o spam). Antes da chamada, recebe uma mensagem por WhatsApp com o link da videochamada. Por favor, responda a confirmar.</p>'
+      +'<div class="acts"><a class="btn" href="'+ics(c)+'" download="chamada-hub-advance.ics">Adicionar ao calendário</a><a class="btn o" href="'+wa+'" target="_blank" rel="noopener">Dizer olá por WhatsApp</a></div></div>';
+    window.scrollTo({top:0,behavior:'smooth'});
+    try{ if(window.fbq) fbq('track','Schedule'); if(window.gtag) gtag('event','generate_lead',{method:'marcar'}); }catch(e){}
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  arranque();
+})();
+</script>
+</body>
+</html>
