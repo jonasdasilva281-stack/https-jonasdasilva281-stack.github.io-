@@ -11080,6 +11080,8 @@ window.haMktX=(function(){
 
 
 
+
+
 <!-- ═══ PLANO 2027 · FECHO DE VENDAS · Hub Advance Solutions (bloco aditivo — colar antes de </body>) ═══ -->
 <style>
 #p27s-ov{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:24px 12px;font-family:Inter,system-ui,sans-serif}
@@ -11262,12 +11264,17 @@ window.haMktX=(function(){
     if(r.leads!=null&&r.du){it.push(item('Leads por dia útil',num2(r.leads/r.du),r.leads+' leads e '+r.vendas+' vendas em '+MESES[cm],'n'));}
     return '<div class="p27s-saude"><h3>Saúde da empresa · '+MESES[cm]+'</h3><div class="p27s-gr">'+it.join('')+'</div></div>';
   }
+  var vista='plano';
   function render(){
     var s=st(),L=linhas(s),fecho=parse(s.fecho),reg=parse(s.regresso);
     var tot=L.reduce(function(a,r){return a+r.meta;},0),dias=L.reduce(function(a,r){return a+r.du;},0);
     var pausa=Math.round((reg-fecho)/86400000);
     var h='<button id="p27s-x" type="button" aria-label="Fechar">×</button><h2>Plano 2027 · Fecho de vendas</h2><div class="sub">'+CFG.nome+' · meta do mês dividida pelos dias úteis, com data de fecho e descanso planeados</div>';
     h+='<div class="p27s-top"><div class="p27s-card"><small>Fecho de vendas</small><input type="date" id="p27s-fecho" value="'+s.fecho+'"></div><div class="p27s-card"><small>Regresso da equipa</small><input type="date" id="p27s-reg" value="'+s.regresso+'"></div><div class="p27s-card"><small>Meta do ano</small><b>'+eur(tot)+'</b></div><div class="p27s-card"><small>Dias úteis de venda</small><b>'+dias+'</b></div></div>';
+    if(vista==='saude'){
+      document.getElementById('p27s-box').innerHTML='<button id="p27s-x" type="button" aria-label="Fechar">×</button><h2>Saúde do negócio</h2><div class="sub">'+CFG.nome+' · meta, dinheiro, marketing, comercial e entrega num só sítio</div>'+saudeHTML(s,L)+ctxHTML(s)+hojeHTML(s,L)+'<div style="margin-top:10px"><a href="#" id="p27s-vp" style="color:#1f3a5f;font-size:12.5px">Ver o plano 2027 completo (tabela por mês) ›</a></div>';
+      return;
+    }
     h+=saudeHTML(s,L)+ctxHTML(s)+hojeHTML(s,L);
     h+='<div style="overflow-x:auto"><table style="min-width:900px"><thead><tr><th>Mês</th><th class="num">Dias úteis</th><th class="num">Meta (€)</th><th class="num">Transita</th><th class="num">A atingir</th><th class="num">Faturado (€)</th><th class="num">Falta</th><th class="num">Por dia útil</th><th class="num">Leads</th><th class="num">Plafon necessário</th><th class="num">Plafon dado (€)</th></tr></thead><tbody>';
     var tf=0,tm=0;
@@ -11310,7 +11317,7 @@ window.haMktX=(function(){
       if(!ref)return;
       w=document.createElement('div');w.id='p27s-w';
       w.style.cssText='margin:6px 12px 8px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);cursor:pointer;flex:none';
-      w.addEventListener('click',function(e){e.stopPropagation();abrir();});
+      w.addEventListener('click',function(e){e.stopPropagation();abrir('saude');});
       ref.parentNode.insertBefore(w,ref);
     }
     w.style.display=ok?'':'none';
@@ -11320,20 +11327,22 @@ window.haMktX=(function(){
     var s=st(),L=linhas(s),h=widgetHTML(s,L);
     if(h!==lastW){w.innerHTML=h;lastW=h;}
   }
-  var NAVID='p27s-nav';
+  var NAVID='p27s-nav',NAVID2='p27s-nav2';
+  var ICON2='<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>';
   var ICON='<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>';
   function areaOk(){
     if(!CFG.area)return true;
     var a='';try{a=sessionStorage.getItem('ha_area')||'';}catch(e){}
     return a===CFG.area;
   }
-  function abrir(){
-    render();document.getElementById('p27s-ov').style.display='block';
+  function abrir(v){
+    vista=v||'plano';render();document.getElementById('p27s-ov').style.display='block';
     puxar().then(function(m){if(m)render();else{var x=document.getElementById('p27s-sinc');if(x)x.textContent=sinc;}});
   }
   function colocar(){
     var n=document.getElementById(NAVID),ok=areaOk();
     widget(ok);
+    var n2x=document.getElementById(NAVID2);if(n2x)n2x.style.display=ok?'':'none';
     if(n){n.style.display=ok?'':'none';if(!ok){var o=document.getElementById('p27s-ov');if(o)o.style.display='none';}return;}
     if(MODE==='hub'){
       var ref=document.querySelector('.sb-nav .ni[onclick*="marketing"]')||document.querySelector('.sb-nav .ni[onclick*="captacao"]');
@@ -11350,15 +11359,22 @@ window.haMktX=(function(){
       var sv=n.querySelector('svg');if(sv)sv.innerHTML=ICON;
     }
     n.style.cursor='pointer';
-    n.addEventListener('click',function(e){e.stopPropagation();abrir();});
+    n.addEventListener('click',function(e){e.stopPropagation();abrir('plano');});
     ref.parentNode.insertBefore(n,ref.nextSibling);
     n.style.display=ok?'':'none';
+    var n2=n.cloneNode(true);n2.id=NAVID2;
+    var l2=n2.querySelector('.ni-label')||n2.querySelector('span');if(l2)l2.textContent='Saúde do negócio';
+    var sv2=n2.querySelector('svg');if(sv2)sv2.innerHTML=ICON2;
+    n2.addEventListener('click',function(e){e.stopPropagation();abrir('saude');});
+    ref.parentNode.insertBefore(n2,n);
+    n2.style.display=ok?'':'none';
   }
   var _t=null;
   function agendar(){if(_t)return;_t=setTimeout(function(){_t=null;colocar();},250);}
   try{new MutationObserver(agendar).observe(document.body,{childList:true,subtree:true});}catch(e){}
   colocar();setInterval(colocar,1000);
   document.addEventListener('click',function(e){
+    if(e.target.id==='p27s-vp'){e.preventDefault();vista='plano';render();return;}
     if(e.target.id==='p27s-x'||e.target.id==='p27s-ov'){document.getElementById('p27s-ov').style.display='none';}
   });
   document.addEventListener('change',function(e){
@@ -11559,12 +11575,17 @@ window.haMktX=(function(){
     if(r.leads!=null&&r.du){it.push(item('Leads por dia útil',num2(r.leads/r.du),r.leads+' leads e '+r.vendas+' vendas em '+MESES[cm],'n'));}
     return '<div class="p27l-saude"><h3>Saúde da empresa · '+MESES[cm]+'</h3><div class="p27l-gr">'+it.join('')+'</div></div>';
   }
+  var vista='plano';
   function render(){
     var s=st(),L=linhas(s),fecho=parse(s.fecho),reg=parse(s.regresso);
     var tot=L.reduce(function(a,r){return a+r.meta;},0),dias=L.reduce(function(a,r){return a+r.du;},0);
     var pausa=Math.round((reg-fecho)/86400000);
     var h='<button id="p27l-x" type="button" aria-label="Fechar">×</button><h2>Plano 2027 · Fecho de vendas</h2><div class="sub">'+CFG.nome+' · meta do mês dividida pelos dias úteis, com data de fecho e descanso planeados</div>';
     h+='<div class="p27l-top"><div class="p27l-card"><small>Fecho de vendas</small><input type="date" id="p27l-fecho" value="'+s.fecho+'"></div><div class="p27l-card"><small>Regresso da equipa</small><input type="date" id="p27l-reg" value="'+s.regresso+'"></div><div class="p27l-card"><small>Meta do ano</small><b>'+eur(tot)+'</b></div><div class="p27l-card"><small>Dias úteis de venda</small><b>'+dias+'</b></div></div>';
+    if(vista==='saude'){
+      document.getElementById('p27l-box').innerHTML='<button id="p27l-x" type="button" aria-label="Fechar">×</button><h2>Saúde do negócio</h2><div class="sub">'+CFG.nome+' · meta, dinheiro, marketing, comercial e entrega num só sítio</div>'+saudeHTML(s,L)+ctxHTML(s)+hojeHTML(s,L)+'<div style="margin-top:10px"><a href="#" id="p27l-vp" style="color:#1f3a5f;font-size:12.5px">Ver o plano 2027 completo (tabela por mês) ›</a></div>';
+      return;
+    }
     h+=saudeHTML(s,L)+ctxHTML(s)+hojeHTML(s,L);
     h+='<div style="overflow-x:auto"><table style="min-width:900px"><thead><tr><th>Mês</th><th class="num">Dias úteis</th><th class="num">Meta (€)</th><th class="num">Transita</th><th class="num">A atingir</th><th class="num">Faturado (€)</th><th class="num">Falta</th><th class="num">Por dia útil</th><th class="num">Leads</th><th class="num">Plafon necessário</th><th class="num">Plafon dado (€)</th></tr></thead><tbody>';
     var tf=0,tm=0;
@@ -11607,7 +11628,7 @@ window.haMktX=(function(){
       if(!ref)return;
       w=document.createElement('div');w.id='p27l-w';
       w.style.cssText='margin:6px 12px 8px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);cursor:pointer;flex:none';
-      w.addEventListener('click',function(e){e.stopPropagation();abrir();});
+      w.addEventListener('click',function(e){e.stopPropagation();abrir('saude');});
       ref.parentNode.insertBefore(w,ref);
     }
     w.style.display=ok?'':'none';
@@ -11617,20 +11638,22 @@ window.haMktX=(function(){
     var s=st(),L=linhas(s),h=widgetHTML(s,L);
     if(h!==lastW){w.innerHTML=h;lastW=h;}
   }
-  var NAVID='p27l-nav';
+  var NAVID='p27l-nav',NAVID2='p27l-nav2';
+  var ICON2='<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>';
   var ICON='<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>';
   function areaOk(){
     if(!CFG.area)return true;
     var a='';try{a=sessionStorage.getItem('ha_area')||'';}catch(e){}
     return a===CFG.area;
   }
-  function abrir(){
-    render();document.getElementById('p27l-ov').style.display='block';
+  function abrir(v){
+    vista=v||'plano';render();document.getElementById('p27l-ov').style.display='block';
     puxar().then(function(m){if(m)render();else{var x=document.getElementById('p27l-sinc');if(x)x.textContent=sinc;}});
   }
   function colocar(){
     var n=document.getElementById(NAVID),ok=areaOk();
     widget(ok);
+    var n2x=document.getElementById(NAVID2);if(n2x)n2x.style.display=ok?'':'none';
     if(n){n.style.display=ok?'':'none';if(!ok){var o=document.getElementById('p27l-ov');if(o)o.style.display='none';}return;}
     if(MODE==='hub'){
       var ref=document.querySelector('.sb-nav .ni[onclick*="marketing"]')||document.querySelector('.sb-nav .ni[onclick*="captacao"]');
@@ -11647,15 +11670,22 @@ window.haMktX=(function(){
       var sv=n.querySelector('svg');if(sv)sv.innerHTML=ICON;
     }
     n.style.cursor='pointer';
-    n.addEventListener('click',function(e){e.stopPropagation();abrir();});
+    n.addEventListener('click',function(e){e.stopPropagation();abrir('plano');});
     ref.parentNode.insertBefore(n,ref.nextSibling);
     n.style.display=ok?'':'none';
+    var n2=n.cloneNode(true);n2.id=NAVID2;
+    var l2=n2.querySelector('.ni-label')||n2.querySelector('span');if(l2)l2.textContent='Saúde do negócio';
+    var sv2=n2.querySelector('svg');if(sv2)sv2.innerHTML=ICON2;
+    n2.addEventListener('click',function(e){e.stopPropagation();abrir('saude');});
+    ref.parentNode.insertBefore(n2,n);
+    n2.style.display=ok?'':'none';
   }
   var _t=null;
   function agendar(){if(_t)return;_t=setTimeout(function(){_t=null;colocar();},250);}
   try{new MutationObserver(agendar).observe(document.body,{childList:true,subtree:true});}catch(e){}
   colocar();setInterval(colocar,1000);
   document.addEventListener('click',function(e){
+    if(e.target.id==='p27l-vp'){e.preventDefault();vista='plano';render();return;}
     if(e.target.id==='p27l-x'||e.target.id==='p27l-ov'){document.getElementById('p27l-ov').style.display='none';}
   });
   document.addEventListener('change',function(e){
