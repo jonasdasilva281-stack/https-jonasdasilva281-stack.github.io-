@@ -11076,6 +11076,8 @@ window.haMktX=(function(){
 
 
 
+
+
 <!-- ═══ PLANO 2027 · FECHO DE VENDAS · Hub Advance Solutions (bloco aditivo — colar antes de </body>) ═══ -->
 <style>
 #p27s-ov{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:24px 12px;font-family:Inter,system-ui,sans-serif}
@@ -11187,6 +11189,31 @@ window.haMktX=(function(){
     var c=s.ctx;
     return '<div class="p27s-hoje" style="border-color:#d5dbe3"><b>Como o dinheiro entra</b> <small style="color:#6b7683">(serve para calcular o plafon que precisa)</small><br>Ticket médio <input type="number" min="0" step="1" data-ctx="ticket" value="'+(c.ticket||'')+'"> € · De cada 100 leads compram <input type="number" min="0" step="0.5" data-ctx="conv" value="'+(c.conv||'')+'" placeholder="ex. 3"> · Custo por lead <input type="number" min="0" step="0.1" data-ctx="cpl" value="'+(c.cpl||'')+'" placeholder="ex. 2"> €'+(ctxOk(s)?'':'<br><small style="color:#b4541a">Preencha a conversão e o custo por lead (veja-os nos anúncios) para ver o plafon necessário.</small>')+'</div>';
   }
+  var mainData=null,lastMain=0;
+  function areaDe(x){return (x&&x.area)||'mentorias';}
+  function puxarMain(){
+    if(MODE!=='academy'||!window.__tok)return;
+    if(Date.now()-lastMain<60000)return;lastMain=Date.now();
+    fetch(SUPA_URL+'/rest/v1/academy_data?id=eq.main&select=data',{headers:hdr(),cache:'no-store'})
+      .then(function(r){return r.ok?r.json():[];}).then(function(rows){if(rows&&rows[0]&&rows[0].data){mainData=rows[0].data;lastW='';}}).catch(function(){});
+  }
+  function extras(mes,hoje){
+    var o={leads:null,vendas:null,atraso:null};
+    try{
+      if(MODE==='hub'){
+        var A=CFG.area;
+        o.leads=(DB.leads||[]).filter(function(l){return areaDe(l)===A&&(l.createdAt||'').slice(0,7)===mes;}).length;
+        var v={};(DB.pagamentos||[]).forEach(function(p){if(areaDe(p)===A&&+p.parcela===1&&(p.data||'').slice(0,7)===mes)v[p.grupoId||p.id]=1;});
+        o.vendas=Object.keys(v).length;
+        o.atraso=(DB.tarefas||[]).filter(function(t){return !t.done&&t.prazo&&t.prazo<hoje&&areaDe(t)===A;}).length;
+      }else if(mainData&&mainData.sales&&mainData.sales.leads){
+        var L=mainData.sales.leads.filter(function(l){return (l.createdAt||'').slice(0,7)===mes;});
+        o.leads=L.length;
+        o.vendas=L.filter(function(l){return l.stage==='Inscrito'||l.stage==='Em turma';}).length;
+      }
+    }catch(e){}
+    return o;
+  }
   function saudeHTML(s,L){
     var h=new Date();h=new Date(h.getFullYear(),h.getMonth(),h.getDate());
     var dentro=h.getFullYear()===CFG.ano,cm=dentro?h.getMonth():(h.getFullYear()<CFG.ano?0:11),r=L[cm],fecho=parse(s.fecho);
@@ -11209,6 +11236,18 @@ window.haMktX=(function(){
     if(r.nec!=null){var pre=r.alvo/r.nec;tx='Para bater a meta precisa de '+num2(pre)+' € por cada 1 € de plafon';v=num2(pre)+' €';
       if(r.has&&pl>0){var re=r.fat/pl;v=num2(re)+' €';tx='Cada 1 € de plafon trouxe '+num2(re)+' € (precisa de '+num2(pre)+' €)';c=re>=pre?'g':re>=pre*0.7?'y':'r';}}
     it.push(item('Retorno por 1 € de plafon',v,tx,c));
+    var hojeS=ymd(h),X=extras(CFG.ano+'-'+('0'+(cm+1)).slice(-2),hojeS),decN=dentro&&h<=fecho?contar(new Date(CFG.ano,cm,1),h):0;
+    if(!dentro){X=extras(h.getFullYear()+'-'+('0'+(h.getMonth()+1)).slice(-2),hojeS);}
+    function ritmoItem(tit,real,alvoMes,txtNome){
+      if(real==null)return item(tit,'—','Ainda sem dados do sistema','n');
+      var vv=real+(alvoMes!=null?' / '+alvoMes:''),cc='n',tt=real+' '+txtNome+' neste mês';
+      if(dentro&&alvoMes!=null&&r.du&&decN){var es=alvoMes*decN/r.du,pp=es?real/es:1;cc=pp>=1?'g':pp>=0.7?'y':'r';tt=real+' '+txtNome+'; ao dia de hoje o plano pedia ~'+Math.round(es);}
+      return item(tit,vv,tt,cc);
+    }
+    it.push(ritmoItem('Marketing · leads do mês',X.leads,r.leads,'leads'));
+    it.push(ritmoItem('Comercial · vendas do mês',X.vendas,r.vendas,MODE==='academy'?'inscrições':'vendas'));
+    if(X.atraso==null){it.push(item('Entrega · tarefas','—','Ainda não ligado a este sistema','n'));}
+    else{it.push(item('Entrega · tarefas',X.atraso?X.atraso+' em atraso':'Em dia',X.atraso?'Tarefas passadas do prazo e por concluir':'Nada em atraso',X.atraso===0?'g':X.atraso<=2?'y':'r'));}
     if(r.leads!=null&&r.du){it.push(item('Leads por dia útil',num2(r.leads/r.du),r.leads+' leads e '+r.vendas+' vendas em '+MESES[cm],'n'));}
     return '<div class="p27s-saude"><h3>Saúde da empresa · '+MESES[cm]+'</h3><div class="p27s-gr">'+it.join('')+'</div></div>';
   }
@@ -11232,17 +11271,23 @@ window.haMktX=(function(){
     document.getElementById('p27s-box').innerHTML=h;
   }
   var lastPull=0,lastW='';
+  function pior(a){var o={r:3,y:2,g:1,n:0},best='n';a.forEach(function(c){if(o[c]>o[best])best=c;});return best;}
   function widgetHTML(s,L){
     saudeHTML(s,L);
-    var pts={g:2,y:1,r:0},soma=0,n=0;
-    _ind.slice(0,4).forEach(function(i){if(pts[i.c]!==undefined){soma+=pts[i.c];n++;}});
+    var G=[['Meta',[0,1],0],['Financeiro',[2,3],2],['Marketing',[4],4],['Comercial',[5],5],['Entrega',[6],6]];
+    var pts={g:2,y:1,r:0},soma=0,n=0,rows=[];
+    G.forEach(function(g){
+      var cs=g[1].map(function(i){return _ind[i]?_ind[i].c:'n';}),c=pior(cs);
+      var cc=cs.filter(function(x){return pts[x]!==undefined;});
+      if(cc.length){soma+=cc.reduce(function(a,x){return a+pts[x];},0)/cc.length;n++;}
+      rows.push({n:g[0],c:c,v:_ind[g[2]]?_ind[g[2]].v:'—'});
+    });
     var c='n',lbl='A configurar';
     if(n){var m=soma/n;if(m>=1.5){c='g';lbl='Saudável';}else if(m>=0.75){c='y';lbl='Atenção';}else{c='r';lbl='Em risco';}}
-    var curtos=['Ritmo do mês','Meta do ano','Plafon','Retorno'];
     var h='<div style="font:700 10px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)">Saúde da empresa</div>'
       +'<div style="display:flex;align-items:center;gap:8px;margin:7px 0 8px"><i style="width:12px;height:12px;border-radius:50%;background:'+cor(c)+';box-shadow:0 0 0 3px '+cor(c)+'33"></i><b style="font:700 16px Inter,system-ui,sans-serif;color:#fff">'+lbl+'</b></div>';
-    _ind.slice(0,4).forEach(function(i,k){
-      h+='<div style="display:flex;align-items:center;gap:7px;padding:2px 0;font:500 11.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.78)"><i style="width:7px;height:7px;border-radius:50%;background:'+cor(i.c)+';flex:none"></i><span style="flex:1">'+curtos[k]+'</span><b style="color:#fff;font-weight:600">'+i.v+'</b></div>';
+    rows.forEach(function(i){
+      h+='<div style="display:flex;align-items:center;gap:7px;padding:2px 0;font:500 11.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.78)"><i style="width:7px;height:7px;border-radius:50%;background:'+cor(i.c)+';flex:none"></i><span style="flex:1">'+i.n+'</span><b style="color:#fff;font-weight:600">'+i.v+'</b></div>';
     });
     h+='<div style="margin-top:7px;font:500 10.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.5)">'+CFG.nome+' · '+_indMes+' · ver plano ›</div>';
     return h;
@@ -11260,6 +11305,7 @@ window.haMktX=(function(){
     w.style.display=ok?'':'none';
     if(!ok)return;
     if(MODE==='academy'&&window.__tok&&Date.now()-lastPull>60000){lastPull=Date.now();puxar().then(function(m){lastW='';});}
+    puxarMain();
     var s=st(),L=linhas(s),h=widgetHTML(s,L);
     if(h!==lastW){w.innerHTML=h;lastW=h;}
   }
@@ -11431,6 +11477,31 @@ window.haMktX=(function(){
     var c=s.ctx;
     return '<div class="p27l-hoje" style="border-color:#d5dbe3"><b>Como o dinheiro entra</b> <small style="color:#6b7683">(serve para calcular o plafon que precisa)</small><br>Ticket médio <input type="number" min="0" step="1" data-ctx="ticket" value="'+(c.ticket||'')+'"> € · De cada 100 leads compram <input type="number" min="0" step="0.5" data-ctx="conv" value="'+(c.conv||'')+'" placeholder="ex. 3"> · Custo por lead <input type="number" min="0" step="0.1" data-ctx="cpl" value="'+(c.cpl||'')+'" placeholder="ex. 2"> €'+(ctxOk(s)?'':'<br><small style="color:#b4541a">Preencha a conversão e o custo por lead (veja-os nos anúncios) para ver o plafon necessário.</small>')+'</div>';
   }
+  var mainData=null,lastMain=0;
+  function areaDe(x){return (x&&x.area)||'mentorias';}
+  function puxarMain(){
+    if(MODE!=='academy'||!window.__tok)return;
+    if(Date.now()-lastMain<60000)return;lastMain=Date.now();
+    fetch(SUPA_URL+'/rest/v1/academy_data?id=eq.main&select=data',{headers:hdr(),cache:'no-store'})
+      .then(function(r){return r.ok?r.json():[];}).then(function(rows){if(rows&&rows[0]&&rows[0].data){mainData=rows[0].data;lastW='';}}).catch(function(){});
+  }
+  function extras(mes,hoje){
+    var o={leads:null,vendas:null,atraso:null};
+    try{
+      if(MODE==='hub'){
+        var A=CFG.area;
+        o.leads=(DB.leads||[]).filter(function(l){return areaDe(l)===A&&(l.createdAt||'').slice(0,7)===mes;}).length;
+        var v={};(DB.pagamentos||[]).forEach(function(p){if(areaDe(p)===A&&+p.parcela===1&&(p.data||'').slice(0,7)===mes)v[p.grupoId||p.id]=1;});
+        o.vendas=Object.keys(v).length;
+        o.atraso=(DB.tarefas||[]).filter(function(t){return !t.done&&t.prazo&&t.prazo<hoje&&areaDe(t)===A;}).length;
+      }else if(mainData&&mainData.sales&&mainData.sales.leads){
+        var L=mainData.sales.leads.filter(function(l){return (l.createdAt||'').slice(0,7)===mes;});
+        o.leads=L.length;
+        o.vendas=L.filter(function(l){return l.stage==='Inscrito'||l.stage==='Em turma';}).length;
+      }
+    }catch(e){}
+    return o;
+  }
   function saudeHTML(s,L){
     var h=new Date();h=new Date(h.getFullYear(),h.getMonth(),h.getDate());
     var dentro=h.getFullYear()===CFG.ano,cm=dentro?h.getMonth():(h.getFullYear()<CFG.ano?0:11),r=L[cm],fecho=parse(s.fecho);
@@ -11453,6 +11524,18 @@ window.haMktX=(function(){
     if(r.nec!=null){var pre=r.alvo/r.nec;tx='Para bater a meta precisa de '+num2(pre)+' € por cada 1 € de plafon';v=num2(pre)+' €';
       if(r.has&&pl>0){var re=r.fat/pl;v=num2(re)+' €';tx='Cada 1 € de plafon trouxe '+num2(re)+' € (precisa de '+num2(pre)+' €)';c=re>=pre?'g':re>=pre*0.7?'y':'r';}}
     it.push(item('Retorno por 1 € de plafon',v,tx,c));
+    var hojeS=ymd(h),X=extras(CFG.ano+'-'+('0'+(cm+1)).slice(-2),hojeS),decN=dentro&&h<=fecho?contar(new Date(CFG.ano,cm,1),h):0;
+    if(!dentro){X=extras(h.getFullYear()+'-'+('0'+(h.getMonth()+1)).slice(-2),hojeS);}
+    function ritmoItem(tit,real,alvoMes,txtNome){
+      if(real==null)return item(tit,'—','Ainda sem dados do sistema','n');
+      var vv=real+(alvoMes!=null?' / '+alvoMes:''),cc='n',tt=real+' '+txtNome+' neste mês';
+      if(dentro&&alvoMes!=null&&r.du&&decN){var es=alvoMes*decN/r.du,pp=es?real/es:1;cc=pp>=1?'g':pp>=0.7?'y':'r';tt=real+' '+txtNome+'; ao dia de hoje o plano pedia ~'+Math.round(es);}
+      return item(tit,vv,tt,cc);
+    }
+    it.push(ritmoItem('Marketing · leads do mês',X.leads,r.leads,'leads'));
+    it.push(ritmoItem('Comercial · vendas do mês',X.vendas,r.vendas,MODE==='academy'?'inscrições':'vendas'));
+    if(X.atraso==null){it.push(item('Entrega · tarefas','—','Ainda não ligado a este sistema','n'));}
+    else{it.push(item('Entrega · tarefas',X.atraso?X.atraso+' em atraso':'Em dia',X.atraso?'Tarefas passadas do prazo e por concluir':'Nada em atraso',X.atraso===0?'g':X.atraso<=2?'y':'r'));}
     if(r.leads!=null&&r.du){it.push(item('Leads por dia útil',num2(r.leads/r.du),r.leads+' leads e '+r.vendas+' vendas em '+MESES[cm],'n'));}
     return '<div class="p27l-saude"><h3>Saúde da empresa · '+MESES[cm]+'</h3><div class="p27l-gr">'+it.join('')+'</div></div>';
   }
@@ -11476,17 +11559,23 @@ window.haMktX=(function(){
     document.getElementById('p27l-box').innerHTML=h;
   }
   var lastPull=0,lastW='';
+  function pior(a){var o={r:3,y:2,g:1,n:0},best='n';a.forEach(function(c){if(o[c]>o[best])best=c;});return best;}
   function widgetHTML(s,L){
     saudeHTML(s,L);
-    var pts={g:2,y:1,r:0},soma=0,n=0;
-    _ind.slice(0,4).forEach(function(i){if(pts[i.c]!==undefined){soma+=pts[i.c];n++;}});
+    var G=[['Meta',[0,1],0],['Financeiro',[2,3],2],['Marketing',[4],4],['Comercial',[5],5],['Entrega',[6],6]];
+    var pts={g:2,y:1,r:0},soma=0,n=0,rows=[];
+    G.forEach(function(g){
+      var cs=g[1].map(function(i){return _ind[i]?_ind[i].c:'n';}),c=pior(cs);
+      var cc=cs.filter(function(x){return pts[x]!==undefined;});
+      if(cc.length){soma+=cc.reduce(function(a,x){return a+pts[x];},0)/cc.length;n++;}
+      rows.push({n:g[0],c:c,v:_ind[g[2]]?_ind[g[2]].v:'—'});
+    });
     var c='n',lbl='A configurar';
     if(n){var m=soma/n;if(m>=1.5){c='g';lbl='Saudável';}else if(m>=0.75){c='y';lbl='Atenção';}else{c='r';lbl='Em risco';}}
-    var curtos=['Ritmo do mês','Meta do ano','Plafon','Retorno'];
     var h='<div style="font:700 10px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)">Saúde da empresa</div>'
       +'<div style="display:flex;align-items:center;gap:8px;margin:7px 0 8px"><i style="width:12px;height:12px;border-radius:50%;background:'+cor(c)+';box-shadow:0 0 0 3px '+cor(c)+'33"></i><b style="font:700 16px Inter,system-ui,sans-serif;color:#fff">'+lbl+'</b></div>';
-    _ind.slice(0,4).forEach(function(i,k){
-      h+='<div style="display:flex;align-items:center;gap:7px;padding:2px 0;font:500 11.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.78)"><i style="width:7px;height:7px;border-radius:50%;background:'+cor(i.c)+';flex:none"></i><span style="flex:1">'+curtos[k]+'</span><b style="color:#fff;font-weight:600">'+i.v+'</b></div>';
+    rows.forEach(function(i){
+      h+='<div style="display:flex;align-items:center;gap:7px;padding:2px 0;font:500 11.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.78)"><i style="width:7px;height:7px;border-radius:50%;background:'+cor(i.c)+';flex:none"></i><span style="flex:1">'+i.n+'</span><b style="color:#fff;font-weight:600">'+i.v+'</b></div>';
     });
     h+='<div style="margin-top:7px;font:500 10.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.5)">'+CFG.nome+' · '+_indMes+' · ver plano ›</div>';
     return h;
@@ -11504,6 +11593,7 @@ window.haMktX=(function(){
     w.style.display=ok?'':'none';
     if(!ok)return;
     if(MODE==='academy'&&window.__tok&&Date.now()-lastPull>60000){lastPull=Date.now();puxar().then(function(m){lastW='';});}
+    puxarMain();
     var s=st(),L=linhas(s),h=widgetHTML(s,L);
     if(h!==lastW){w.innerHTML=h;lastW=h;}
   }
