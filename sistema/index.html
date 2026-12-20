@@ -11082,6 +11082,8 @@ window.haMktX=(function(){
 
 
 
+
+
 <!-- ═══ PLANO 2027 · FECHO DE VENDAS · Hub Advance Solutions (bloco aditivo — colar antes de </body>) ═══ -->
 <style>
 #p27s-ov{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:24px 12px;font-family:Inter,system-ui,sans-serif}
@@ -11202,18 +11204,32 @@ window.haMktX=(function(){
       .then(function(r){return r.ok?r.json():[];}).then(function(rows){if(rows&&rows[0]&&rows[0].data){mainData=rows[0].data;lastW='';}}).catch(function(){});
   }
   function extras(mes,hoje){
-    var o={leads:null,vendas:null,atraso:null};
+    var o={leads:null,vendas:null,atraso:null,rec:null,desp:null};
     try{
       if(MODE==='hub'){
         var A=CFG.area;
         o.leads=(DB.leads||[]).filter(function(l){return areaDe(l)===A&&(l.createdAt||'').slice(0,7)===mes;}).length;
         var v={};(DB.pagamentos||[]).forEach(function(p){if(areaDe(p)===A&&+p.parcela===1&&(p.data||'').slice(0,7)===mes)v[p.grupoId||p.id]=1;});
         o.vendas=Object.keys(v).length;
+        var rc=0,dp=0,temArea=(DB.despesas||[]).some(function(x){return x.area;});
+        (DB.pagamentos||[]).forEach(function(p){if(areaDe(p)===A&&p.estado==='Pago'&&(p.data||'').slice(0,7)===mes)rc+=(+p.valor||0);});
+        (DB.despesas||[]).forEach(function(x){
+          if(temArea&&x.area!==A)return;
+          var m0=(x.data||'').slice(0,7),rec=x.recorrencia||'unica';
+          if(m0===mes||(rec==='mensal'&&m0&&m0<=mes))dp+=(+x.valor||0);
+        });
+        o.rec=rc;o.desp=dp;
         o.atraso=(DB.tarefas||[]).filter(function(t){return !t.done&&t.prazo&&t.prazo<hoje&&areaDe(t)===A;}).length;
       }else if(mainData&&mainData.sales&&mainData.sales.leads){
         var L=mainData.sales.leads.filter(function(l){return (l.createdAt||'').slice(0,7)===mes;});
         o.leads=L.length;
         o.vendas=L.filter(function(l){return l.stage==='Inscrito'||l.stage==='Em turma';}).length;
+        var rc2=0,dp2=0;
+        ((mainData.finance&&mainData.finance.transactions)||[]).forEach(function(x){
+          if((x.date||'').slice(0,7)!==mes)return;
+          if(x.type==='receita'&&!x.pendente)rc2+=(+x.amount||0);else if(x.type==='despesa')dp2+=(+x.amount||0);
+        });
+        o.rec=rc2;o.desp=dp2;
         var en=mainData.entregas||{},sem=0;
         (mainData.cursos||[]).forEach(function(c){
           if(c.status==='Cancelado')return;
@@ -11257,6 +11273,9 @@ window.haMktX=(function(){
       if(dentro&&alvoMes!=null&&r.du&&decN){var es=alvoMes*decN/r.du,pp=es?real/es:1;cc=pp>=1?'g':pp>=0.7?'y':'r';tt=real+' '+txtNome+'; ao dia de hoje o plano pedia ~'+Math.round(es);}
       return item(tit,vv,tt,cc);
     }
+    if(X.rec==null){it.push(item('Financeiro · margem do mês','—','Ainda sem dados do sistema','n'));}
+    else{var mg=X.rec-X.desp,pc=X.rec?mg/X.rec:0;
+      it.push(item('Financeiro · margem do mês',eur(mg),'Recebido '+eur(X.rec)+' − despesas '+eur(X.desp)+(X.rec?' ('+Math.round(pc*100)+'%)':''),!X.rec&&!X.desp?'n':mg<=0?'r':pc>=0.3?'g':'y'));}
     it.push(ritmoItem('Marketing · leads do mês',X.leads,r.leads,'leads'));
     it.push(ritmoItem('Comercial · vendas do mês',X.vendas,r.vendas,MODE==='academy'?'inscrições':'vendas'));
     if(X.atraso==null){it.push(item('Entrega · tarefas','—','Ainda não ligado a este sistema','n'));}
@@ -11292,7 +11311,7 @@ window.haMktX=(function(){
   function pior(a){var o={r:3,y:2,g:1,n:0},best='n';a.forEach(function(c){if(o[c]>o[best])best=c;});return best;}
   function widgetHTML(s,L){
     saudeHTML(s,L);
-    var G=[['Meta',[0,1],0],['Financeiro',[2,3],2],['Marketing',[4],4],['Comercial',[5],5],['Entrega',[6],6]];
+    var G=[['Meta',[0,1],0],['Financeiro',[2,3,4],4],['Marketing',[5],5],['Comercial',[6],6],['Entrega',[7],7]];
     var pts={g:2,y:1,r:0},soma=0,n=0,rows=[];
     G.forEach(function(g){
       var cs=g[1].map(function(i){return _ind[i]?_ind[i].c:'n';}),c=pior(cs);
@@ -11513,18 +11532,32 @@ window.haMktX=(function(){
       .then(function(r){return r.ok?r.json():[];}).then(function(rows){if(rows&&rows[0]&&rows[0].data){mainData=rows[0].data;lastW='';}}).catch(function(){});
   }
   function extras(mes,hoje){
-    var o={leads:null,vendas:null,atraso:null};
+    var o={leads:null,vendas:null,atraso:null,rec:null,desp:null};
     try{
       if(MODE==='hub'){
         var A=CFG.area;
         o.leads=(DB.leads||[]).filter(function(l){return areaDe(l)===A&&(l.createdAt||'').slice(0,7)===mes;}).length;
         var v={};(DB.pagamentos||[]).forEach(function(p){if(areaDe(p)===A&&+p.parcela===1&&(p.data||'').slice(0,7)===mes)v[p.grupoId||p.id]=1;});
         o.vendas=Object.keys(v).length;
+        var rc=0,dp=0,temArea=(DB.despesas||[]).some(function(x){return x.area;});
+        (DB.pagamentos||[]).forEach(function(p){if(areaDe(p)===A&&p.estado==='Pago'&&(p.data||'').slice(0,7)===mes)rc+=(+p.valor||0);});
+        (DB.despesas||[]).forEach(function(x){
+          if(temArea&&x.area!==A)return;
+          var m0=(x.data||'').slice(0,7),rec=x.recorrencia||'unica';
+          if(m0===mes||(rec==='mensal'&&m0&&m0<=mes))dp+=(+x.valor||0);
+        });
+        o.rec=rc;o.desp=dp;
         o.atraso=(DB.tarefas||[]).filter(function(t){return !t.done&&t.prazo&&t.prazo<hoje&&areaDe(t)===A;}).length;
       }else if(mainData&&mainData.sales&&mainData.sales.leads){
         var L=mainData.sales.leads.filter(function(l){return (l.createdAt||'').slice(0,7)===mes;});
         o.leads=L.length;
         o.vendas=L.filter(function(l){return l.stage==='Inscrito'||l.stage==='Em turma';}).length;
+        var rc2=0,dp2=0;
+        ((mainData.finance&&mainData.finance.transactions)||[]).forEach(function(x){
+          if((x.date||'').slice(0,7)!==mes)return;
+          if(x.type==='receita'&&!x.pendente)rc2+=(+x.amount||0);else if(x.type==='despesa')dp2+=(+x.amount||0);
+        });
+        o.rec=rc2;o.desp=dp2;
         var en=mainData.entregas||{},sem=0;
         (mainData.cursos||[]).forEach(function(c){
           if(c.status==='Cancelado')return;
@@ -11568,6 +11601,9 @@ window.haMktX=(function(){
       if(dentro&&alvoMes!=null&&r.du&&decN){var es=alvoMes*decN/r.du,pp=es?real/es:1;cc=pp>=1?'g':pp>=0.7?'y':'r';tt=real+' '+txtNome+'; ao dia de hoje o plano pedia ~'+Math.round(es);}
       return item(tit,vv,tt,cc);
     }
+    if(X.rec==null){it.push(item('Financeiro · margem do mês','—','Ainda sem dados do sistema','n'));}
+    else{var mg=X.rec-X.desp,pc=X.rec?mg/X.rec:0;
+      it.push(item('Financeiro · margem do mês',eur(mg),'Recebido '+eur(X.rec)+' − despesas '+eur(X.desp)+(X.rec?' ('+Math.round(pc*100)+'%)':''),!X.rec&&!X.desp?'n':mg<=0?'r':pc>=0.3?'g':'y'));}
     it.push(ritmoItem('Marketing · leads do mês',X.leads,r.leads,'leads'));
     it.push(ritmoItem('Comercial · vendas do mês',X.vendas,r.vendas,MODE==='academy'?'inscrições':'vendas'));
     if(X.atraso==null){it.push(item('Entrega · tarefas','—','Ainda não ligado a este sistema','n'));}
@@ -11603,7 +11639,7 @@ window.haMktX=(function(){
   function pior(a){var o={r:3,y:2,g:1,n:0},best='n';a.forEach(function(c){if(o[c]>o[best])best=c;});return best;}
   function widgetHTML(s,L){
     saudeHTML(s,L);
-    var G=[['Meta',[0,1],0],['Financeiro',[2,3],2],['Marketing',[4],4],['Comercial',[5],5],['Entrega',[6],6]];
+    var G=[['Meta',[0,1],0],['Financeiro',[2,3,4],4],['Marketing',[5],5],['Comercial',[6],6],['Entrega',[7],7]];
     var pts={g:2,y:1,r:0},soma=0,n=0,rows=[];
     G.forEach(function(g){
       var cs=g[1].map(function(i){return _ind[i]?_ind[i].c:'n';}),c=pior(cs);
