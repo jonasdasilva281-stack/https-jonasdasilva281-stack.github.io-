@@ -11084,6 +11084,8 @@ window.haMktX=(function(){
 
 
 
+
+
 <!-- ═══ PLANO 2027 · FECHO DE VENDAS · Hub Advance Solutions (bloco aditivo — colar antes de </body>) ═══ -->
 <style>
 #p27s-ov{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:24px 12px;font-family:Inter,system-ui,sans-serif}
@@ -11358,11 +11360,34 @@ window.haMktX=(function(){
     vista=v||'plano';render();document.getElementById('p27s-ov').style.display='block';
     puxar().then(function(m){if(m)render();else{var x=document.getElementById('p27s-sinc');if(x)x.textContent=sinc;}});
   }
+  function colocar2(ok){
+    var n2=document.getElementById(NAVID2);
+    if(n2){n2.style.display=ok?'':'none';return;}
+    var base=document.getElementById(NAVID);if(!base)return;
+    var pai=null,depois=null;
+    if(MODE==='hub'){
+      var secs=[].slice.call(document.querySelectorAll('.sb-nav .nav-sec')).filter(function(x){return x.textContent.trim()==='Gestão';});
+      if(!secs[0])return;
+      var x=secs[0].nextElementSibling,ult=secs[0];
+      while(x&&!x.classList.contains('nav-sec')){if(x.id!==NAVID&&x.id!==NAVID2)ult=x;x=x.nextElementSibling;}
+      pai=secs[0].parentNode;depois=ult;
+    }else{
+      var hs=[].slice.call(document.querySelectorAll('.academy-nav div')).filter(function(d){return d.children.length===0&&d.textContent.trim()==='Negócio';});
+      if(!hs[0])return;
+      var g=hs[0].parentNode,bs=g.querySelectorAll('.academy-navbtn');
+      pai=g;depois=bs.length?bs[bs.length-1]:hs[0];
+    }
+    n2=base.cloneNode(true);n2.id=NAVID2;
+    var l2=n2.querySelector('.ni-label')||n2.querySelector('span');if(l2)l2.textContent='Saúde do negócio';
+    var sv2=n2.querySelector('svg');if(sv2)sv2.innerHTML=ICON2;
+    n2.addEventListener('click',function(e){e.stopPropagation();abrir('saude');});
+    pai.insertBefore(n2,depois.nextSibling);
+    n2.style.display=ok?'':'none';
+  }
   function colocar(){
     var n=document.getElementById(NAVID),ok=areaOk();
     widget(ok);
-    var n2x=document.getElementById(NAVID2);if(n2x)n2x.style.display=ok?'':'none';
-    if(n){n.style.display=ok?'':'none';if(!ok){var o=document.getElementById('p27s-ov');if(o)o.style.display='none';}return;}
+    if(n){colocar2(ok);n.style.display=ok?'':'none';if(!ok){var o=document.getElementById('p27s-ov');if(o)o.style.display='none';}return;}
     if(MODE==='hub'){
       var ref=document.querySelector('.sb-nav .ni[onclick*="marketing"]')||document.querySelector('.sb-nav .ni[onclick*="captacao"]');
       if(!ref)return;
@@ -11381,12 +11406,8 @@ window.haMktX=(function(){
     n.addEventListener('click',function(e){e.stopPropagation();abrir('plano');});
     ref.parentNode.insertBefore(n,ref.nextSibling);
     n.style.display=ok?'':'none';
-    var n2=n.cloneNode(true);n2.id=NAVID2;
-    var l2=n2.querySelector('.ni-label')||n2.querySelector('span');if(l2)l2.textContent='Saúde do negócio';
-    var sv2=n2.querySelector('svg');if(sv2)sv2.innerHTML=ICON2;
-    n2.addEventListener('click',function(e){e.stopPropagation();abrir('saude');});
-    ref.parentNode.insertBefore(n2,n);
-    n2.style.display=ok?'':'none';
+    n.style.display=ok?'':'none';
+    colocar2(ok);
   }
   var _t=null;
   function agendar(){if(_t)return;_t=setTimeout(function(){_t=null;colocar();},250);}
@@ -11686,11 +11707,34 @@ window.haMktX=(function(){
     vista=v||'plano';render();document.getElementById('p27l-ov').style.display='block';
     puxar().then(function(m){if(m)render();else{var x=document.getElementById('p27l-sinc');if(x)x.textContent=sinc;}});
   }
+  function colocar2(ok){
+    var n2=document.getElementById(NAVID2);
+    if(n2){n2.style.display=ok?'':'none';return;}
+    var base=document.getElementById(NAVID);if(!base)return;
+    var pai=null,depois=null;
+    if(MODE==='hub'){
+      var secs=[].slice.call(document.querySelectorAll('.sb-nav .nav-sec')).filter(function(x){return x.textContent.trim()==='Gestão';});
+      if(!secs[0])return;
+      var x=secs[0].nextElementSibling,ult=secs[0];
+      while(x&&!x.classList.contains('nav-sec')){if(x.id!==NAVID&&x.id!==NAVID2)ult=x;x=x.nextElementSibling;}
+      pai=secs[0].parentNode;depois=ult;
+    }else{
+      var hs=[].slice.call(document.querySelectorAll('.academy-nav div')).filter(function(d){return d.children.length===0&&d.textContent.trim()==='Negócio';});
+      if(!hs[0])return;
+      var g=hs[0].parentNode,bs=g.querySelectorAll('.academy-navbtn');
+      pai=g;depois=bs.length?bs[bs.length-1]:hs[0];
+    }
+    n2=base.cloneNode(true);n2.id=NAVID2;
+    var l2=n2.querySelector('.ni-label')||n2.querySelector('span');if(l2)l2.textContent='Saúde do negócio';
+    var sv2=n2.querySelector('svg');if(sv2)sv2.innerHTML=ICON2;
+    n2.addEventListener('click',function(e){e.stopPropagation();abrir('saude');});
+    pai.insertBefore(n2,depois.nextSibling);
+    n2.style.display=ok?'':'none';
+  }
   function colocar(){
     var n=document.getElementById(NAVID),ok=areaOk();
     widget(ok);
-    var n2x=document.getElementById(NAVID2);if(n2x)n2x.style.display=ok?'':'none';
-    if(n){n.style.display=ok?'':'none';if(!ok){var o=document.getElementById('p27l-ov');if(o)o.style.display='none';}return;}
+    if(n){colocar2(ok);n.style.display=ok?'':'none';if(!ok){var o=document.getElementById('p27l-ov');if(o)o.style.display='none';}return;}
     if(MODE==='hub'){
       var ref=document.querySelector('.sb-nav .ni[onclick*="marketing"]')||document.querySelector('.sb-nav .ni[onclick*="captacao"]');
       if(!ref)return;
@@ -11709,12 +11753,8 @@ window.haMktX=(function(){
     n.addEventListener('click',function(e){e.stopPropagation();abrir('plano');});
     ref.parentNode.insertBefore(n,ref.nextSibling);
     n.style.display=ok?'':'none';
-    var n2=n.cloneNode(true);n2.id=NAVID2;
-    var l2=n2.querySelector('.ni-label')||n2.querySelector('span');if(l2)l2.textContent='Saúde do negócio';
-    var sv2=n2.querySelector('svg');if(sv2)sv2.innerHTML=ICON2;
-    n2.addEventListener('click',function(e){e.stopPropagation();abrir('saude');});
-    ref.parentNode.insertBefore(n2,n);
-    n2.style.display=ok?'':'none';
+    n.style.display=ok?'':'none';
+    colocar2(ok);
   }
   var _t=null;
   function agendar(){if(_t)return;_t=setTimeout(function(){_t=null;colocar();},250);}
