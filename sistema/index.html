@@ -11078,6 +11078,8 @@ window.haMktX=(function(){
 
 
 
+
+
 <!-- ═══ PLANO 2027 · FECHO DE VENDAS · Hub Advance Solutions (bloco aditivo — colar antes de </body>) ═══ -->
 <style>
 #p27s-ov{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:24px 12px;font-family:Inter,system-ui,sans-serif}
@@ -11210,6 +11212,15 @@ window.haMktX=(function(){
         var L=mainData.sales.leads.filter(function(l){return (l.createdAt||'').slice(0,7)===mes;});
         o.leads=L.length;
         o.vendas=L.filter(function(l){return l.stage==='Inscrito'||l.stage==='Em turma';}).length;
+        var en=mainData.entregas||{},sem=0;
+        (mainData.cursos||[]).forEach(function(c){
+          if(c.status==='Cancelado')return;
+          var fim=(c.dataFim||c.dataInicio||'');
+          if(!fim||fim>=hoje)return;
+          (c.alunos||[]).forEach(function(a){if(!Object.keys(en['c:'+c.id+':'+a.id]||{}).length)sem++;});
+        });
+        (mainData.vendasOnline||[]).forEach(function(v){if(!Object.keys(en['v:'+v.id]||{}).length)sem++;});
+        o.atraso=sem;
       }
     }catch(e){}
     return o;
@@ -11247,7 +11258,7 @@ window.haMktX=(function(){
     it.push(ritmoItem('Marketing · leads do mês',X.leads,r.leads,'leads'));
     it.push(ritmoItem('Comercial · vendas do mês',X.vendas,r.vendas,MODE==='academy'?'inscrições':'vendas'));
     if(X.atraso==null){it.push(item('Entrega · tarefas','—','Ainda não ligado a este sistema','n'));}
-    else{it.push(item('Entrega · tarefas',X.atraso?X.atraso+' em atraso':'Em dia',X.atraso?'Tarefas passadas do prazo e por concluir':'Nada em atraso',X.atraso===0?'g':X.atraso<=2?'y':'r'));}
+    else{it.push(item('Entrega · '+(MODE==='academy'?'alunas':'tarefas'),X.atraso?X.atraso+(MODE==='academy'?' sem entregas':' em atraso'):'Em dia',MODE==='academy'?(X.atraso?'Alunas de cursos já terminados (ou vendas online) sem nenhuma entrega marcada':'Todas com entregas marcadas'):(X.atraso?'Tarefas passadas do prazo e por concluir':'Nada em atraso'),X.atraso===0?'g':X.atraso<=2?'y':'r'));}
     if(r.leads!=null&&r.du){it.push(item('Leads por dia útil',num2(r.leads/r.du),r.leads+' leads e '+r.vendas+' vendas em '+MESES[cm],'n'));}
     return '<div class="p27s-saude"><h3>Saúde da empresa · '+MESES[cm]+'</h3><div class="p27s-gr">'+it.join('')+'</div></div>';
   }
@@ -11498,6 +11509,15 @@ window.haMktX=(function(){
         var L=mainData.sales.leads.filter(function(l){return (l.createdAt||'').slice(0,7)===mes;});
         o.leads=L.length;
         o.vendas=L.filter(function(l){return l.stage==='Inscrito'||l.stage==='Em turma';}).length;
+        var en=mainData.entregas||{},sem=0;
+        (mainData.cursos||[]).forEach(function(c){
+          if(c.status==='Cancelado')return;
+          var fim=(c.dataFim||c.dataInicio||'');
+          if(!fim||fim>=hoje)return;
+          (c.alunos||[]).forEach(function(a){if(!Object.keys(en['c:'+c.id+':'+a.id]||{}).length)sem++;});
+        });
+        (mainData.vendasOnline||[]).forEach(function(v){if(!Object.keys(en['v:'+v.id]||{}).length)sem++;});
+        o.atraso=sem;
       }
     }catch(e){}
     return o;
@@ -11535,7 +11555,7 @@ window.haMktX=(function(){
     it.push(ritmoItem('Marketing · leads do mês',X.leads,r.leads,'leads'));
     it.push(ritmoItem('Comercial · vendas do mês',X.vendas,r.vendas,MODE==='academy'?'inscrições':'vendas'));
     if(X.atraso==null){it.push(item('Entrega · tarefas','—','Ainda não ligado a este sistema','n'));}
-    else{it.push(item('Entrega · tarefas',X.atraso?X.atraso+' em atraso':'Em dia',X.atraso?'Tarefas passadas do prazo e por concluir':'Nada em atraso',X.atraso===0?'g':X.atraso<=2?'y':'r'));}
+    else{it.push(item('Entrega · '+(MODE==='academy'?'alunas':'tarefas'),X.atraso?X.atraso+(MODE==='academy'?' sem entregas':' em atraso'):'Em dia',MODE==='academy'?(X.atraso?'Alunas de cursos já terminados (ou vendas online) sem nenhuma entrega marcada':'Todas com entregas marcadas'):(X.atraso?'Tarefas passadas do prazo e por concluir':'Nada em atraso'),X.atraso===0?'g':X.atraso<=2?'y':'r'));}
     if(r.leads!=null&&r.du){it.push(item('Leads por dia útil',num2(r.leads/r.du),r.leads+' leads e '+r.vendas+' vendas em '+MESES[cm],'n'));}
     return '<div class="p27l-saude"><h3>Saúde da empresa · '+MESES[cm]+'</h3><div class="p27l-gr">'+it.join('')+'</div></div>';
   }
