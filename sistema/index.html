@@ -11066,5 +11066,229 @@ window.haMktX=(function(){
 })();
 </script>
 
+<!-- ═══ PLANO 2027 · FECHO DE VENDAS · Hub Advance Solutions (bloco aditivo — colar antes de </body>) ═══ -->
+<style>
+#p27-btn{position:fixed;right:18px;bottom:18px;z-index:99998;background:#1f3a5f;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:600 13px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer}
+#p27-ov{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:24px 12px;font-family:Inter,system-ui,sans-serif}
+#p27-box{max-width:880px;margin:0 auto;background:#fff;border-radius:14px;padding:22px;color:#1c2430;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#p27-box h2{margin:0 0 2px;font-size:20px}
+#p27-box .sub{color:#6b7683;font-size:13px;margin-bottom:16px}
+#p27-x{float:right;background:none;border:0;font-size:22px;cursor:pointer;color:#6b7683}
+.p27-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.p27-card{background:#f5f7fa;border-radius:10px;padding:12px 14px}
+.p27-card small{display:block;color:#6b7683;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.p27-card b{font-size:20px;color:#1f3a5f}
+.p27-card input[type=date]{font:600 15px Inter,system-ui,sans-serif;border:1px solid #d5dbe3;border-radius:8px;padding:5px 7px;width:100%;box-sizing:border-box}
+.p27-hoje{border:1.5px solid #1f3a5f;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px;line-height:1.5}
+.p27-hoje input{width:90px;font:600 14px Inter,system-ui,sans-serif;border:1px solid #d5dbe3;border-radius:7px;padding:4px 6px}
+#p27-box table{width:100%;border-collapse:collapse;font-size:13px}
+#p27-box th{text-align:left;color:#6b7683;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px;border-bottom:1px solid #e4e8ee}
+#p27-box td{padding:7px 6px;border-bottom:1px solid #eef1f5}
+#p27-box td input{width:84px;font:600 13px Inter,system-ui,sans-serif;border:1px solid #d5dbe3;border-radius:7px;padding:4px 6px}
+#p27-box tr.fecho td{background:#fff6e5}
+#p27-box .num{text-align:right;font-variant-numeric:tabular-nums}
+.p27-rest{margin-top:16px;background:#eef6ee;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.55}
+.p27-note{margin-top:12px;color:#6b7683;font-size:12px}
+@media(max-width:560px){#p27-box{padding:14px}#p27-box td input{width:66px}}
+</style>
+<button id="p27-btn" type="button">📅 Plano 2027</button>
+<div id="p27-ov"><div id="p27-box"></div></div>
+<script>
+(function(){
+  var CFG={nome:'Hub Advance Solutions',key:'plano2027_hub_solutions',metaBase:1000,ano:2027,area:'solutions'};
+  var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var MABR=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+  function eur(n){return (Math.round(n*100)/100).toLocaleString('pt-PT',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';}
+  function fmt(d){return d.getDate()+' '+MABR[d.getMonth()]+' '+d.getFullYear();}
+  function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+  function feriados(y){
+    var p=easter(y),add=function(n){var d=new Date(p);d.setDate(d.getDate()+n);return ymd(d);};
+    var f={};
+    [y+'-01-01',add(-2),add(0),y+'-04-25',y+'-05-01',add(60),y+'-06-10',y+'-06-24',y+'-08-15',y+'-10-05',y+'-11-01',y+'-12-01',y+'-12-08',y+'-12-25'].forEach(function(s){f[s]=1;});
+    return f;
+  }
+  var FER=feriados(CFG.ano);
+  function util(d){var w=d.getDay();return w!==0&&w!==6&&!FER[ymd(d)];}
+  function contar(ini,fim){var n=0,d=new Date(ini);while(d<=fim){if(util(d))n++;d.setDate(d.getDate()+1);}return n;}
+  function load(){try{return JSON.parse(localStorage.getItem(CFG.key)||'{}');}catch(e){return {};}}
+  function save(s){try{localStorage.setItem(CFG.key,JSON.stringify(s));}catch(e){}}
+  function st(){var s=load();if(!s.fecho)s.fecho=CFG.ano+'-12-17';if(!s.regresso)s.regresso=(CFG.ano+1)+'-01-03';if(!s.metas)s.metas={};if(!s.plafon)s.plafon={};if(!s.fat)s.fat={};return s;}
+  function linhas(s){
+    var fecho=parse(s.fecho),out=[];
+    for(var m=0;m<12;m++){
+      var ini=new Date(CFG.ano,m,1),fim=new Date(CFG.ano,m+1,0),eF=false;
+      if(fecho>=ini&&fecho<=fim){fim=fecho;eF=true;}
+      var du=fecho<ini?0:contar(ini,fim);
+      var meta=s.metas[m]!=null&&s.metas[m]!==''?+s.metas[m]:CFG.metaBase;
+      out.push({m:m,du:du,meta:meta,dia:du?meta/du:0,fecho:eF,plafon:s.plafon[m]});
+    }
+    return out;
+  }
+  function hojeHTML(s,L){
+    var h=new Date();h=new Date(h.getFullYear(),h.getMonth(),h.getDate());
+    if(h.getFullYear()!==CFG.ano){return '<div class="p27-hoje">O plano começa a <b>1 jan 2027</b>. Em cada dia útil vê aqui a meta do dia e quanto falta até ao fecho.</div>';}
+    var r=L[h.getMonth()],fecho=parse(s.fecho);
+    if(h>fecho){return '<div class="p27-hoje">🌴 <b>Vendas fechadas.</b> A equipa comercial está em descanso e regressa a '+fmt(parse(s.regresso))+'.</div>';}
+    var fim=new Date(CFG.ano,h.getMonth()+1,0);if(r.fecho)fim=fecho;
+    var rest=contar(h,fim),k=CFG.ano+'-'+h.getMonth(),fat=+s.fat[k]||0,falta=Math.max(0,r.meta-fat);
+    return '<div class="p27-hoje"><b>Hoje · '+MESES[h.getMonth()]+'</b> — faltam <b>'+rest+'</b> dias úteis até '+(r.fecho?'ao fecho':'ao fim do mês')+'. Faturado este mês: <input type="number" min="0" step="10" value="'+(fat||'')+'" data-fat="'+k+'" placeholder="0"> € → faltam <b>'+eur(falta)+'</b>, ou <b>'+eur(rest?falta/rest:falta)+'</b> por dia útil.</div>';
+  }
+  function render(){
+    var s=st(),L=linhas(s),fecho=parse(s.fecho),reg=parse(s.regresso);
+    var tot=L.reduce(function(a,r){return a+r.meta;},0),dias=L.reduce(function(a,r){return a+r.du;},0);
+    var pausa=Math.round((reg-fecho)/86400000);
+    var h='<button id="p27-x" type="button" aria-label="Fechar">×</button><h2>Plano 2027 · Fecho de vendas</h2><div class="sub">'+CFG.nome+' · meta do mês dividida pelos dias úteis, com data de fecho e descanso planeados</div>';
+    h+='<div class="p27-top"><div class="p27-card"><small>Fecho de vendas</small><input type="date" id="p27-fecho" value="'+s.fecho+'"></div><div class="p27-card"><small>Regresso da equipa</small><input type="date" id="p27-reg" value="'+s.regresso+'"></div><div class="p27-card"><small>Meta do ano</small><b>'+eur(tot)+'</b></div><div class="p27-card"><small>Dias úteis de venda</small><b>'+dias+'</b></div></div>';
+    h+=hojeHTML(s,L);
+    h+='<table><thead><tr><th>Mês</th><th class="num">Dias úteis</th><th class="num">Meta do mês (€)</th><th class="num">Meta por dia</th><th class="num">Plafon (€)</th></tr></thead><tbody>';
+    L.forEach(function(r){
+      h+='<tr'+(r.fecho?' class="fecho"':'')+'><td>'+MESES[r.m]+(r.fecho?' <small>(até '+fmt(fecho).slice(0,6)+')</small>':'')+'</td><td class="num">'+r.du+'</td><td class="num"><input type="number" min="0" step="50" data-meta="'+r.m+'" value="'+r.meta+'"></td><td class="num"><b>'+eur(r.dia)+'</b></td><td class="num"><input type="number" min="0" step="10" data-plafon="'+r.m+'" value="'+(r.plafon!=null?r.plafon:'')+'" placeholder="financeiro"></td></tr>';
+    });
+    h+='</tbody></table>';
+    h+='<div class="p27-rest">🌴 <b>Descanso da equipa comercial:</b> de '+fmt(new Date(fecho.getTime()+86400000))+' até '+fmt(new Date(reg.getTime()-86400000))+' ('+pausa+' dias). Sem prospeção, sem campanhas ativas e sem promoções a decorrer. A equipa regressa em '+fmt(reg)+' com metas novas.</div>';
+    h+='<div class="p27-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado neste navegador.</div>';
+    document.getElementById('p27-box').innerHTML=h;
+  }
+  function sync(){
+    var b=document.getElementById('p27-btn');if(!b)return;
+    var a='';try{a=sessionStorage.getItem('ha_area')||'';}catch(e){}
+    var ok=!CFG.area||a===CFG.area;
+    b.style.display=ok?'':'none';
+    if(!ok){var o=document.getElementById('p27-ov');if(o)o.style.display='none';}
+  }
+  sync();setInterval(sync,1000);
+  document.addEventListener('click',function(e){
+    if(e.target.id==='p27-btn'){render();document.getElementById('p27-ov').style.display='block';}
+    else if(e.target.id==='p27-x'||e.target.id==='p27-ov'){document.getElementById('p27-ov').style.display='none';}
+  });
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t.closest||!t.closest('#p27-box'))return;
+    var s=st();
+    if(t.id==='p27-fecho'&&t.value)s.fecho=t.value;
+    else if(t.id==='p27-reg'&&t.value)s.regresso=t.value;
+    else if(t.dataset.meta!=null&&t.dataset.meta!=='')s.metas[t.dataset.meta]=t.value;
+    else if(t.dataset.plafon!=null&&t.dataset.plafon!=='')s.plafon[t.dataset.plafon]=t.value;
+    else if(t.dataset.fat)s.fat[t.dataset.fat]=t.value;
+    else return;
+    save(s);render();
+  });
+})();
+</script>
+<!-- ═══ FIM · PLANO 2027 ═══ -->
+
+<!-- ═══ PLANO 2027 · FECHO DE VENDAS · Advance Lab (bloco aditivo — colar antes de </body>) ═══ -->
+<style>
+#p27-btn{position:fixed;right:18px;bottom:18px;z-index:99998;background:#2a4d3e;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:600 13px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer}
+#p27-ov{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:24px 12px;font-family:Inter,system-ui,sans-serif}
+#p27-box{max-width:880px;margin:0 auto;background:#fff;border-radius:14px;padding:22px;color:#1c2430;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#p27-box h2{margin:0 0 2px;font-size:20px}
+#p27-box .sub{color:#6b7683;font-size:13px;margin-bottom:16px}
+#p27-x{float:right;background:none;border:0;font-size:22px;cursor:pointer;color:#6b7683}
+.p27-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.p27-card{background:#f5f7fa;border-radius:10px;padding:12px 14px}
+.p27-card small{display:block;color:#6b7683;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.p27-card b{font-size:20px;color:#2a4d3e}
+.p27-card input[type=date]{font:600 15px Inter,system-ui,sans-serif;border:1px solid #d5dbe3;border-radius:8px;padding:5px 7px;width:100%;box-sizing:border-box}
+.p27-hoje{border:1.5px solid #2a4d3e;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px;line-height:1.5}
+.p27-hoje input{width:90px;font:600 14px Inter,system-ui,sans-serif;border:1px solid #d5dbe3;border-radius:7px;padding:4px 6px}
+#p27-box table{width:100%;border-collapse:collapse;font-size:13px}
+#p27-box th{text-align:left;color:#6b7683;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px;border-bottom:1px solid #e4e8ee}
+#p27-box td{padding:7px 6px;border-bottom:1px solid #eef1f5}
+#p27-box td input{width:84px;font:600 13px Inter,system-ui,sans-serif;border:1px solid #d5dbe3;border-radius:7px;padding:4px 6px}
+#p27-box tr.fecho td{background:#fff6e5}
+#p27-box .num{text-align:right;font-variant-numeric:tabular-nums}
+.p27-rest{margin-top:16px;background:#eef6ee;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.55}
+.p27-note{margin-top:12px;color:#6b7683;font-size:12px}
+@media(max-width:560px){#p27-box{padding:14px}#p27-box td input{width:66px}}
+</style>
+<button id="p27-btn" type="button">📅 Plano 2027</button>
+<div id="p27-ov"><div id="p27-box"></div></div>
+<script>
+(function(){
+  var CFG={nome:'Advance Lab',key:'plano2027_advance_lab',metaBase:3400,ano:2027,area:'mentorias'};
+  var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var MABR=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+  function eur(n){return (Math.round(n*100)/100).toLocaleString('pt-PT',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';}
+  function fmt(d){return d.getDate()+' '+MABR[d.getMonth()]+' '+d.getFullYear();}
+  function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+  function feriados(y){
+    var p=easter(y),add=function(n){var d=new Date(p);d.setDate(d.getDate()+n);return ymd(d);};
+    var f={};
+    [y+'-01-01',add(-2),add(0),y+'-04-25',y+'-05-01',add(60),y+'-06-10',y+'-06-24',y+'-08-15',y+'-10-05',y+'-11-01',y+'-12-01',y+'-12-08',y+'-12-25'].forEach(function(s){f[s]=1;});
+    return f;
+  }
+  var FER=feriados(CFG.ano);
+  function util(d){var w=d.getDay();return w!==0&&w!==6&&!FER[ymd(d)];}
+  function contar(ini,fim){var n=0,d=new Date(ini);while(d<=fim){if(util(d))n++;d.setDate(d.getDate()+1);}return n;}
+  function load(){try{return JSON.parse(localStorage.getItem(CFG.key)||'{}');}catch(e){return {};}}
+  function save(s){try{localStorage.setItem(CFG.key,JSON.stringify(s));}catch(e){}}
+  function st(){var s=load();if(!s.fecho)s.fecho=CFG.ano+'-12-17';if(!s.regresso)s.regresso=(CFG.ano+1)+'-01-03';if(!s.metas)s.metas={};if(!s.plafon)s.plafon={};if(!s.fat)s.fat={};return s;}
+  function linhas(s){
+    var fecho=parse(s.fecho),out=[];
+    for(var m=0;m<12;m++){
+      var ini=new Date(CFG.ano,m,1),fim=new Date(CFG.ano,m+1,0),eF=false;
+      if(fecho>=ini&&fecho<=fim){fim=fecho;eF=true;}
+      var du=fecho<ini?0:contar(ini,fim);
+      var meta=s.metas[m]!=null&&s.metas[m]!==''?+s.metas[m]:CFG.metaBase;
+      out.push({m:m,du:du,meta:meta,dia:du?meta/du:0,fecho:eF,plafon:s.plafon[m]});
+    }
+    return out;
+  }
+  function hojeHTML(s,L){
+    var h=new Date();h=new Date(h.getFullYear(),h.getMonth(),h.getDate());
+    if(h.getFullYear()!==CFG.ano){return '<div class="p27-hoje">O plano começa a <b>1 jan 2027</b>. Em cada dia útil vê aqui a meta do dia e quanto falta até ao fecho.</div>';}
+    var r=L[h.getMonth()],fecho=parse(s.fecho);
+    if(h>fecho){return '<div class="p27-hoje">🌴 <b>Vendas fechadas.</b> A equipa comercial está em descanso e regressa a '+fmt(parse(s.regresso))+'.</div>';}
+    var fim=new Date(CFG.ano,h.getMonth()+1,0);if(r.fecho)fim=fecho;
+    var rest=contar(h,fim),k=CFG.ano+'-'+h.getMonth(),fat=+s.fat[k]||0,falta=Math.max(0,r.meta-fat);
+    return '<div class="p27-hoje"><b>Hoje · '+MESES[h.getMonth()]+'</b> — faltam <b>'+rest+'</b> dias úteis até '+(r.fecho?'ao fecho':'ao fim do mês')+'. Faturado este mês: <input type="number" min="0" step="10" value="'+(fat||'')+'" data-fat="'+k+'" placeholder="0"> € → faltam <b>'+eur(falta)+'</b>, ou <b>'+eur(rest?falta/rest:falta)+'</b> por dia útil.</div>';
+  }
+  function render(){
+    var s=st(),L=linhas(s),fecho=parse(s.fecho),reg=parse(s.regresso);
+    var tot=L.reduce(function(a,r){return a+r.meta;},0),dias=L.reduce(function(a,r){return a+r.du;},0);
+    var pausa=Math.round((reg-fecho)/86400000);
+    var h='<button id="p27-x" type="button" aria-label="Fechar">×</button><h2>Plano 2027 · Fecho de vendas</h2><div class="sub">'+CFG.nome+' · meta do mês dividida pelos dias úteis, com data de fecho e descanso planeados</div>';
+    h+='<div class="p27-top"><div class="p27-card"><small>Fecho de vendas</small><input type="date" id="p27-fecho" value="'+s.fecho+'"></div><div class="p27-card"><small>Regresso da equipa</small><input type="date" id="p27-reg" value="'+s.regresso+'"></div><div class="p27-card"><small>Meta do ano</small><b>'+eur(tot)+'</b></div><div class="p27-card"><small>Dias úteis de venda</small><b>'+dias+'</b></div></div>';
+    h+=hojeHTML(s,L);
+    h+='<table><thead><tr><th>Mês</th><th class="num">Dias úteis</th><th class="num">Meta do mês (€)</th><th class="num">Meta por dia</th><th class="num">Plafon (€)</th></tr></thead><tbody>';
+    L.forEach(function(r){
+      h+='<tr'+(r.fecho?' class="fecho"':'')+'><td>'+MESES[r.m]+(r.fecho?' <small>(até '+fmt(fecho).slice(0,6)+')</small>':'')+'</td><td class="num">'+r.du+'</td><td class="num"><input type="number" min="0" step="50" data-meta="'+r.m+'" value="'+r.meta+'"></td><td class="num"><b>'+eur(r.dia)+'</b></td><td class="num"><input type="number" min="0" step="10" data-plafon="'+r.m+'" value="'+(r.plafon!=null?r.plafon:'')+'" placeholder="financeiro"></td></tr>';
+    });
+    h+='</tbody></table>';
+    h+='<div class="p27-rest">🌴 <b>Descanso da equipa comercial:</b> de '+fmt(new Date(fecho.getTime()+86400000))+' até '+fmt(new Date(reg.getTime()-86400000))+' ('+pausa+' dias). Sem prospeção, sem campanhas ativas e sem promoções a decorrer. A equipa regressa em '+fmt(reg)+' com metas novas.</div>';
+    h+='<div class="p27-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado neste navegador.</div>';
+    document.getElementById('p27-box').innerHTML=h;
+  }
+  function sync(){
+    var b=document.getElementById('p27-btn');if(!b)return;
+    var a='';try{a=sessionStorage.getItem('ha_area')||'';}catch(e){}
+    var ok=!CFG.area||a===CFG.area;
+    b.style.display=ok?'':'none';
+    if(!ok){var o=document.getElementById('p27-ov');if(o)o.style.display='none';}
+  }
+  sync();setInterval(sync,1000);
+  document.addEventListener('click',function(e){
+    if(e.target.id==='p27-btn'){render();document.getElementById('p27-ov').style.display='block';}
+    else if(e.target.id==='p27-x'||e.target.id==='p27-ov'){document.getElementById('p27-ov').style.display='none';}
+  });
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t.closest||!t.closest('#p27-box'))return;
+    var s=st();
+    if(t.id==='p27-fecho'&&t.value)s.fecho=t.value;
+    else if(t.id==='p27-reg'&&t.value)s.regresso=t.value;
+    else if(t.dataset.meta!=null&&t.dataset.meta!=='')s.metas[t.dataset.meta]=t.value;
+    else if(t.dataset.plafon!=null&&t.dataset.plafon!=='')s.plafon[t.dataset.plafon]=t.value;
+    else if(t.dataset.fat)s.fat[t.dataset.fat]=t.value;
+    else return;
+    save(s);render();
+  });
+})();
+</script>
+<!-- ═══ FIM · PLANO 2027 ═══ -->
+
 </body>
 </html>
