@@ -11074,6 +11074,8 @@ window.haMktX=(function(){
 
 
 
+
+
 <!-- ═══ PLANO 2027 · FECHO DE VENDAS · Hub Advance Solutions (bloco aditivo — colar antes de </body>) ═══ -->
 <style>
 #p27s-ov{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:24px 12px;font-family:Inter,system-ui,sans-serif}
@@ -11178,7 +11180,8 @@ window.haMktX=(function(){
     return '<div class="p27s-hoje"><b>Hoje · '+MESES[h.getMonth()]+'</b> — faltam <b>'+rest+'</b> dias úteis até '+(r.fecho?'ao fecho':'ao fim do mês')+'. Faturado este mês: <input type="number" min="0" step="10" value="'+(fat||'')+'" data-fat="'+k+'" placeholder="0"> € → faltam <b>'+eur(falta)+'</b>, ou <b>'+eur(rest?falta/rest:falta)+'</b> por dia útil.</div>';
   }
   function cor(c){return c==='g'?'#2a7d4f':c==='y'?'#d99a00':c==='r'?'#c0392b':'#9aa4b0';}
-  function item(tit,val,txt,c){return '<div class="p27s-it"><i style="background:'+cor(c)+'"></i><div><small>'+tit+'</small><b>'+val+'</b><span>'+txt+'</span></div></div>';}
+  var _ind=[],_indMes='';
+  function item(tit,val,txt,c){_ind.push({t:tit,v:val,x:txt,c:c});return '<div class="p27s-it"><i style="background:'+cor(c)+'"></i><div><small>'+tit+'</small><b>'+val+'</b><span>'+txt+'</span></div></div>';}
   function num2(x){return (Math.round(x*100)/100).toLocaleString('pt-PT');}
   function ctxHTML(s){
     var c=s.ctx;
@@ -11187,7 +11190,7 @@ window.haMktX=(function(){
   function saudeHTML(s,L){
     var h=new Date();h=new Date(h.getFullYear(),h.getMonth(),h.getDate());
     var dentro=h.getFullYear()===CFG.ano,cm=dentro?h.getMonth():(h.getFullYear()<CFG.ano?0:11),r=L[cm],fecho=parse(s.fecho);
-    var it=[];
+    var it=[];_ind=[];_indMes=MESES[cm];
     var v='—',tx=dentro?'Escreva o faturado do mês':'Começa a 1 jan 2027',c='n';
     if(dentro&&h<=fecho&&r.du&&r.has){var dec=contar(new Date(CFG.ano,cm,1),h),esp=r.alvo*dec/r.du,p=esp?r.fat/esp*100:100;v=Math.round(p)+'%';tx='Faturou '+eur(r.fat)+'; ao dia de hoje devia ter '+eur(esp);c=p>=100?'g':p>=70?'y':'r';}
     it.push(item('Ritmo do mês',v,tx,c));
@@ -11228,6 +11231,38 @@ window.haMktX=(function(){
     h+='<div class="p27s-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O que falta de um mês passa para a meta do mês seguinte (só conta depois de escrever o faturado do mês). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado no sistema.</div><div class="p27s-note" id="p27s-sinc">'+sinc+'</div>';
     document.getElementById('p27s-box').innerHTML=h;
   }
+  var lastPull=0,lastW='';
+  function widgetHTML(s,L){
+    saudeHTML(s,L);
+    var pts={g:2,y:1,r:0},soma=0,n=0;
+    _ind.slice(0,4).forEach(function(i){if(pts[i.c]!==undefined){soma+=pts[i.c];n++;}});
+    var c='n',lbl='A configurar';
+    if(n){var m=soma/n;if(m>=1.5){c='g';lbl='Saudável';}else if(m>=0.75){c='y';lbl='Atenção';}else{c='r';lbl='Em risco';}}
+    var curtos=['Ritmo do mês','Meta do ano','Plafon','Retorno'];
+    var h='<div style="font:700 10px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)">Saúde da empresa</div>'
+      +'<div style="display:flex;align-items:center;gap:8px;margin:7px 0 8px"><i style="width:12px;height:12px;border-radius:50%;background:'+cor(c)+';box-shadow:0 0 0 3px '+cor(c)+'33"></i><b style="font:700 16px Inter,system-ui,sans-serif;color:#fff">'+lbl+'</b></div>';
+    _ind.slice(0,4).forEach(function(i,k){
+      h+='<div style="display:flex;align-items:center;gap:7px;padding:2px 0;font:500 11.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.78)"><i style="width:7px;height:7px;border-radius:50%;background:'+cor(i.c)+';flex:none"></i><span style="flex:1">'+curtos[k]+'</span><b style="color:#fff;font-weight:600">'+i.v+'</b></div>';
+    });
+    h+='<div style="margin-top:7px;font:500 10.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.5)">'+CFG.nome+' · '+_indMes+' · ver plano ›</div>';
+    return h;
+  }
+  function widget(ok){
+    var w=document.getElementById('p27s-w');
+    if(!w){
+      var ref=MODE==='hub'?document.querySelector('.sb .sb-nav'):document.querySelector('.academy-nav');
+      if(!ref)return;
+      w=document.createElement('div');w.id='p27s-w';
+      w.style.cssText='margin:6px 12px 8px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);cursor:pointer;flex:none';
+      w.addEventListener('click',function(e){e.stopPropagation();abrir();});
+      ref.parentNode.insertBefore(w,ref);
+    }
+    w.style.display=ok?'':'none';
+    if(!ok)return;
+    if(MODE==='academy'&&window.__tok&&Date.now()-lastPull>60000){lastPull=Date.now();puxar().then(function(m){lastW='';});}
+    var s=st(),L=linhas(s),h=widgetHTML(s,L);
+    if(h!==lastW){w.innerHTML=h;lastW=h;}
+  }
   var NAVID='p27s-nav';
   var ICON='<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>';
   function areaOk(){
@@ -11241,6 +11276,7 @@ window.haMktX=(function(){
   }
   function colocar(){
     var n=document.getElementById(NAVID),ok=areaOk();
+    widget(ok);
     if(n){n.style.display=ok?'':'none';if(!ok){var o=document.getElementById('p27s-ov');if(o)o.style.display='none';}return;}
     if(MODE==='hub'){
       var ref=document.querySelector('.sb-nav .ni[onclick*="marketing"]')||document.querySelector('.sb-nav .ni[onclick*="captacao"]');
@@ -11388,7 +11424,8 @@ window.haMktX=(function(){
     return '<div class="p27l-hoje"><b>Hoje · '+MESES[h.getMonth()]+'</b> — faltam <b>'+rest+'</b> dias úteis até '+(r.fecho?'ao fecho':'ao fim do mês')+'. Faturado este mês: <input type="number" min="0" step="10" value="'+(fat||'')+'" data-fat="'+k+'" placeholder="0"> € → faltam <b>'+eur(falta)+'</b>, ou <b>'+eur(rest?falta/rest:falta)+'</b> por dia útil.</div>';
   }
   function cor(c){return c==='g'?'#2a7d4f':c==='y'?'#d99a00':c==='r'?'#c0392b':'#9aa4b0';}
-  function item(tit,val,txt,c){return '<div class="p27l-it"><i style="background:'+cor(c)+'"></i><div><small>'+tit+'</small><b>'+val+'</b><span>'+txt+'</span></div></div>';}
+  var _ind=[],_indMes='';
+  function item(tit,val,txt,c){_ind.push({t:tit,v:val,x:txt,c:c});return '<div class="p27l-it"><i style="background:'+cor(c)+'"></i><div><small>'+tit+'</small><b>'+val+'</b><span>'+txt+'</span></div></div>';}
   function num2(x){return (Math.round(x*100)/100).toLocaleString('pt-PT');}
   function ctxHTML(s){
     var c=s.ctx;
@@ -11397,7 +11434,7 @@ window.haMktX=(function(){
   function saudeHTML(s,L){
     var h=new Date();h=new Date(h.getFullYear(),h.getMonth(),h.getDate());
     var dentro=h.getFullYear()===CFG.ano,cm=dentro?h.getMonth():(h.getFullYear()<CFG.ano?0:11),r=L[cm],fecho=parse(s.fecho);
-    var it=[];
+    var it=[];_ind=[];_indMes=MESES[cm];
     var v='—',tx=dentro?'Escreva o faturado do mês':'Começa a 1 jan 2027',c='n';
     if(dentro&&h<=fecho&&r.du&&r.has){var dec=contar(new Date(CFG.ano,cm,1),h),esp=r.alvo*dec/r.du,p=esp?r.fat/esp*100:100;v=Math.round(p)+'%';tx='Faturou '+eur(r.fat)+'; ao dia de hoje devia ter '+eur(esp);c=p>=100?'g':p>=70?'y':'r';}
     it.push(item('Ritmo do mês',v,tx,c));
@@ -11438,6 +11475,38 @@ window.haMktX=(function(){
     h+='<div class="p27l-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O que falta de um mês passa para a meta do mês seguinte (só conta depois de escrever o faturado do mês). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado no sistema.</div><div class="p27l-note" id="p27l-sinc">'+sinc+'</div>';
     document.getElementById('p27l-box').innerHTML=h;
   }
+  var lastPull=0,lastW='';
+  function widgetHTML(s,L){
+    saudeHTML(s,L);
+    var pts={g:2,y:1,r:0},soma=0,n=0;
+    _ind.slice(0,4).forEach(function(i){if(pts[i.c]!==undefined){soma+=pts[i.c];n++;}});
+    var c='n',lbl='A configurar';
+    if(n){var m=soma/n;if(m>=1.5){c='g';lbl='Saudável';}else if(m>=0.75){c='y';lbl='Atenção';}else{c='r';lbl='Em risco';}}
+    var curtos=['Ritmo do mês','Meta do ano','Plafon','Retorno'];
+    var h='<div style="font:700 10px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)">Saúde da empresa</div>'
+      +'<div style="display:flex;align-items:center;gap:8px;margin:7px 0 8px"><i style="width:12px;height:12px;border-radius:50%;background:'+cor(c)+';box-shadow:0 0 0 3px '+cor(c)+'33"></i><b style="font:700 16px Inter,system-ui,sans-serif;color:#fff">'+lbl+'</b></div>';
+    _ind.slice(0,4).forEach(function(i,k){
+      h+='<div style="display:flex;align-items:center;gap:7px;padding:2px 0;font:500 11.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.78)"><i style="width:7px;height:7px;border-radius:50%;background:'+cor(i.c)+';flex:none"></i><span style="flex:1">'+curtos[k]+'</span><b style="color:#fff;font-weight:600">'+i.v+'</b></div>';
+    });
+    h+='<div style="margin-top:7px;font:500 10.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.5)">'+CFG.nome+' · '+_indMes+' · ver plano ›</div>';
+    return h;
+  }
+  function widget(ok){
+    var w=document.getElementById('p27l-w');
+    if(!w){
+      var ref=MODE==='hub'?document.querySelector('.sb .sb-nav'):document.querySelector('.academy-nav');
+      if(!ref)return;
+      w=document.createElement('div');w.id='p27l-w';
+      w.style.cssText='margin:6px 12px 8px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);cursor:pointer;flex:none';
+      w.addEventListener('click',function(e){e.stopPropagation();abrir();});
+      ref.parentNode.insertBefore(w,ref);
+    }
+    w.style.display=ok?'':'none';
+    if(!ok)return;
+    if(MODE==='academy'&&window.__tok&&Date.now()-lastPull>60000){lastPull=Date.now();puxar().then(function(m){lastW='';});}
+    var s=st(),L=linhas(s),h=widgetHTML(s,L);
+    if(h!==lastW){w.innerHTML=h;lastW=h;}
+  }
   var NAVID='p27l-nav';
   var ICON='<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>';
   function areaOk(){
@@ -11451,6 +11520,7 @@ window.haMktX=(function(){
   }
   function colocar(){
     var n=document.getElementById(NAVID),ok=areaOk();
+    widget(ok);
     if(n){n.style.display=ok?'':'none';if(!ok){var o=document.getElementById('p27l-ov');if(o)o.style.display='none';}return;}
     if(MODE==='hub'){
       var ref=document.querySelector('.sb-nav .ni[onclick*="marketing"]')||document.querySelector('.sb-nav .ni[onclick*="captacao"]');
