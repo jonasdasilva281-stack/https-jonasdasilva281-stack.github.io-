@@ -11070,10 +11070,12 @@ window.haMktX=(function(){
 
 
 
+
+
 <!-- ═══ PLANO 2027 · FECHO DE VENDAS · Hub Advance Solutions (bloco aditivo — colar antes de </body>) ═══ -->
 <style>
 #p27s-ov{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:24px 12px;font-family:Inter,system-ui,sans-serif}
-#p27s-box{max-width:880px;margin:0 auto;background:#fff;border-radius:14px;padding:22px;color:#1c2430;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#p27s-box{max-width:1040px;margin:0 auto;background:#fff;border-radius:14px;padding:22px;color:#1c2430;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 #p27s-box h2{margin:0 0 2px;font-size:20px}
 #p27s-box .sub{color:#6b7683;font-size:13px;margin-bottom:16px}
 #p27s-x{float:right;background:none;border:0;font-size:22px;cursor:pointer;color:#6b7683}
@@ -11140,13 +11142,16 @@ window.haMktX=(function(){
   }
   function st(){var s=load();if(!s.fecho)s.fecho=CFG.ano+'-12-17';if(!s.regresso)s.regresso=(CFG.ano+1)+'-01-03';if(!s.metas)s.metas={};if(!s.plafon)s.plafon={};if(!s.fat)s.fat={};return s;}
   function linhas(s){
-    var fecho=parse(s.fecho),out=[];
+    var fecho=parse(s.fecho),out=[],carry=0;
     for(var m=0;m<12;m++){
       var ini=new Date(CFG.ano,m,1),fim=new Date(CFG.ano,m+1,0),eF=false;
       if(fecho>=ini&&fecho<=fim){fim=fecho;eF=true;}
       var du=fecho<ini?0:contar(ini,fim);
       var meta=s.metas[m]!=null&&s.metas[m]!==''?+s.metas[m]:CFG.metaBase;
-      out.push({m:m,du:du,meta:meta,dia:du?meta/du:0,fecho:eF,plafon:s.plafon[m]});
+      var fv=s.fat[CFG.ano+'-'+m],has=fv!==undefined&&fv!==null&&fv!==''&&!isNaN(+fv),fat=has?+fv:0;
+      var alvo=meta+carry,falta=has?Math.max(0,alvo-fat):0,extra=has?Math.max(0,fat-alvo):0;
+      out.push({m:m,du:du,meta:meta,carry:carry,alvo:alvo,dia:du?alvo/du:0,fecho:eF,plafon:s.plafon[m],has:has,fat:fat,falta:falta,extra:extra});
+      carry=has?falta:0;
     }
     return out;
   }
@@ -11156,7 +11161,7 @@ window.haMktX=(function(){
     var r=L[h.getMonth()],fecho=parse(s.fecho);
     if(h>fecho){return '<div class="p27s-hoje">🌴 <b>Vendas fechadas.</b> A equipa comercial está em descanso e regressa a '+fmt(parse(s.regresso))+'.</div>';}
     var fim=new Date(CFG.ano,h.getMonth()+1,0);if(r.fecho)fim=fecho;
-    var rest=contar(h,fim),k=CFG.ano+'-'+h.getMonth(),fat=+s.fat[k]||0,falta=Math.max(0,r.meta-fat);
+    var rest=contar(h,fim),k=CFG.ano+'-'+h.getMonth(),fat=+s.fat[k]||0,falta=Math.max(0,r.alvo-fat);
     return '<div class="p27s-hoje"><b>Hoje · '+MESES[h.getMonth()]+'</b> — faltam <b>'+rest+'</b> dias úteis até '+(r.fecho?'ao fecho':'ao fim do mês')+'. Faturado este mês: <input type="number" min="0" step="10" value="'+(fat||'')+'" data-fat="'+k+'" placeholder="0"> € → faltam <b>'+eur(falta)+'</b>, ou <b>'+eur(rest?falta/rest:falta)+'</b> por dia útil.</div>';
   }
   function render(){
@@ -11166,13 +11171,16 @@ window.haMktX=(function(){
     var h='<button id="p27s-x" type="button" aria-label="Fechar">×</button><h2>Plano 2027 · Fecho de vendas</h2><div class="sub">'+CFG.nome+' · meta do mês dividida pelos dias úteis, com data de fecho e descanso planeados</div>';
     h+='<div class="p27s-top"><div class="p27s-card"><small>Fecho de vendas</small><input type="date" id="p27s-fecho" value="'+s.fecho+'"></div><div class="p27s-card"><small>Regresso da equipa</small><input type="date" id="p27s-reg" value="'+s.regresso+'"></div><div class="p27s-card"><small>Meta do ano</small><b>'+eur(tot)+'</b></div><div class="p27s-card"><small>Dias úteis de venda</small><b>'+dias+'</b></div></div>';
     h+=hojeHTML(s,L);
-    h+='<table><thead><tr><th>Mês</th><th class="num">Dias úteis</th><th class="num">Meta do mês (€)</th><th class="num">Meta por dia</th><th class="num">Plafon (€)</th></tr></thead><tbody>';
+    h+='<div style="overflow-x:auto"><table style="min-width:640px"><thead><tr><th>Mês</th><th class="num">Dias úteis</th><th class="num">Meta (€)</th><th class="num">Transita</th><th class="num">A atingir</th><th class="num">Faturado (€)</th><th class="num">Falta</th><th class="num">Por dia útil</th><th class="num">Plafon (€)</th></tr></thead><tbody>';
+    var tf=0,tm=0;
     L.forEach(function(r){
-      h+='<tr'+(r.fecho?' class="fecho"':'')+'><td>'+MESES[r.m]+(r.fecho?' <small>(até '+fmt(fecho).slice(0,6)+')</small>':'')+'</td><td class="num">'+r.du+'</td><td class="num"><input type="number" min="0" step="50" data-meta="'+r.m+'" value="'+r.meta+'"></td><td class="num"><b>'+eur(r.dia)+'</b></td><td class="num"><input type="number" min="0" step="10" data-plafon="'+r.m+'" value="'+(r.plafon!=null?r.plafon:'')+'" placeholder="financeiro"></td></tr>';
+      tm+=r.meta;if(r.has)tf+=r.fat;
+      h+='<tr'+(r.fecho?' class="fecho"':'')+'><td>'+MESES[r.m]+(r.fecho?' <small>(até '+fmt(fecho).slice(0,6)+')</small>':'')+'</td><td class="num">'+r.du+'</td><td class="num"><input type="number" min="0" step="50" data-meta="'+r.m+'" value="'+r.meta+'"></td><td class="num">'+(r.carry?'<span style="color:#b4541a">+'+eur(r.carry)+'</span>':'—')+'</td><td class="num"><b>'+eur(r.alvo)+'</b></td><td class="num"><input type="number" min="0" step="10" data-fat="'+CFG.ano+'-'+r.m+'" value="'+(r.has?r.fat:'')+'" placeholder="0"></td><td class="num">'+(!r.has?'—':(r.falta?'<span style="color:#b4541a">'+eur(r.falta)+'</span>':'<span style="color:#2a7d4f">✓ batida'+(r.extra?' (+'+eur(r.extra)+')':'')+'</span>'))+'</td><td class="num"><b>'+eur(r.dia)+'</b></td><td class="num"><input type="number" min="0" step="10" data-plafon="'+r.m+'" value="'+(r.plafon!=null?r.plafon:'')+'" placeholder="financeiro"></td></tr>';
     });
-    h+='</tbody></table>';
+    h+='<tr><td><b>Ano</b></td><td class="num"><b>'+dias+'</b></td><td class="num"><b>'+eur(tm)+'</b></td><td></td><td></td><td class="num"><b>'+eur(tf)+'</b></td><td class="num"><b>'+eur(Math.max(0,tm-tf))+'</b></td><td></td><td></td></tr>';
+    h+='</tbody></table></div>';
     h+='<div class="p27s-rest">🌴 <b>Descanso da equipa comercial:</b> de '+fmt(new Date(fecho.getTime()+86400000))+' até '+fmt(new Date(reg.getTime()-86400000))+' ('+pausa+' dias). Sem prospeção, sem campanhas ativas e sem promoções a decorrer. A equipa regressa em '+fmt(reg)+' com metas novas.</div>';
-    h+='<div class="p27s-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado no sistema.</div><div class="p27s-note" id="p27s-sinc">'+sinc+'</div>';
+    h+='<div class="p27s-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O que falta de um mês passa para a meta do mês seguinte (só conta depois de escrever o faturado do mês). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado no sistema.</div><div class="p27s-note" id="p27s-sinc">'+sinc+'</div>';
     document.getElementById('p27s-box').innerHTML=h;
   }
   var NAVID='p27s-nav';
@@ -11233,7 +11241,7 @@ window.haMktX=(function(){
 <!-- ═══ PLANO 2027 · FECHO DE VENDAS · Advance Lab (bloco aditivo — colar antes de </body>) ═══ -->
 <style>
 #p27l-ov{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:24px 12px;font-family:Inter,system-ui,sans-serif}
-#p27l-box{max-width:880px;margin:0 auto;background:#fff;border-radius:14px;padding:22px;color:#1c2430;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#p27l-box{max-width:1040px;margin:0 auto;background:#fff;border-radius:14px;padding:22px;color:#1c2430;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 #p27l-box h2{margin:0 0 2px;font-size:20px}
 #p27l-box .sub{color:#6b7683;font-size:13px;margin-bottom:16px}
 #p27l-x{float:right;background:none;border:0;font-size:22px;cursor:pointer;color:#6b7683}
@@ -11300,13 +11308,16 @@ window.haMktX=(function(){
   }
   function st(){var s=load();if(!s.fecho)s.fecho=CFG.ano+'-12-17';if(!s.regresso)s.regresso=(CFG.ano+1)+'-01-03';if(!s.metas)s.metas={};if(!s.plafon)s.plafon={};if(!s.fat)s.fat={};return s;}
   function linhas(s){
-    var fecho=parse(s.fecho),out=[];
+    var fecho=parse(s.fecho),out=[],carry=0;
     for(var m=0;m<12;m++){
       var ini=new Date(CFG.ano,m,1),fim=new Date(CFG.ano,m+1,0),eF=false;
       if(fecho>=ini&&fecho<=fim){fim=fecho;eF=true;}
       var du=fecho<ini?0:contar(ini,fim);
       var meta=s.metas[m]!=null&&s.metas[m]!==''?+s.metas[m]:CFG.metaBase;
-      out.push({m:m,du:du,meta:meta,dia:du?meta/du:0,fecho:eF,plafon:s.plafon[m]});
+      var fv=s.fat[CFG.ano+'-'+m],has=fv!==undefined&&fv!==null&&fv!==''&&!isNaN(+fv),fat=has?+fv:0;
+      var alvo=meta+carry,falta=has?Math.max(0,alvo-fat):0,extra=has?Math.max(0,fat-alvo):0;
+      out.push({m:m,du:du,meta:meta,carry:carry,alvo:alvo,dia:du?alvo/du:0,fecho:eF,plafon:s.plafon[m],has:has,fat:fat,falta:falta,extra:extra});
+      carry=has?falta:0;
     }
     return out;
   }
@@ -11316,7 +11327,7 @@ window.haMktX=(function(){
     var r=L[h.getMonth()],fecho=parse(s.fecho);
     if(h>fecho){return '<div class="p27l-hoje">🌴 <b>Vendas fechadas.</b> A equipa comercial está em descanso e regressa a '+fmt(parse(s.regresso))+'.</div>';}
     var fim=new Date(CFG.ano,h.getMonth()+1,0);if(r.fecho)fim=fecho;
-    var rest=contar(h,fim),k=CFG.ano+'-'+h.getMonth(),fat=+s.fat[k]||0,falta=Math.max(0,r.meta-fat);
+    var rest=contar(h,fim),k=CFG.ano+'-'+h.getMonth(),fat=+s.fat[k]||0,falta=Math.max(0,r.alvo-fat);
     return '<div class="p27l-hoje"><b>Hoje · '+MESES[h.getMonth()]+'</b> — faltam <b>'+rest+'</b> dias úteis até '+(r.fecho?'ao fecho':'ao fim do mês')+'. Faturado este mês: <input type="number" min="0" step="10" value="'+(fat||'')+'" data-fat="'+k+'" placeholder="0"> € → faltam <b>'+eur(falta)+'</b>, ou <b>'+eur(rest?falta/rest:falta)+'</b> por dia útil.</div>';
   }
   function render(){
@@ -11326,13 +11337,16 @@ window.haMktX=(function(){
     var h='<button id="p27l-x" type="button" aria-label="Fechar">×</button><h2>Plano 2027 · Fecho de vendas</h2><div class="sub">'+CFG.nome+' · meta do mês dividida pelos dias úteis, com data de fecho e descanso planeados</div>';
     h+='<div class="p27l-top"><div class="p27l-card"><small>Fecho de vendas</small><input type="date" id="p27l-fecho" value="'+s.fecho+'"></div><div class="p27l-card"><small>Regresso da equipa</small><input type="date" id="p27l-reg" value="'+s.regresso+'"></div><div class="p27l-card"><small>Meta do ano</small><b>'+eur(tot)+'</b></div><div class="p27l-card"><small>Dias úteis de venda</small><b>'+dias+'</b></div></div>';
     h+=hojeHTML(s,L);
-    h+='<table><thead><tr><th>Mês</th><th class="num">Dias úteis</th><th class="num">Meta do mês (€)</th><th class="num">Meta por dia</th><th class="num">Plafon (€)</th></tr></thead><tbody>';
+    h+='<div style="overflow-x:auto"><table style="min-width:640px"><thead><tr><th>Mês</th><th class="num">Dias úteis</th><th class="num">Meta (€)</th><th class="num">Transita</th><th class="num">A atingir</th><th class="num">Faturado (€)</th><th class="num">Falta</th><th class="num">Por dia útil</th><th class="num">Plafon (€)</th></tr></thead><tbody>';
+    var tf=0,tm=0;
     L.forEach(function(r){
-      h+='<tr'+(r.fecho?' class="fecho"':'')+'><td>'+MESES[r.m]+(r.fecho?' <small>(até '+fmt(fecho).slice(0,6)+')</small>':'')+'</td><td class="num">'+r.du+'</td><td class="num"><input type="number" min="0" step="50" data-meta="'+r.m+'" value="'+r.meta+'"></td><td class="num"><b>'+eur(r.dia)+'</b></td><td class="num"><input type="number" min="0" step="10" data-plafon="'+r.m+'" value="'+(r.plafon!=null?r.plafon:'')+'" placeholder="financeiro"></td></tr>';
+      tm+=r.meta;if(r.has)tf+=r.fat;
+      h+='<tr'+(r.fecho?' class="fecho"':'')+'><td>'+MESES[r.m]+(r.fecho?' <small>(até '+fmt(fecho).slice(0,6)+')</small>':'')+'</td><td class="num">'+r.du+'</td><td class="num"><input type="number" min="0" step="50" data-meta="'+r.m+'" value="'+r.meta+'"></td><td class="num">'+(r.carry?'<span style="color:#b4541a">+'+eur(r.carry)+'</span>':'—')+'</td><td class="num"><b>'+eur(r.alvo)+'</b></td><td class="num"><input type="number" min="0" step="10" data-fat="'+CFG.ano+'-'+r.m+'" value="'+(r.has?r.fat:'')+'" placeholder="0"></td><td class="num">'+(!r.has?'—':(r.falta?'<span style="color:#b4541a">'+eur(r.falta)+'</span>':'<span style="color:#2a7d4f">✓ batida'+(r.extra?' (+'+eur(r.extra)+')':'')+'</span>'))+'</td><td class="num"><b>'+eur(r.dia)+'</b></td><td class="num"><input type="number" min="0" step="10" data-plafon="'+r.m+'" value="'+(r.plafon!=null?r.plafon:'')+'" placeholder="financeiro"></td></tr>';
     });
-    h+='</tbody></table>';
+    h+='<tr><td><b>Ano</b></td><td class="num"><b>'+dias+'</b></td><td class="num"><b>'+eur(tm)+'</b></td><td></td><td></td><td class="num"><b>'+eur(tf)+'</b></td><td class="num"><b>'+eur(Math.max(0,tm-tf))+'</b></td><td></td><td></td></tr>';
+    h+='</tbody></table></div>';
     h+='<div class="p27l-rest">🌴 <b>Descanso da equipa comercial:</b> de '+fmt(new Date(fecho.getTime()+86400000))+' até '+fmt(new Date(reg.getTime()-86400000))+' ('+pausa+' dias). Sem prospeção, sem campanhas ativas e sem promoções a decorrer. A equipa regressa em '+fmt(reg)+' com metas novas.</div>';
-    h+='<div class="p27l-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado no sistema.</div><div class="p27l-note" id="p27l-sinc">'+sinc+'</div>';
+    h+='<div class="p27l-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O que falta de um mês passa para a meta do mês seguinte (só conta depois de escrever o faturado do mês). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado no sistema.</div><div class="p27l-note" id="p27l-sinc">'+sinc+'</div>';
     document.getElementById('p27l-box').innerHTML=h;
   }
   var NAVID='p27l-nav';
