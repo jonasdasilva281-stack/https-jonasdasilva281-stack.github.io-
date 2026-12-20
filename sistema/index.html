@@ -11066,6 +11066,8 @@ window.haMktX=(function(){
 })();
 </script>
 
+
+
 <!-- ═══ PLANO 2027 · FECHO DE VENDAS · Hub Advance Solutions (bloco aditivo — colar antes de </body>) ═══ -->
 <style>
 #p27-btn{position:fixed;right:18px;bottom:18px;z-index:99998;background:#1f3a5f;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:600 13px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer}
@@ -11112,8 +11114,30 @@ window.haMktX=(function(){
   var FER=feriados(CFG.ano);
   function util(d){var w=d.getDay();return w!==0&&w!==6&&!FER[ymd(d)];}
   function contar(ini,fim){var n=0,d=new Date(ini);while(d<=fim){if(util(d))n++;d.setDate(d.getDate()+1);}return n;}
-  function load(){try{return JSON.parse(localStorage.getItem(CFG.key)||'{}');}catch(e){return {};}}
-  function save(s){try{localStorage.setItem(CFG.key,JSON.stringify(s));}catch(e){}}
+  var MODE='hub',cache=null,sinc='';
+  function localGet(){try{return JSON.parse(localStorage.getItem(CFG.key)||'{}');}catch(e){return {};}}
+  function hdr(){return {apikey:SUPA_KEY,Authorization:'Bearer '+(window.__tok||SUPA_KEY),'Content-Type':'application/json'};}
+  function load(){
+    if(MODE==='hub'){try{var p=DB.plano2027;if(p&&p[CFG.key]){sinc='☁ Guardado no sistema e partilhado com a equipa';return JSON.parse(JSON.stringify(p[CFG.key]));}sinc='☁ Será guardado no sistema ao primeiro ajuste';}catch(e){}}
+    if(MODE==='academy'&&cache)return JSON.parse(JSON.stringify(cache));
+    return localGet();
+  }
+  function gravar(s){
+    try{localStorage.setItem(CFG.key,JSON.stringify(s));}catch(e){}
+    if(MODE==='hub'){try{DB.plano2027=DB.plano2027||{};DB.plano2027[CFG.key]=s;if(typeof window.save==='function')window.save();sinc='☁ Guardado no sistema e partilhado com a equipa';}catch(e){sinc='Guardado só neste navegador';}}
+    if(MODE==='academy'){cache=s;
+      fetch(SUPA_URL+'/rest/v1/academy_data',{method:'POST',headers:Object.assign(hdr(),{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({id:'plano2027',data:s,updated_at:new Date().toISOString()})})
+        .then(function(r){sinc=r.ok?'☁ Guardado no sistema e partilhado com a equipa':'Guardado só neste navegador';var e=document.getElementById('p27-sinc');if(e)e.textContent=sinc;})
+        .catch(function(){sinc='Guardado só neste navegador';});
+    }
+  }
+  function puxar(){
+    if(MODE!=='academy'||!window.__tok)return Promise.resolve(false);
+    return fetch(SUPA_URL+'/rest/v1/academy_data?id=eq.plano2027&select=data',{headers:hdr(),cache:'no-store'})
+      .then(function(r){return r.ok?r.json():[];})
+      .then(function(rows){if(rows&&rows[0]&&rows[0].data){var novo=JSON.stringify(rows[0].data),velho=JSON.stringify(cache||{});cache=rows[0].data;sinc='☁ Sincronizado com a equipa';return novo!==velho;}sinc='☁ Será guardado no sistema ao primeiro ajuste';return false;})
+      .catch(function(){sinc='Guardado só neste navegador';return false;});
+  }
   function st(){var s=load();if(!s.fecho)s.fecho=CFG.ano+'-12-17';if(!s.regresso)s.regresso=(CFG.ano+1)+'-01-03';if(!s.metas)s.metas={};if(!s.plafon)s.plafon={};if(!s.fat)s.fat={};return s;}
   function linhas(s){
     var fecho=parse(s.fecho),out=[];
@@ -11148,7 +11172,7 @@ window.haMktX=(function(){
     });
     h+='</tbody></table>';
     h+='<div class="p27-rest">🌴 <b>Descanso da equipa comercial:</b> de '+fmt(new Date(fecho.getTime()+86400000))+' até '+fmt(new Date(reg.getTime()-86400000))+' ('+pausa+' dias). Sem prospeção, sem campanhas ativas e sem promoções a decorrer. A equipa regressa em '+fmt(reg)+' com metas novas.</div>';
-    h+='<div class="p27-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado neste navegador.</div>';
+    h+='<div class="p27-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado no sistema.</div><div class="p27-note" id="p27-sinc">'+sinc+'</div>';
     document.getElementById('p27-box').innerHTML=h;
   }
   function sync(){
@@ -11160,7 +11184,7 @@ window.haMktX=(function(){
   }
   sync();setInterval(sync,1000);
   document.addEventListener('click',function(e){
-    if(e.target.id==='p27-btn'){render();document.getElementById('p27-ov').style.display='block';}
+    if(e.target.id==='p27-btn'){render();document.getElementById('p27-ov').style.display='block';puxar().then(function(m){if(m)render();else{var x=document.getElementById('p27-sinc');if(x)x.textContent=sinc;}});}
     else if(e.target.id==='p27-x'||e.target.id==='p27-ov'){document.getElementById('p27-ov').style.display='none';}
   });
   document.addEventListener('change',function(e){
@@ -11172,7 +11196,7 @@ window.haMktX=(function(){
     else if(t.dataset.plafon!=null&&t.dataset.plafon!=='')s.plafon[t.dataset.plafon]=t.value;
     else if(t.dataset.fat)s.fat[t.dataset.fat]=t.value;
     else return;
-    save(s);render();
+    gravar(s);render();
   });
 })();
 </script>
@@ -11224,8 +11248,30 @@ window.haMktX=(function(){
   var FER=feriados(CFG.ano);
   function util(d){var w=d.getDay();return w!==0&&w!==6&&!FER[ymd(d)];}
   function contar(ini,fim){var n=0,d=new Date(ini);while(d<=fim){if(util(d))n++;d.setDate(d.getDate()+1);}return n;}
-  function load(){try{return JSON.parse(localStorage.getItem(CFG.key)||'{}');}catch(e){return {};}}
-  function save(s){try{localStorage.setItem(CFG.key,JSON.stringify(s));}catch(e){}}
+  var MODE='hub',cache=null,sinc='';
+  function localGet(){try{return JSON.parse(localStorage.getItem(CFG.key)||'{}');}catch(e){return {};}}
+  function hdr(){return {apikey:SUPA_KEY,Authorization:'Bearer '+(window.__tok||SUPA_KEY),'Content-Type':'application/json'};}
+  function load(){
+    if(MODE==='hub'){try{var p=DB.plano2027;if(p&&p[CFG.key]){sinc='☁ Guardado no sistema e partilhado com a equipa';return JSON.parse(JSON.stringify(p[CFG.key]));}sinc='☁ Será guardado no sistema ao primeiro ajuste';}catch(e){}}
+    if(MODE==='academy'&&cache)return JSON.parse(JSON.stringify(cache));
+    return localGet();
+  }
+  function gravar(s){
+    try{localStorage.setItem(CFG.key,JSON.stringify(s));}catch(e){}
+    if(MODE==='hub'){try{DB.plano2027=DB.plano2027||{};DB.plano2027[CFG.key]=s;if(typeof window.save==='function')window.save();sinc='☁ Guardado no sistema e partilhado com a equipa';}catch(e){sinc='Guardado só neste navegador';}}
+    if(MODE==='academy'){cache=s;
+      fetch(SUPA_URL+'/rest/v1/academy_data',{method:'POST',headers:Object.assign(hdr(),{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({id:'plano2027',data:s,updated_at:new Date().toISOString()})})
+        .then(function(r){sinc=r.ok?'☁ Guardado no sistema e partilhado com a equipa':'Guardado só neste navegador';var e=document.getElementById('p27-sinc');if(e)e.textContent=sinc;})
+        .catch(function(){sinc='Guardado só neste navegador';});
+    }
+  }
+  function puxar(){
+    if(MODE!=='academy'||!window.__tok)return Promise.resolve(false);
+    return fetch(SUPA_URL+'/rest/v1/academy_data?id=eq.plano2027&select=data',{headers:hdr(),cache:'no-store'})
+      .then(function(r){return r.ok?r.json():[];})
+      .then(function(rows){if(rows&&rows[0]&&rows[0].data){var novo=JSON.stringify(rows[0].data),velho=JSON.stringify(cache||{});cache=rows[0].data;sinc='☁ Sincronizado com a equipa';return novo!==velho;}sinc='☁ Será guardado no sistema ao primeiro ajuste';return false;})
+      .catch(function(){sinc='Guardado só neste navegador';return false;});
+  }
   function st(){var s=load();if(!s.fecho)s.fecho=CFG.ano+'-12-17';if(!s.regresso)s.regresso=(CFG.ano+1)+'-01-03';if(!s.metas)s.metas={};if(!s.plafon)s.plafon={};if(!s.fat)s.fat={};return s;}
   function linhas(s){
     var fecho=parse(s.fecho),out=[];
@@ -11260,7 +11306,7 @@ window.haMktX=(function(){
     });
     h+='</tbody></table>';
     h+='<div class="p27-rest">🌴 <b>Descanso da equipa comercial:</b> de '+fmt(new Date(fecho.getTime()+86400000))+' até '+fmt(new Date(reg.getTime()-86400000))+' ('+pausa+' dias). Sem prospeção, sem campanhas ativas e sem promoções a decorrer. A equipa regressa em '+fmt(reg)+' com metas novas.</div>';
-    h+='<div class="p27-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado neste navegador.</div>';
+    h+='<div class="p27-note">Dias úteis = segunda a sexta sem feriados nacionais nem o feriado de Lisboa (24 jun). O plafon é o valor que o financeiro dá ao marketing no início do mês para comprar leads. Tudo é editável e fica guardado no sistema.</div><div class="p27-note" id="p27-sinc">'+sinc+'</div>';
     document.getElementById('p27-box').innerHTML=h;
   }
   function sync(){
@@ -11272,7 +11318,7 @@ window.haMktX=(function(){
   }
   sync();setInterval(sync,1000);
   document.addEventListener('click',function(e){
-    if(e.target.id==='p27-btn'){render();document.getElementById('p27-ov').style.display='block';}
+    if(e.target.id==='p27-btn'){render();document.getElementById('p27-ov').style.display='block';puxar().then(function(m){if(m)render();else{var x=document.getElementById('p27-sinc');if(x)x.textContent=sinc;}});}
     else if(e.target.id==='p27-x'||e.target.id==='p27-ov'){document.getElementById('p27-ov').style.display='none';}
   });
   document.addEventListener('change',function(e){
@@ -11284,7 +11330,7 @@ window.haMktX=(function(){
     else if(t.dataset.plafon!=null&&t.dataset.plafon!=='')s.plafon[t.dataset.plafon]=t.value;
     else if(t.dataset.fat)s.fat[t.dataset.fat]=t.value;
     else return;
-    save(s);render();
+    gravar(s);render();
   });
 })();
 </script>
