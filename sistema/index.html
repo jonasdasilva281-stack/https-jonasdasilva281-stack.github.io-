@@ -11881,7 +11881,17 @@ body.area-mentorias .ni.ni-conv{display:flex}
 </style>
 <script>
 (function(){
-  var AREA='mentorias', sel=null, filtro='todas', busca='', aberta=false, buscaC='';
+  var AREA='mentorias', sel=null, filtro='todas', busca='', aberta=false, buscaC='', marc=[], marcErro=false;
+  // Marcações de hubadvance.pt/marcar: o que o servidor registou sobre os emails de cada chamada (só leitura).
+  async function lerMarcacoes(){
+    try{
+      var url=CONFIG.SUPABASE_URL+'/rest/v1/marcacoes?teste=eq.false&select=id,created_at,inicio,estado,email,telefone,area,email_confirmacao_em,email_lembrete_em,email_erro&order=inicio.desc&limit=500';
+      var r=await fetch(url,{headers:haHdr(),cache:'no-store'});
+      if(r.status===401&&await haRenovar()) r=await fetch(url,{headers:haHdr(),cache:'no-store'});
+      var j=r.ok?await r.json():null; marcErro=!Array.isArray(j); if(!marcErro) marc=j;
+    }catch(err){ marcErro=true; }
+  }
+  function quandoPt(d){ return new Date(d).toLocaleString('pt-PT',{timeZone:'Europe/Lisbon',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
   function e(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function nm(s){ return String(s||'').trim().toLowerCase(); }
   function mail(x){ var m=String(x.email||x.contacto||'').match(/[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}/i); return m?m[0]:''; }
@@ -11922,6 +11932,19 @@ body.area-mentorias .ni.ni-conv{display:flex}
     });
     (DB.pagamentos||[]).filter(doRegisto).forEach(function(p){
       if(lids.indexOf(p.leadId)>=0||nm(p.cliente)===n) add(p.data,'Pagamento · '+(p.estado||''),'€'+Number(p.valor||0).toFixed(2)+(p.produto?' · '+p.produto:''));
+    });
+    marc.forEach(function(m){
+      if((m.area||AREA)!==AREA) return;
+      var t=tel({contacto:m.telefone||''}), em=nm(m.email);
+      if(!((t&&t===P.tel)||(em&&em===nm(P.email)))) return;
+      var chamada='Chamada de '+quandoPt(m.inicio), erro=String(m.email_erro||''), passou=new Date(m.inicio)<new Date();
+      function email(nome,feito,chave){
+        if(feito) add(feito,nome+' · enviado',chamada+' · saiu a '+quandoPt(feito));
+        else if(erro.indexOf(chave+':')===0) add(m.created_at,nome+' · falhou',chamada+' · '+erro.slice(chave.length+2));
+        else if(!passou&&m.estado==='marcada') add(m.created_at,nome+' · por enviar',chamada);
+      }
+      email('Aviso de marcação',m.email_confirmacao_em,'confirmacao');
+      email('Lembrete',m.email_lembrete_em,'lembrete');
     });
     P.ments.forEach(function(m){ (m.tarefas||[]).forEach(function(t){ add(t.doneData||t.data,t.done?'Tarefa feita':'Tarefa',t.txt); }); });
     return ev.sort(function(a,b){ return b.d.localeCompare(a.d); });
@@ -11992,6 +12015,7 @@ body.area-mentorias .ni.ni-conv{display:flex}
     n.className='ni ni-conv'; n.setAttribute('onclick',"nav('conversas',this)");
     n.innerHTML='<span class="ni-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span class="ni-label">Conversas</span>';
     ref.parentNode.insertBefore(n,ref.nextSibling);
+    n.addEventListener('click',function(){ lerMarcacoes().then(render); });
     var n2=document.createElement('div');
     n2.className='ni ni-conv'; n2.setAttribute('onclick',"nav('contactos',this)");
     n2.innerHTML='<span class="ni-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="ni-label">Contactos</span>';
@@ -12010,6 +12034,7 @@ body.area-mentorias .ni.ni-conv{display:flex}
       var b=ev.target.closest('[data-hist]'); if(!b) return;
       sel=b.dataset.hist; aberta=true; filtro='todas'; busca=''; P.querySelector('input').value='';
       nav('conversas',document.querySelector(".ni[onclick*=\"'conversas'\"]"));
+      lerMarcacoes().then(render);
     });
     if(typeof titles!=='undefined') titles.contactos='Contactos';
     P.querySelector('input').addEventListener('input',function(){ busca=this.value; render(); });
