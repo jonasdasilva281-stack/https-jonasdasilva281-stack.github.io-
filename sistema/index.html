@@ -12057,7 +12057,7 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
     P.querySelector('.cv-list').innerHTML=lista(vis);
     var minha=contas.filter(function(c){return c.area===area();})[0];
     P.querySelector('.ig-estado').textContent=aviso||(minha?'Instagram ligado: @'+minha.username+'. O WhatsApp ainda não está ligado.':segredo?'O Instagram desta área ainda não está ligado.':'Instagram: falta guardar a chave secreta da aplicação no Supabase. O WhatsApp ainda não está ligado.');
-    P.querySelector('.ig-ligar').style.display=!minha&&segredo?'':'none';
+    var bl=P.querySelector('.ig-ligar'); bl.textContent=minha?'Voltar a autorizar':'Ligar Instagram'; bl.style.display=segredo?'':'none';
     var ta=P.querySelector('.cv-det textarea'), foco=ta&&document.activeElement===ta;
     P.querySelector('.cv-det').innerHTML=(atual?'<button class="btn bs bsm cv-voltar" data-voltar="1">Voltar à lista</button>':'')+'<div class="cv-card">'+detalhe(atual)+'</div>';
     ta=P.querySelector('.cv-det textarea');
