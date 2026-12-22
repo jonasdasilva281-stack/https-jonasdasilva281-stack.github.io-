@@ -12037,6 +12037,7 @@ body.area-mentorias .ni.ni-conv{display:flex}
 .ce input,.ce select,.ce textarea{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #E5E7EB;border-radius:8px;font:inherit;font-size:13px}
 .ce textarea{min-height:220px;resize:vertical}
 .ce .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ce-x{margin-left:8px;border:0;background:none;color:#C0392B;cursor:pointer;font:inherit;text-decoration:underline}
 .ce-l{padding:9px 0;border-bottom:1px solid #F1F3F4;font-size:12.5px}.ce-l span{display:block;font-size:11.5px;color:#6B7280}
 @media(max-width:900px){.ce{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -12054,6 +12055,13 @@ body.area-mentorias .ni.ni-conv{display:flex}
     return j;
   }
   function aviso(t,mau){ var a=$('ce-aviso'); a.textContent=t; a.style.color=mau?'#C0392B':'var(--g)'; }
+  function quandoPt(q){ var d=new Date(String(q).replace(' ','T').replace(/\+00(:00)?$/,'Z')); return isNaN(d)?String(q):d.toLocaleString('pt-PT',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+  async function cancelar(b){
+    if(ocupado||!confirm('Cancelar o envio de "'+b.getAttribute('data-n')+'"?\n\nFica como rascunho na Resend.')) return;
+    ocupado=true;
+    try{ await chamar({acao:'cancelar',id:b.getAttribute('data-id')}); aviso('Agendamento cancelado.'); await carregar(); }catch(err){ aviso(err.message,true); }
+    ocupado=false;
+  }
   var ESTADOS={sent:'Enviada',queued:'A enviar',sending:'A enviar',scheduled:'Agendada',draft:'Rascunho'};
   async function carregar(){
     $('ce-hist').innerHTML='<p class="ce-l">A carregar…</p>';
@@ -12062,8 +12070,11 @@ body.area-mentorias .ni.ni-conv{display:flex}
       var s=$('ce-seg'), antes=s.value;
       s.innerHTML='<option value="">Escolher…</option><option value="todos">Todos os inscritos ('+est.inscritos+')</option>'+est.segmentos.map(function(g){return '<option value="'+e(g.id)+'">'+e(g.nome)+'</option>';}).join('');
       s.value=antes;
-      var c=est.campanhas.slice().sort(function(a,b){return String(b.quando).localeCompare(String(a.quando));}).slice(0,30);
-      $('ce-hist').innerHTML=c.length?c.map(function(x){ return '<div class="ce-l">'+e(String(x.nome||'').replace(/^Sistema - /,'').replace(/ #\w+$/,''))+'<span>'+e(ESTADOS[x.estado]||x.estado)+' · '+e(x.quando?fmtDate(String(x.quando).slice(0,10)):'')+'</span></div>'; }).join(''):'<p class="ce-l">Ainda não há campanhas.</p>';
+      var nome=function(x){ return e(String(x.nome||'').replace(/^Sistema - /,'').replace(/ #\w+$/,'')); };
+      var ag=est.campanhas.filter(function(x){return x.estado==='scheduled';}).sort(function(a,b){return new Date(a.quando)-new Date(b.quando);});
+      $('ce-ag').innerHTML=ag.length?ag.map(function(x){ return '<div class="ce-l">'+nome(x)+'<span>'+e(quandoPt(x.quando))+' <button type="button" class="ce-x" data-id="'+e(x.id)+'" data-n="'+nome(x)+'">Cancelar</button></span></div>'; }).join(''):'<p class="ce-l">Nada agendado.</p>';
+      var c=est.campanhas.filter(function(x){return x.estado!=='scheduled';}).sort(function(a,b){return String(b.quando).localeCompare(String(a.quando));}).slice(0,30);
+      $('ce-hist').innerHTML=c.length?c.map(function(x){ return '<div class="ce-l">'+nome(x)+'<span>'+e(ESTADOS[x.estado]||x.estado)+' · '+e(x.quando?fmtDate(String(x.quando).slice(0,10)):'')+'</span></div>'; }).join(''):'<p class="ce-l">Ainda não há campanhas.</p>';
     }catch(err){ $('ce-hist').innerHTML='<p class="ce-l">'+e(err.message)+'</p>'; }
   }
   function dados(){ return {assunto:$('ce-ass').value.trim(),texto:$('ce-txt').value.trim(),botao:$('ce-bt').value.trim(),link:$('ce-link').value.trim()}; }
@@ -12074,15 +12085,18 @@ body.area-mentorias .ni.ni-conv{display:flex}
     if(acao==='enviar'){
       var s=$('ce-seg');
       if(!s.value) return aviso('Escolha quem recebe.',true);
-      if(!confirm('Enviar agora "'+d.assunto+'" para: '+s.options[s.selectedIndex].text+'?\n\nDepois de enviado não dá para anular.')) return;
+      var q=$('ce-quando').value, quando=q?new Date(q):null;
+      if(quando&&!(quando.getTime()>Date.now()+60000)) return aviso('Escolha uma data e hora no futuro.',true);
+      if(!confirm((quando?'Agendar para '+quandoPt(quando.toISOString()):'Enviar agora')+' "'+d.assunto+'" para: '+s.options[s.selectedIndex].text+'?'+(quando?'':'\n\nDepois de enviado não dá para anular.'))) return;
+      if(quando) d.quando=quando.toISOString();
       d.segmento=s.value;
-      var h=0,t=d.assunto+'|'+d.texto+'|'+s.value; for(var i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))>>>0;
+      var h=0,t=d.assunto+'|'+d.texto+'|'+s.value+'|'+(d.quando||''); for(var i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))>>>0;
       d.pedido=h.toString(36);
     }
     d.acao=acao; ocupado=true; aviso('A enviar…');
     try{
       var j=await chamar(d);
-      aviso(acao==='teste'?'Teste enviado para '+j.para+'.':'Campanha enviada.');
+      aviso(acao==='teste'?'Teste enviado para '+j.para+'.':d.quando?'Email agendado. Pode escrever o seguinte.':'Campanha enviada.');
       if(acao==='enviar') carregar();
     }catch(err){ aviso(err.message,true); }
     ocupado=false;
@@ -12100,13 +12114,16 @@ body.area-mentorias .ni.ni-conv{display:flex}
       +'<label for="ce-txt">Mensagem (linha em branco separa parágrafos)</label><textarea id="ce-txt"></textarea>'
       +'<label for="ce-bt">Texto do botão (opcional)</label><input id="ce-bt" maxlength="60">'
       +'<label for="ce-link">Link do botão</label><input id="ce-link" type="url" placeholder="https://">'
+      +'<label for="ce-quando">Quando enviar (vazio = agora)</label><input id="ce-quando" type="datetime-local">'
       +'<div class="acoes"><button class="btn bs" id="ce-teste">Enviar teste para mim</button><button class="btn bp" id="ce-env">Enviar campanha</button></div>'
       +'<p id="ce-aviso" role="status" style="font-size:12.5px;margin:10px 0 0"></p>'
       +'<p style="font-size:11.5px;color:#6B7280;margin:10px 0 0">Vai como "Jonas da Silva | Advance Lab", de ola@hubadvance.pt, com o link para cancelar. Só recebem os contactos inscritos na Resend.</p>'
-      +'</div><div class="card"><b style="font-size:13px">Campanhas</b><div id="ce-hist"></div></div></div>';
+      +'</div><div class="card"><b style="font-size:13px">Agendados</b><div id="ce-ag"></div><b style="font-size:13px;display:block;margin-top:16px">Campanhas</b><div id="ce-hist"></div></div></div>';
     alvo.parentNode.insertBefore(P,alvo.nextSibling);
     $('ce-teste').onclick=function(){agir('teste');};
     $('ce-env').onclick=function(){agir('enviar');};
+    $('ce-quando').oninput=function(){ $('ce-env').textContent=this.value?'Agendar':'Enviar campanha'; };
+    $('ce-ag').onclick=function(ev){ var b=ev.target.closest('.ce-x'); if(b) cancelar(b); };
     n.addEventListener('click',carregar);
     if(typeof titles!=='undefined') titles.emails='Campanhas de email';
   }
