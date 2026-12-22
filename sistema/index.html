@@ -11885,12 +11885,30 @@ body.area-mentorias .ni.ni-conv{display:flex}
   // Marcações de hubadvance.pt/marcar: o que o servidor registou sobre os emails de cada chamada (só leitura).
   async function lerMarcacoes(){
     try{
-      var url=CONFIG.SUPABASE_URL+'/rest/v1/marcacoes?teste=eq.false&select=id,created_at,inicio,estado,email,telefone,area,email_confirmacao_em,email_lembrete_em,email_erro&order=inicio.desc&limit=500';
+      var url=CONFIG.SUPABASE_URL+'/rest/v1/marcacoes?teste=eq.false&select=id,created_at,inicio,estado,email,telefone,area,email_confirmacao_em,email_lembrete_em,email_pos_em,email_erro&order=inicio.desc&limit=500';
       var r=await fetch(url,{headers:haHdr(),cache:'no-store'});
       if(r.status===401&&await haRenovar()) r=await fetch(url,{headers:haHdr(),cache:'no-store'});
       var j=r.ok?await r.json():null; marcErro=!Array.isArray(j); if(!marcErro) marc=j;
     }catch(err){ marcErro=true; }
   }
+  // Pós-reunião: quando a chamada marcada no site passa a "Realizada", o servidor envia o email (uma só vez).
+  var posPedidos={};
+  async function posReuniao(){
+    if(typeof DB==='undefined'||typeof _loadOK==='undefined'||!_loadOK) return;
+    var limite=Date.now()-7*86400000;
+    var lista=(DB.reunioes||[]).filter(function(x){ return x.marcacaoId&&x.estado==='realizada'&&!posPedidos[x.marcacaoId]&&new Date(x.data).getTime()>limite; });
+    for(var i=0;i<lista.length;i++){
+      var id=lista[i].marcacaoId; posPedidos[id]=1;
+      try{
+        var pedir=function(){ return fetch(CONFIG.SUPABASE_URL+'/functions/v1/enviar-email-marcacao',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},haHdr()),body:JSON.stringify({modo:'pos',id:id})}); };
+        var r=await pedir(); if(r.status===401&&await haRenovar()) r=await pedir();
+        var j=await r.json();
+        if(j.enviados) toast('✓ Email de pós-reunião enviado');
+        else if(j.ok===false) toast('O email de pós-reunião não saiu');
+      }catch(err){ delete posPedidos[id]; }
+    }
+  }
+  setInterval(posReuniao,15000);
   function quandoPt(d){ return new Date(d).toLocaleString('pt-PT',{timeZone:'Europe/Lisbon',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
   function e(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function nm(s){ return String(s||'').trim().toLowerCase(); }
@@ -11941,10 +11959,11 @@ body.area-mentorias .ni.ni-conv{display:flex}
       function email(nome,feito,chave){
         if(feito) add(feito,nome+' · enviado',chamada+' · saiu a '+quandoPt(feito));
         else if(erro.indexOf(chave+':')===0) add(m.created_at,nome+' · falhou',chamada+' · '+erro.slice(chave.length+2));
-        else if(!passou&&m.estado==='marcada') add(m.created_at,nome+' · por enviar',chamada);
+        else if(chave!=='pos'&&!passou&&m.estado==='marcada'&&(chave!=='lembrete'||new Date(m.inicio)-new Date(m.created_at)>30*3600000)) add(m.created_at,nome+' · por enviar',chamada);
       }
       email('Aviso de marcação',m.email_confirmacao_em,'confirmacao');
       email('Lembrete',m.email_lembrete_em,'lembrete');
+      email('Pós-reunião',m.email_pos_em,'pos');
     });
     P.ments.forEach(function(m){ (m.tarefas||[]).forEach(function(t){ add(t.doneData||t.data,t.done?'Tarefa feita':'Tarefa',t.txt); }); });
     return ev.sort(function(a,b){ return b.d.localeCompare(a.d); });
