@@ -106,7 +106,7 @@ textarea{min-height:84px;resize:vertical}
       <p>Em 30 minutos percebemos onde está o negócio, o que o está a travar e qual é o próximo passo certo para si.</p>
       <ul class="meta">
         <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div>30 minutos</div></li>
-        <li><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><div>Videochamada<small>O link segue por WhatsApp</small></div></li>
+        <li><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><div>Videochamada<small>O link do Google Meet vai no email</small></div></li>
         <li><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><div>Fuso horário<small id="tzNota">Horas de Lisboa</small></div></li>
       </ul>
     </div>
@@ -265,7 +265,7 @@ textarea{min-height:84px;resize:vertical}
   /* ── Confirmação ── */
   function ics(c){
     var ini=new Date(c.inicio), fim=new Date(ini.getTime()+DURACAO*60000), f=function(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');};
-    var s=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hub Advance//Marcacoes//PT','BEGIN:VEVENT','UID:'+c.token+'@hubadvance.pt','DTSTAMP:'+f(new Date()),'DTSTART:'+f(ini),'DTEND:'+f(fim),'SUMMARY:Chamada de diagnóstico · Hub Advance','DESCRIPTION:O link da videochamada segue por WhatsApp.','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    var s=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hub Advance//Marcacoes//PT','BEGIN:VEVENT','UID:'+c.token+'@hubadvance.pt','DTSTAMP:'+f(new Date()),'DTSTART:'+f(ini),'DTEND:'+f(fim),'SUMMARY:Chamada de diagnóstico · Hub Advance','DESCRIPTION:O link da videochamada está no email de confirmação.','END:VEVENT','END:VCALENDAR'].join('\r\n');
     return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(s);
   }
   function sucesso(c){
@@ -274,7 +274,7 @@ textarea{min-height:84px;resize:vertical}
     $('fluxo').style.display='none'; var f=$('feito'); f.style.display='block';
     f.innerHTML='<div class="ok"><div class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><h2>Chamada marcada</h2><p>Obrigado, '+esc(c.nome.split(' ')[0])+'. O seu horário está reservado.</p>'
       +'<div class="when">'+esc(fmtD(t,TZ,true))+' · '+fmtH(t,TZ)+'<small>'+(difere?'No seu fuso ('+esc(TZ.replace('_',' '))+') · em Lisboa: '+fmtH(t,'Europe/Lisbon'):'Hora de Lisboa')+' · '+DURACAO+' minutos</small></div>'
-      +'<p>Enviámos a confirmação para o seu email (veja também o spam). Antes da chamada, recebe uma mensagem por WhatsApp com o link da videochamada. Por favor, responda a confirmar.</p>'
+      +'<p>Enviámos a confirmação para o seu email, com o link do Google Meet (veja também o spam).</p>'
       +'<div class="acts"><a class="btn" href="'+ics(c)+'" download="chamada-hub-advance.ics">Adicionar ao calendário</a><a class="btn o" href="'+wa+'" target="_blank" rel="noopener">Dizer olá por WhatsApp</a></div></div>';
     window.scrollTo({top:0,behavior:'smooth'});
     try{ if(window.fbq) fbq('track','Schedule'); if(window.gtag) gtag('event','generate_lead',{method:'marcar'}); }catch(e){}
