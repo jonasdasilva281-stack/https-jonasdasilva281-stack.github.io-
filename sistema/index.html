@@ -10591,7 +10591,7 @@ window.haMktX=(function(){
     var L=meus().slice().sort(function(a,b){return (b.data||'').localeCompare(a.data||'');}), hoje=todayISO(), mes=hoje.slice(0,7),
       dow=(new Date(hoje+'T12:00:00').getDay()+6)%7, seg=addD(hoje,-dow), l30=addD(hoje,-29),
       sem=L.filter(function(p){return p.data>=seg;}), m=L.filter(function(p){return (p.data||'').slice(0,7)===mes;}), t30=L.filter(function(p){return p.data>=l30;}),
-      ar=soma(m,'alcance'), ai=soma(m,'interacoes'), med=PO(m).length?Math.round(ar/PO(m).length):0, IS=(DB.igSemana||{}).atual, IA=(DB.igSemana||{}).anterior, tx=ar?(ai/ar*100):0, top=m.slice().sort(function(a,b){return (+b.alcance||0)-(+a.alcance||0);})[0];
+      ar=soma(m,'alcance'), ai=soma(m,'interacoes'), med=PO(m).length?Math.round(ar/PO(m).length):0, IS=A()==='mentorias'?(DB.igSemana||{}).atual:null, IA=A()==='mentorias'?(DB.igSemana||{}).anterior:null, tx=ar?(ai/ar*100):0, top=m.slice().sort(function(a,b){return (+b.alcance||0)-(+a.alcance||0);})[0];
     var K=function(l,v,s){ return '<div class="hm-t" style="cursor:default"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; };
     var TR=todasRedes(), usadas=REDES.filter(function(r){return TR.some(function(p){return rede(p)===r;});}), mm=TR.filter(function(p){return (p.data||'').slice(0,7)===mes;});
     var pills='<div class="rp-bar"><button class="'+(filtroRede?'':'on')+'" onclick="haIg.rede(\'\')">Todas as redes</button>'+usadas.map(function(r){ return '<button class="'+(filtroRede===r?'on':'')+'" onclick="haIg.rede(\''+r+'\')">'+r+' · '+N(soma(mm.filter(function(p){return rede(p)===r;}),'alcance'))+'</button>'; }).join('')+'</div>';
