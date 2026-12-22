@@ -11828,5 +11828,156 @@ window.haMktX=(function(){
 </script>
 <!-- ═══ FIM · PLANO 2027 ═══ -->
 
+
+<!-- ═══ BLOCO 57 — Conversas (Hub Mentorias): lista por pessoa com histórico. Aditivo, só lê os dados. ═══ -->
+<style>
+.ni.ni-conv{display:none}
+body.area-mentorias .ni.ni-conv{display:flex}
+.cv-wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.cv-card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden}
+.cv-tools{padding:12px;border-bottom:1px solid #EEF0F2}
+.cv-tools input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #E5E7EB;border-radius:8px;font:inherit;font-size:13px}
+.cv-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cv-pill{border:1px solid #E5E7EB;background:#fff;border-radius:20px;padding:4px 10px;font:inherit;font-size:11.5px;cursor:pointer}
+.cv-pill.on{background:var(--g);border-color:var(--g);color:#fff}
+.cv-list{max-height:65vh;overflow-y:auto}
+.cv-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #F1F3F4;padding:11px 14px;cursor:pointer;font:inherit}
+.cv-item.on{background:#F3F6F5;box-shadow:inset 3px 0 0 var(--g)}
+.cv-n{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}
+.cv-n small,.cv-s{font-weight:400;font-size:11.5px;color:#6B7280}
+.cv-s{margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-head{padding:16px 18px;border-bottom:1px solid #EEF0F2}
+.cv-head h3{margin:0 0 4px;font-size:16px}
+.cv-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cv-hist{padding:6px 18px 16px}
+.cv-ev{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid #F1F3F4;font-size:12.5px}
+.cv-ev span{color:#6B7280;font-size:11.5px}
+.cv-ev p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cv-aviso{font-size:12px;color:#6B7280;margin:0 0 12px}
+.cv-voltar{display:none}
+@media(max-width:768px){
+ .cv-wrap{grid-template-columns:minmax(0,1fr)}
+ .cv-wrap .cv-det{display:none}.cv-wrap.aberta .cv-det{display:block}.cv-wrap.aberta .cv-lst{display:none}
+ .cv-voltar{display:inline-block;margin-bottom:10px}
+}
+</style>
+<script>
+(function(){
+  var AREA='mentorias', sel=null, filtro='todas', busca='', aberta=false;
+  function e(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function nm(s){ return String(s||'').trim().toLowerCase(); }
+  function tel(x){ var t=normalizeTel(x.tel||x.contacto||''); return t&&t.length>=6?t:''; }
+  function daArea(x){
+    var p=(DB.produtos||[]).find(function(p){return p.nome===x.produto;});
+    return x.area===AREA || ((p&&p.area)||x.area||AREA)===AREA;
+  }
+  function doRegisto(x){ return (x.area||AREA)===AREA; }
+  function pessoas(){
+    var out=[];
+    function juntar(x,tipo){
+      var t=tel(x), n=nm(x.nome); if(!n&&!t) return;
+      var P=out.find(function(p){ return t&&p.tel ? p.tel===t : p.nome.toLowerCase()===n; });
+      if(!P){ P={key:t||n,nome:String(x.nome||t).trim(),tel:t,insta:'',leads:[],ments:[]}; out.push(P); }
+      if(t&&!P.tel) P.tel=t;
+      if(x.insta&&!P.insta) P.insta=x.insta;
+      (tipo==='lead'?P.leads:P.ments).push(x);
+    }
+    (DB.leads||[]).filter(daArea).forEach(function(x){juntar(x,'lead');});
+    (DB.mentorados||[]).filter(daArea).forEach(function(x){juntar(x,'ment');});
+    out.forEach(function(P){ P.ev=eventos(P); P.ult=P.ev.length?P.ev[0].d:''; });
+    return out.sort(function(a,b){ return b.ult.localeCompare(a.ult)||a.nome.localeCompare(b.nome); });
+  }
+  function eventos(P){
+    var ev=[], n=P.nome.toLowerCase();
+    var lids=P.leads.map(function(l){return l.id;}), mids=P.ments.map(function(m){return m.id;});
+    function add(d,t,x,c){ if(d) ev.push({d:String(d),t:t,x:x||'',c:c||''}); }
+    P.leads.forEach(function(l){
+      add(l.createdAt,'Lead criada',[l.origem&&'Origem: '+l.origem,l.produto&&'Interesse: '+l.produto].filter(Boolean).join(' · '));
+      (l.interacoes||[]).forEach(function(i){ add(i.data,i.tipo||'Contacto',i.nota,nm(i.tipo)); });
+    });
+    (DB.reunioes||[]).filter(doRegisto).forEach(function(r){
+      var minha=(r.personType==='lead'&&lids.indexOf(r.personId)>=0)||(r.personType==='mentorado'&&mids.indexOf(r.personId)>=0)||(!r.personId&&nm(r.who)===n);
+      if(minha) add(r.data+(r.hora?'T'+r.hora:''),(r.tipo||'Reunião')+' · '+((R_ESTADOS[rEstado(r)]||{}).l||'Agendada'),r.resumo||r.notas);
+    });
+    (DB.pagamentos||[]).filter(doRegisto).forEach(function(p){
+      if(lids.indexOf(p.leadId)>=0||nm(p.cliente)===n) add(p.data,'Pagamento · '+(p.estado||''),'€'+Number(p.valor||0).toFixed(2)+(p.produto?' · '+p.produto:''));
+    });
+    P.ments.forEach(function(m){ (m.tarefas||[]).forEach(function(t){ add(t.doneData||t.data,t.done?'Tarefa feita':'Tarefa',t.txt); }); });
+    return ev.sort(function(a,b){ return b.d.localeCompare(a.d); });
+  }
+  function tem(P,canal){
+    return P.ev.some(function(v){return v.c===canal;}) || (canal==='instagram'?!!P.insta:!!P.tel);
+  }
+  function passo(P){ return P.leads.find(function(l){return l.proxData&&['fechado','perdido'].indexOf(l.etapa)<0;}); }
+  function visiveis(todas){
+    return todas.filter(function(P){
+      if(busca&&nm(P.nome+' '+P.tel+' '+P.insta).indexOf(nm(busca))<0) return false;
+      if(filtro==='whatsapp'||filtro==='instagram') return tem(P,filtro);
+      if(filtro==='sem') return P.leads.some(function(l){return ['fechado','perdido','standby'].indexOf(l.etapa)<0;})&&!passo(P);
+      return true;
+    });
+  }
+  function dia(d){ return d?fmtDate(d.slice(0,10)):''; }
+  function detalhe(P){
+    if(!P) return '<div class="cv-hist"><p>Escolha uma pessoa para ver o histórico.</p></div>';
+    var l=P.leads[P.leads.length-1], px=passo(P);
+    var et=l&&ETAPAS.find(function(x){return x.id===l.etapa;});
+    var pago=P.ev.filter(function(v){return v.t==='Pagamento · Pago';}).reduce(function(s,v){return s+parseFloat(v.x.slice(1))||s;},0);
+    var h=String(P.insta||'').trim(), ig=/^https?:\/\//i.test(h)?h:(/^@?[\w.]+$/.test(h)?'https://instagram.com/'+h.replace(/^@/,''):'');
+    return '<div class="cv-head"><h3>'+e(P.nome)+'</h3><div class="cv-s" style="white-space:normal">'
+      +e([et&&'Pipeline: '+et.l, P.ments.length&&'Aluna em programa', pago&&'Pago: €'+pago.toFixed(2), P.tel&&'+'+P.tel, P.insta].filter(Boolean).join(' · '))+'</div>'
+      +'<div class="cv-s" style="white-space:normal">'+(px?'Próximo passo: '+e(px.proxTipo||'Contacto')+' · '+dia(px.proxData):'Sem próximo passo marcado')+'</div>'
+      +'<div class="cv-acts">'
+      +(P.tel?'<a class="btn bs bsm" target="_blank" rel="noopener" href="https://wa.me/'+e(P.tel)+'">Abrir WhatsApp</a>':'')
+      +(ig?'<a class="btn bs bsm" target="_blank" rel="noopener" href="'+e(ig)+'">Abrir Instagram</a>':'')
+      +(l?'<button class="btn bp bsm" onclick="openInteracao('+Number(l.id)+')">Registar contacto</button><button class="btn bs bsm" onclick="editLead('+Number(l.id)+')">Editar lead</button>':'')
+      +'</div></div><div class="cv-hist">'
+      +(P.ev.length?P.ev.map(function(v){ return '<div class="cv-ev"><span>'+e(dia(v.d))+'</span><div><b>'+e(v.t)+'</b>'+(v.x?'<p>'+e(v.x)+'</p>':'')+'</div></div>'; }).join(''):'<p>Ainda sem histórico.</p>')
+      +'</div>';
+  }
+  function lista(vis){
+    return vis.length?vis.map(function(P){
+      var v=P.ev[0];
+      return '<button class="cv-item'+(P.key===sel?' on':'')+'" data-k="'+e(P.key)+'"><div class="cv-n">'+e(P.nome)+'<small>'+e(dia(P.ult))+'</small></div><div class="cv-s">'+e(v?v.t+(v.x?': '+v.x:''):'Sem histórico')+'</div></button>';
+    }).join(''):'<p class="cv-s" style="padding:14px">Ninguém neste filtro.</p>';
+  }
+  function render(){
+    var P=document.getElementById('p-conversas'); if(!P||typeof DB==='undefined') return;
+    var todas=pessoas(), vis=visiveis(todas);
+    var atual=todas.find(function(x){return x.key===sel;})||null;
+    P.querySelector('.cv-wrap').classList.toggle('aberta',aberta&&!!atual);
+    P.querySelector('.cv-list').innerHTML=lista(vis);
+    P.querySelector('.cv-det').innerHTML=(atual?'<button class="btn bs bsm cv-voltar" data-voltar="1">Voltar à lista</button>':'')+'<div class="cv-card">'+detalhe(atual)+'</div>';
+    P.querySelectorAll('.cv-pill').forEach(function(b){ b.classList.toggle('on',b.dataset.f===filtro); });
+  }
+  function montar(){
+    var ref=document.querySelector(".ni[onclick*=\"'recuperar'\"]"), alvo=document.getElementById('p-recuperar');
+    if(!ref||!alvo||document.getElementById('p-conversas')) return;
+    var n=document.createElement('div');
+    n.className='ni ni-conv'; n.setAttribute('onclick',"nav('conversas',this)");
+    n.innerHTML='<span class="ni-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span class="ni-label">Conversas</span>';
+    ref.parentNode.insertBefore(n,ref.nextSibling);
+    var P=document.createElement('div'); P.className='panel'; P.id='p-conversas';
+    P.innerHTML='<p class="cv-aviso">O WhatsApp e o Instagram ainda não estão ligados: aqui aparece o que está registado no sistema.</p>'
+      +'<div class="cv-wrap"><div class="cv-card cv-lst"><div class="cv-tools"><input type="search" placeholder="Procurar nome, telemóvel ou Instagram"><div class="cv-pills">'
+      +[['todas','Todas'],['whatsapp','WhatsApp'],['instagram','Instagram'],['sem','Sem próximo passo']].map(function(f){return '<button class="cv-pill" data-f="'+f[0]+'">'+f[1]+'</button>';}).join('')
+      +'</div></div><div class="cv-list"></div></div><div class="cv-det"></div></div>';
+    alvo.parentNode.insertBefore(P,alvo.nextSibling);
+    P.querySelector('input').addEventListener('input',function(){ busca=this.value; render(); });
+    P.addEventListener('click',function(ev){
+      var b=ev.target.closest('[data-k],[data-f],[data-voltar]'); if(!b) return;
+      if(b.dataset.k!=null){ sel=b.dataset.k; aberta=true; }
+      else if(b.dataset.f){ filtro=b.dataset.f; }
+      else aberta=false;
+      render();
+    });
+    if(typeof titles!=='undefined') titles.conversas='Conversas';
+    var antes=window.renderAll;
+    window.renderAll=function(){ var r=antes.apply(this,arguments); try{ if(P.classList.contains('on')) render(); }catch(err){ console.error('Conversas:',err); } return r; };
+  }
+  montar();
+})();
+</script>
+<!-- ═══ FIM DO BLOCO 57 ═══ -->
 </body>
 </html>
