@@ -12175,5 +12175,86 @@ body.area-mentorias .ni.ni-conv{display:flex}
 })();
 </script>
 <!-- ═══ FIM DO BLOCO 58 ═══ -->
+<!-- ═══ BLOCO 60 — Janela "O seu dia" ao abrir a página. Aditivo ═══ -->
+<style>
+#hoje-pop{position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#hoje-pop .hp-c{background:#fff;color:#0F172A;border-radius:14px;width:100%;max-width:480px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#hoje-pop .hp-h{padding:18px 20px 12px;border-bottom:1px solid #E5E7EB}
+#hoje-pop .hp-h b{font-size:19px;display:block}
+#hoje-pop .hp-h span{font-size:12.5px;color:#64748B}
+#hoje-pop .hp-b{overflow:auto;padding:4px 20px 12px}
+#hoje-pop h4{margin:14px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B}
+#hoje-pop .hp-l{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #EEF0F3;font-size:13.5px}
+#hoje-pop .hp-l input{width:18px;height:18px;margin:1px 0 0;accent-color:#0E9F6E;flex:none}
+#hoje-pop .hp-l small{display:block;color:#64748B;font-size:11.5px}
+#hoje-pop .hp-l.atr small{color:#C0392B}
+#hoje-pop .hp-l.go{cursor:pointer}
+#hoje-pop .hp-l.feito>div{text-decoration:line-through;opacity:.5}
+#hoje-pop .hp-f{padding:12px 20px 16px;border-top:1px solid #E5E7EB}
+#hoje-pop .hp-f button{width:100%;padding:11px;border:0;border-radius:9px;background:#0E9F6E;color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+</style>
+<script>
+(function(){
+  var vistas={};
+  function e(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function dados(){
+    var A=window.HA_AREA, hoje=todayISO();
+    var prodArea={}; (DB.produtos||[]).forEach(function(p){ prodArea[p.nome]=p.area||'mentorias'; });
+    function ok(x){ return !A||A==='geral'||(x.area||'mentorias')===A; }
+    function okLead(l){ var a=prodArea[l.produto]; return !A||A==='geral'||a===A||l.area===A||(!a&&(l.area||'mentorias')===A); }
+    var tar=(DB.tarefas||[]).filter(function(t){return !t.done&&ok(t);});
+    return {
+      hoje:hoje,
+      calls:(DB.reunioes||[]).filter(function(r){return r.data===hoje&&(r.estado||'agendada')==='agendada'&&ok(r);}).sort(function(a,b){return (a.hora||'').localeCompare(b.hora||'');}),
+      tarefas:tar.filter(function(t){return t.prazo&&t.prazo<=hoje;}).sort(function(a,b){return a.prazo.localeCompare(b.prazo);}),
+      semData:tar.filter(function(t){return !t.prazo;}),
+      seguir:(DB.leads||[]).filter(function(l){return okLead(l)&&l.proxData&&l.proxData<=hoje&&['fechado','perdido','standby'].indexOf(l.etapa)<0;}).sort(function(a,b){return a.proxData.localeCompare(b.proxData);}),
+      novos:(DB.leads||[]).filter(function(l){return okLead(l)&&l.etapa==='novo'&&!(l.proxData&&l.proxData<=hoje);})
+    };
+  }
+  function fechar(){ var p=document.getElementById('hoje-pop'); if(p) p.remove(); document.removeEventListener('keydown',tecla); }
+  function tecla(ev){ if(ev.key==='Escape') fechar(); }
+  function ir(p){ fechar(); var el=document.querySelector(".ni[onclick*=\"'"+p+"'\"]"); if(typeof nav==='function') nav(p,el); }
+  function linha(t,s,atr,pg,id){
+    return '<div class="hp-l'+(atr?' atr':'')+(pg?' go':'')+'"'+(pg?' data-pg="'+pg+'"':'')+'>'+(id!=null?'<input type="checkbox" data-id="'+e(id)+'" aria-label="Marcar como feita">':'')+'<div>'+e(t)+(s?'<small>'+e(s)+'</small>':'')+'</div></div>';
+  }
+  function sec(tit,arr){ return arr.length?'<h4>'+tit+' · '+arr.length+'</h4>'+arr.join(''):''; }
+  function abrir(){
+    fechar();
+    var d=dados();
+    var tar=d.tarefas.map(function(t){ var atr=t.prazo<d.hoje; return linha(t.nome,(atr?'Atrasada desde '+fmtDate(t.prazo):'Para hoje')+(t.resp?' · '+t.resp:''),atr,null,t.id); });
+    var calls=d.calls.map(function(r){ return linha((r.hora?r.hora+' · ':'')+(r.who||''),r.tipo||'',false,'agenda'); });
+    var seg=d.seguir.map(function(l){ var atr=l.proxData<d.hoje; return linha(l.nome,(l.proxTipo||'Contacto')+(atr?' · atrasado desde '+fmtDate(l.proxData):''),atr,'pipeline'); });
+    var novos=d.novos.map(function(l){ return linha(l.nome,l.origem||'Novo lead',false,'pipeline'); });
+    var total=tar.length+calls.length+seg.length+novos.length;
+    var corpo=sec('Reuniões',calls)+sec('Tarefas',tar)+sec('Contactar',seg)+sec('Leads novos',novos);
+    if(!total) corpo='<p style="font-size:13.5px;margin:14px 0 4px">Não há nada com data para hoje.</p>';
+    corpo+=sec('Tarefas sem data',d.semData.map(function(t){ return linha(t.nome,t.resp||'',false,null,t.id); }));
+    var p=document.createElement('div'); p.id='hoje-pop';
+    p.innerHTML='<div class="hp-c" role="dialog" aria-modal="true" aria-label="O seu dia"><div class="hp-h"><b>O seu dia</b><span>'+e(new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))+(total?' · '+total+(total>1?' coisas':' coisa')+' para fazer':'')+'</span></div><div class="hp-b">'+corpo+'</div><div class="hp-f"><button type="button">Começar o dia</button></div></div>';
+    p.addEventListener('click',function(ev){
+      if(ev.target===p||ev.target.closest('.hp-f button')) return fechar();
+      var c=ev.target.closest('input[data-id]');
+      if(c){ var t=(DB.tarefas||[]).filter(function(x){return String(x.id)===c.getAttribute('data-id');})[0]; if(t&&!!t.done!==c.checked){ toggleTarefa(t.id); } c.parentNode.classList.toggle('feito',c.checked); return; }
+      var g=ev.target.closest('[data-pg]'); if(g) ir(g.getAttribute('data-pg'));
+    });
+    document.body.appendChild(p);
+    document.addEventListener('keydown',tecla);
+    p.querySelector('.hp-f button').focus();
+  }
+  window.haDiaPopup=abrir;
+  function pronto(){
+    var l=document.getElementById('login-screen'), a=document.getElementById('area-screen');
+    var A=window.HA_AREA;
+    if(!A||vistas[A]) return;
+    if(!l||getComputedStyle(l).display!=='none') return;
+    if(a&&a.classList.contains('show')) return;
+    if(typeof _loadOK==='undefined'||!_loadOK) return;
+    vistas[A]=1; setTimeout(function(){ try{ abrir(); }catch(x){ console.error(x); } },900);
+  }
+  setInterval(pronto,500);
+})();
+</script>
+<!-- ═══ FIM DO BLOCO 60 ═══ -->
 </body>
 </html>
