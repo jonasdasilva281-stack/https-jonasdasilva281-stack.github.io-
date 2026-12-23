@@ -12311,5 +12311,51 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
 })();
 </script>
 <!-- ═══ FIM DO BLOCO 60 ═══ -->
+<!-- Ações do Muse (SDR) -->
+<script>
+/* Colar no sistema de Mentorias, num <script> antes de </body>. Traz para o Pipeline o que o Muse registou. */
+(function(){
+  var TAB='agente_acoes', ocupado=false;
+  function hdr(x){ var h=haHdr(); for(var k in (x||{})) h[k]=x[k]; return h; }
+  async function marcar(id,estado){
+    await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+TAB+'?id=eq.'+id,{method:'PATCH',headers:hdr({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify({estado:estado})});
+  }
+  function aplicar(x){
+    var d=x.dados||{}, chave='muse-'+x.id, agora=new Date().toISOString();
+    function nota(l,t){ l.interacoes=l.interacoes||[]; if(!l.interacoes.some(function(i){return i.id===chave;})) l.interacoes.push({id:chave,tipo:'Muse',nota:t,data:agora}); }
+    if(x.tipo==='criar_lead'){
+      if(DB.leads.some(function(l){return l.museId===x.id;})) return true;
+      var n={id:uid(),museId:x.id,area:'mentorias',nome:d.nome,contacto:d.contacto||'',insta:d.instagram||'',origem:d.origem||'Instagram',produto:'',etapa:'sdr',proxData:'',proxTipo:'',motivo:'',notas:d.nota||'',createdAt:x.criado_em,interacoes:[]};
+      nota(n,'Lead criada pelo Muse'); DB.leads.push(n); return true;
+    }
+    var l=DB.leads.find(function(y){return y.id===d.lead_id&&y.area==='mentorias';});
+    if(!l) return false;
+    if(x.tipo==='registar_qualificacao') nota(l,'Qualificação — negócio: '+d.negocio+' · dor: '+d.dor+' · faturação: '+(d.faturacao||'—')+' · urgência: '+(d.urgencia||'—'));
+    else if(x.tipo==='registar_proximo_passo'){ l.proxQuem=d.quem; l.proxAcao=d.acao; l.proxData=d.ate; nota(l,d.quem+': '+d.acao+' até '+d.ate); }
+    else if(x.tipo==='marcar_chamada'){
+      DB.reunioes=DB.reunioes||[];
+      if(!DB.reunioes.some(function(r){return r.museId===x.id;})) DB.reunioes.push({id:uid(),museId:x.id,area:'mentorias',who:l.nome,leadId:l.id,personId:l.id,personType:'lead',tel:l.contacto||'',data:d.data,hora:d.hora,tipo:'Chamada Closer',estado:'agendada',notas:'Marcada pelo Muse'});
+      l.etapa='closer'; l.proxData=d.data; l.proxTipo='Chamada Closer'; nota(l,'Chamada marcada: '+d.data+' '+d.hora);
+    } else return false;
+    return true;
+  }
+  async function importar(){
+    if(ocupado||typeof DB==='undefined'||typeof _loadOK==='undefined'||!_loadOK) return;
+    ocupado=true;
+    try{
+      var r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+TAB+'?estado=eq.pendente&select=*&order=id.asc&limit=100',{headers:hdr(),cache:'no-store'});
+      if(!r.ok) return;
+      var rows=await r.json(); if(!rows.length) return;
+      DB.leads=DB.leads||[];
+      var res=rows.map(function(x){ return [x.id,aplicar(x)?'aplicada':'falhou']; });
+      await save();
+      for(var i=0;i<res.length;i++) await marcar(res[i][0],res[i][1]);
+      try{ renderAll(); toast('✓ '+rows.length+' ações do Muse'); }catch(e){}
+    }catch(e){ console.warn('Ações do Muse',e); }
+    finally{ ocupado=false; }
+  }
+  setInterval(importar,60000); setTimeout(importar,5000);
+})();
+</script>
 </body>
 </html>
