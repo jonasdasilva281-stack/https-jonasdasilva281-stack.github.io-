@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hub Advance Solutions | Sites, landing pages e sistemas que trazem clientes</title>
-<meta name="description" content="Sites, landing pages, sistemas à medida e posicionamento digital para negócios que já são bons e precisam de ser encontrados e escolhidos. Resposta em 24 horas úteis.">
+<meta name="description" content="Sites, landing pages, sistemas à medida e posicionamento digital para negócios que já são bons e precisam de ser encontrados e escolhidos. Resposta em até 24 horas em dias úteis.">
 <link rel="canonical" href="https://hubadvance.pt/solutions/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hub Advance Solutions">
@@ -693,7 +693,7 @@ h1,h2,h3,h4,.faq summary,.svc .from b,.price-card .val,.pill,.brand b{font-famil
     <div class="head">
       <p class="eyebrow">Serviços</p>
       <h2 class="h2">Escolha pelo resultado que precisa.</h2>
-      <p class="lead">Preço fechado à partida, sem surpresas. Pode pagar em prestações.</p>
+      <p class="lead">Diagnóstico gratuito e proposta fechada por escrito antes de começar, sem surpresas. Pode pagar em prestações.</p>
     </div>
     <div class="svc">
       <article>
@@ -800,7 +800,12 @@ h1,h2,h3,h4,.faq summary,.svc .from b,.price-card .val,.pill,.brand b{font-famil
       <details><summary>Quanto tempo demora a ficar pronto?</summary><p>Uma landing page fica pronta em cerca de 2 semanas e um site completo em cerca de 4 semanas. Sistemas à medida dependem do que precisa e o prazo vai escrito na proposta.</p></details>
       <details><summary>Tenho de ter os textos e as fotos?</summary><p>Não. Escrevemos os textos de venda por si. Das fotos, pedimos as que já tem do seu espaço e do seu trabalho, porque imagens reais vendem mais do que imagens de banco.</p></details>
       <details><summary>Posso ver o projeto antes de estar pronto?</summary><p>Sim. Acompanha a construção, vê o progresso e pede ajustes antes da entrega final.</p></details>
-      <details><summary>Posso pagar em prestações?</summary><p>Sim. Pode dividir o valor por tantas prestações quantos os meses de duração do projeto.</p></details>
+      <details><summary>Posso pagar em prestações?</summary><p>Sim. No máximo, tantas prestações quantos os meses do projeto. Na Gestão Web, até 2.</p></details>
+      <details><summary>Os preços têm IVA?</summary><p>Sim. Os preços indicados já incluem IVA.</p></details>
+      <details><summary>O domínio e o alojamento estão incluídos?</summary><p>Sim. Nas landing pages, sites e sistemas, o domínio e o alojamento estão incluídos no primeiro ano.</p></details>
+      <details><summary>A manutenção é obrigatória?</summary><p>Não. A manutenção é opcional.</p></details>
+      <details><summary>Posso pedir alterações depois da entrega?</summary><p>Sim. As revisões estão incluídas durante o primeiro mês após a entrega.</p></details>
+      <details><summary>E se eu quiser cancelar?</summary><p>Começamos a trabalhar no dia em que assina o contrato. Para empresas e profissionais: se desistir nos primeiros 14 dias após a assinatura, a indemnização é de 25% do valor do projeto; depois dos 14 dias, é de 50%. O valor já pago conta para a indemnização. Para consumidores (particulares): tem 14 dias para desistir sem penalização, pagando apenas a parte do trabalho já feito se tiver pedido expressamente para começarmos nesse prazo. Os direitos que a lei garante mantêm-se sempre.</p></details>
       <details><summary>Trabalham com negócios fora de Portugal?</summary><p>Sim. Temos clientes na Europa, na América do Norte e na América do Sul. Todo o processo funciona online.</p></details>
     </div>
   </div>
@@ -811,7 +816,7 @@ h1,h2,h3,h4,.faq summary,.svc .from b,.price-card .val,.pill,.brand b{font-famil
     <div class="row">
       <div>
         <h2>Vamos ver o que está a travar as suas vendas?</h2>
-        <p class="resp">Responderemos em até 24 horas úteis.</p>
+        <p class="resp">Respondemos em até 24 horas em dias úteis.</p>
       </div>
       <a class="btn btn-p" data-wa="Olá! Quero marcar um diagnóstico para o meu negócio." data-int="Marcar diagnóstico" href="#">Marcar diagnóstico no WhatsApp</a>
     </div>
@@ -837,7 +842,7 @@ h1,h2,h3,h4,.faq summary,.svc .from b,.price-card .val,.pill,.brand b{font-famil
     <div class="foot-col"><h4>Contacto</h4>
       <a data-wa="Olá! Quero falar sobre o meu negócio." data-int="Contacto geral" href="#">+351 964 427 068</a>
       <a href="https://www.instagram.com/hub_advance/" target="_blank" rel="noopener">@hub_advance</a>
-      <span>Lisboa, Portugal</span><span class="muted">Resposta em até 24 horas úteis</span></div>
+      <span>Lisboa, Portugal</span><span class="muted">Resposta em até 24 horas em dias úteis</span></div>
   </div>
   <div class="wrap foot-bottom">
     <span>© <span class="yr"></span> Hub Advance Solutions. Todos os direitos reservados. · <a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de privacidade</a></span>
@@ -887,11 +892,9 @@ var WHATSAPP = '351964427068';
     return 'página';
   }
   function montar(a){
+    var de = {'Instagram':'do Instagram','Facebook':'do Facebook','Pesquisa no Google':'do Google','Google':'do Google','TikTok':'do TikTok','LinkedIn':'do LinkedIn','YouTube':'do YouTube','Email':'do email'}[ORIGEM.split(' (')[0]];
     return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(
-      a.getAttribute('data-wa') + '\n\n' +
-      'Interesse: ' + (a.getAttribute('data-int') || 'Proposta') + '\n' +
-      'Vim de: ' + ORIGEM + '\n' +
-      'Página: ' + PAGINA + ' (' + zona(a) + ')');
+      a.getAttribute('data-wa') + (de ? ' Cheguei através ' + de + '.' : ''));
   }
   document.querySelectorAll('[data-wa]').forEach(function(a){
     a.href = montar(a); a.target = '_blank'; a.rel = 'noopener';

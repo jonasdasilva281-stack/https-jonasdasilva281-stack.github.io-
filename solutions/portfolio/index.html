@@ -518,7 +518,7 @@ footer.foot .foot-bottom{display:flex;justify-content:space-between;align-items:
     <div class="row">
       <div>
         <h2>O próximo projeto pode ser o seu.</h2>
-        <p class="resp">Diga-nos o que está a travar o seu negócio. Responderemos em até 24 horas úteis.</p>
+        <p class="resp">Diga-nos o que está a travar o seu negócio. Responderemos em até 24 horas em dias úteis.</p>
       </div>
       <a class="btn btn-p" data-wa="Olá! Vi o vosso portefólio e quero falar sobre o meu negócio." data-int="Diagnóstico do negócio" href="#">Falar no WhatsApp</a>
     </div>
@@ -544,7 +544,7 @@ footer.foot .foot-bottom{display:flex;justify-content:space-between;align-items:
     <div class="foot-col"><h4>Contacto</h4>
       <a data-wa="Olá! Quero falar sobre o meu negócio." data-int="Contacto geral" href="#">+351 964 427 068</a>
       <a href="https://www.instagram.com/hub_advance/" target="_blank" rel="noopener">@hub_advance</a>
-      <span>Lisboa, Portugal</span><span class="muted">Resposta em até 24 horas úteis</span></div>
+      <span>Lisboa, Portugal</span><span class="muted">Resposta em até 24 horas em dias úteis</span></div>
   </div>
   <div class="wrap foot-bottom">
     <span>© <span class="yr"></span> Hub Advance Solutions. Todos os direitos reservados. · <a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de privacidade</a></span>
@@ -594,11 +594,9 @@ var WHATSAPP = '351964427068';
     return 'página';
   }
   function montar(a){
+    var de = {'Instagram':'do Instagram','Facebook':'do Facebook','Pesquisa no Google':'do Google','Google':'do Google','TikTok':'do TikTok','LinkedIn':'do LinkedIn','YouTube':'do YouTube','Email':'do email'}[ORIGEM.split(' (')[0]];
     return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(
-      a.getAttribute('data-wa') + '\n\n' +
-      'Interesse: ' + (a.getAttribute('data-int') || 'Proposta') + '\n' +
-      'Vim de: ' + ORIGEM + '\n' +
-      'Página: ' + PAGINA + ' (' + zona(a) + ')');
+      a.getAttribute('data-wa') + (de ? ' Cheguei através ' + de + '.' : ''));
   }
   document.querySelectorAll('[data-wa]').forEach(function(a){
     a.href = montar(a); a.target = '_blank'; a.rel = 'noopener';
