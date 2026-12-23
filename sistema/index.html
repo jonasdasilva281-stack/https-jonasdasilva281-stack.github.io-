@@ -12313,7 +12313,7 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
 <!-- ═══ FIM DO BLOCO 60 ═══ -->
 <!-- Ações do Muse (SDR) -->
 <script>
-/* Colar no sistema de Mentorias, num <script> antes de </body>. Traz para o Pipeline o que o Muse registou. */
+/* Traz para o Pipeline o que o Muse registou. Tipos com 'sol_' são da Solutions; os restantes são das Mentorias. */
 (function(){
   var TAB='agente_acoes', ocupado=false;
   function hdr(x){ var h=haHdr(); for(var k in (x||{})) h[k]=x[k]; return h; }
@@ -12323,18 +12323,29 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
   function aplicar(x){
     var d=x.dados||{}, chave='muse-'+x.id, agora=new Date().toISOString();
     function nota(l,t){ l.interacoes=l.interacoes||[]; if(!l.interacoes.some(function(i){return i.id===chave;})) l.interacoes.push({id:chave,tipo:'Muse',nota:t,data:agora}); }
-    if(x.tipo==='criar_lead'){
+    var sol=x.tipo.indexOf('sol_')===0, tipo=sol?x.tipo.slice(4):x.tipo, area=sol?'solutions':'mentorias';
+    var FASES={novo:'Lead Novo',sdr:'SDR',closer:'Closer',followup:'Follow Up',standby:'Stand By',perdido:'Perdido'};
+    if(tipo==='criar_lead'){
       if(DB.leads.some(function(l){return l.museId===x.id;})) return true;
-      var n={id:uid(),museId:x.id,area:'mentorias',nome:d.nome,contacto:d.contacto||'',insta:d.instagram||'',origem:d.origem||'Instagram',produto:'',etapa:'sdr',proxData:'',proxTipo:'',motivo:'',notas:d.nota||'',createdAt:x.criado_em,interacoes:[]};
+      var n={id:uid(),museId:x.id,area:area,nome:d.nome,contacto:d.contacto||'',insta:d.instagram||'',origem:d.origem||'Instagram',produto:'',etapa:d.etapa==='novo'?'novo':'sdr',proxData:'',proxTipo:'',motivo:'',notas:d.nota||'',createdAt:x.criado_em,interacoes:[]};
       nota(n,'Lead criada pelo Muse'); DB.leads.push(n); return true;
     }
-    var l=DB.leads.find(function(y){return y.id===d.lead_id&&y.area==='mentorias';});
+    var l=DB.leads.find(function(y){return y.id===d.lead_id&&(y.area||'mentorias')===area;});
     if(!l) return false;
-    if(x.tipo==='registar_qualificacao') nota(l,'Qualificação — negócio: '+d.negocio+' · dor: '+d.dor+' · faturação: '+(d.faturacao||'—')+' · urgência: '+(d.urgencia||'—'));
-    else if(x.tipo==='registar_proximo_passo'){ l.proxQuem=d.quem; l.proxAcao=d.acao; l.proxData=d.ate; nota(l,d.quem+': '+d.acao+' até '+d.ate); }
-    else if(x.tipo==='marcar_chamada'){
+    if(tipo==='mudar_etapa'){
+      if(!FASES[d.etapa]||l.etapa==='fechado') return false;
+      if(l.etapa!==d.etapa){
+        nota(l,(FASES[l.etapa]||l.etapa)+' → '+FASES[d.etapa]+(d.motivo?' · '+d.motivo:''));
+        l.etapa=d.etapa;
+        if(d.etapa==='standby') l.standbyDate=todayISO();
+        if(d.etapa==='perdido') l.motivo=d.motivo||'Outro';
+      }
+    }
+    else if(tipo==='registar_qualificacao') nota(l,'Qualificação — negócio: '+d.negocio+' · dor: '+d.dor+' · faturação: '+(d.faturacao||'—')+' · urgência: '+(d.urgencia||'—'));
+    else if(tipo==='registar_proximo_passo'){ l.proxQuem=d.quem; l.proxAcao=d.acao; l.proxData=d.ate; nota(l,d.quem+': '+d.acao+' até '+d.ate); }
+    else if(tipo==='marcar_chamada'){
       DB.reunioes=DB.reunioes||[];
-      if(!DB.reunioes.some(function(r){return r.museId===x.id;})) DB.reunioes.push({id:uid(),museId:x.id,area:'mentorias',who:l.nome,leadId:l.id,personId:l.id,personType:'lead',tel:l.contacto||'',data:d.data,hora:d.hora,tipo:'Chamada Closer',estado:'agendada',notas:'Marcada pelo Muse'});
+      if(!DB.reunioes.some(function(r){return r.museId===x.id;})) DB.reunioes.push({id:uid(),museId:x.id,area:area,who:l.nome,leadId:l.id,personId:l.id,personType:'lead',tel:l.contacto||'',data:d.data,hora:d.hora,tipo:'Chamada Closer',estado:'agendada',notas:'Marcada pelo Muse'});
       l.etapa='closer'; l.proxData=d.data; l.proxTipo='Chamada Closer'; nota(l,'Chamada marcada: '+d.data+' '+d.hora);
     } else return false;
     return true;
