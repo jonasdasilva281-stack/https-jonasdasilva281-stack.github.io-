@@ -12359,13 +12359,31 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
       var rows=await r.json(); if(!rows.length) return;
       DB.leads=DB.leads||[];
       var res=rows.map(function(x){ return [x.id,aplicar(x)?'aplicada':'falhou']; });
+      var antes=_lastSyncAt;
       await save();
+      if(_conflito||_lastSyncAt===antes) return; // não gravou: fica pendente
       for(var i=0;i<res.length;i++) await marcar(res[i][0],res[i][1]);
       try{ renderAll(); toast('✓ '+rows.length+' ações do Muse'); }catch(e){}
     }catch(e){ console.warn('Ações do Muse',e); }
     finally{ ocupado=false; }
   }
-  setInterval(importar,60000); setTimeout(importar,5000);
+  /* O servidor aplica as ações do Muse: o sistema aberto vai buscar o que mudou. */
+  async function atualizar(){
+    if(ocupado||typeof _loadOK==='undefined'||!_loadOK||_conflito||!_lastSyncAt) return;
+    ocupado=true;
+    try{
+      await _saveChain;
+      var r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+CONFIG.SUPABASE_TABLE+'?id=eq.1&select=updated_at',{headers:hdr(),cache:'no-store'});
+      if(!r.ok) return;
+      var rows=await r.json();
+      if(rows[0]&&new Date(rows[0].updated_at).getTime()>new Date(_lastSyncAt).getTime()+500){
+        await dbLoad();
+        try{ renderAll(); toast('✓ Dados atualizados'); }catch(e){}
+      }
+    }catch(e){ console.warn('Atualizar',e); }
+    finally{ ocupado=false; }
+  }
+  setInterval(importar,60000); setTimeout(importar,5000); setInterval(atualizar,20000);
 })();
 </script>
 </body>
