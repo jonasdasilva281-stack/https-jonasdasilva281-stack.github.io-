@@ -8876,8 +8876,9 @@ window.haPros=(function(){
       }
       p.msgs=p.msgs||[];
       if(oque==='abordei'){
-        p.msgs.push({d:d,p:1});
-        if(p.estado==='novo'){ p.estado='abordado'; p.passo=1; }
+        var seg=p.estado==='abordado'&&d>(p.ultimo||'')&&!p.msgs.some(function(m){return m.d===d;});
+        if(p.estado==='novo'){ p.estado='abordado'; p.passo=1; } else if(seg){ p.passo=Math.min(3,(+p.passo||0)+1); }
+        p.msgs.push({d:d,p:seg?p.passo:1});
         if(!p.ultimo||d>p.ultimo) p.ultimo=d;
       } else {
         p.respondeuEm=d;
