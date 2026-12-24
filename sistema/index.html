@@ -8732,14 +8732,27 @@ window.haPros=(function(){
   function linha(p,tipo){
     return '<div class="pr-row"><div class="pr-n"><b>'+esc(p.nome)+'</b><small>'+(p.insta?'@'+esc(p.insta)+' · ':'')+esc(p.origem)+' · '+(tipo||EST[p.estado])+'</small></div>'+tagNv(p)+'<button type="button" class="btn bp bsm" onclick="haPros.abrir('+p.id+')">Abrir</button></div>';
   }
+  function v60(a,f){
+    var mt=meta(a), feitas=hojeN(a);
+    var fu=f.filter(function(x){return x.p.estado==='abordado';}).length;
+    var novos=f.filter(function(x){return x.p.estado==='novo';});
+    var falta=Math.max(0,mt-feitas-fu-novos.length);
+    var lin=function(t,v,sub){ return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--g6)"><div style="font-size:13px">'+t+(sub?'<div style="font-size:11px;color:var(--g4);margin-top:2px">'+sub+'</div>':'')+'</div><b style="font:700 18px \'Space Grotesk\',\'Inter\',sans-serif">'+v+'</b></div>'; };
+    var por=ORIG.map(function(o){ var n=novos.filter(function(x){return x.p.origem===o;}).length; return n?esc(o)+' '+n:''; }).filter(Boolean).join(' · ');
+    return '<div class="card"><div class="ct" style="margin-bottom:8px">As '+mt+' de hoje</div>'+
+      lin('Já abordadas hoje',feitas)+
+      lin('Follow-ups a fazer',fu,'quem não respondeu à mensagem anterior')+
+      lin('Por abordar, já na lista',novos.length,por||'ainda sem nomes na lista')+
+      lin('Por encontrar',falta,falta?'faltam nomes para chegar às '+mt:'há nomes suficientes para hoje')+'</div>';
+  }
   function vHoje(a){
-    var f=fila(a), h='';
+    var f=fila(a), h=v60(a,f);
     var rh=todos(a).filter(function(p){return p.respondeuEm===todayISO();}).length;
     var lb=function(t,x){ return '<div class="fg" style="margin:0"><label class="fl">'+t+'</label>'+x+'</div>'; };
     h+='<div class="card"><div class="ct" style="margin-bottom:4px">Registar</div><div style="font-size:11.5px;color:var(--g4);margin-bottom:10px">Procura pelo @ ou pelo nome antes de criar. Hoje: '+rh+' responderam.</div>'+
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;align-items:end">'+
       lb('Nome ou @','<input class="fi" id="rg-quem" placeholder="@utilizador ou nome">')+
-      lb('O que aconteceu','<select class="fi" id="rg-oque"><option value="abordei">Abordei</option><option value="respondeu">Respondeu</option></select>')+
+      lb('O que aconteceu','<select class="fi" id="rg-oque"><option value="abordei">Abordei</option><option value="respondeu">Respondeu</option><option value="por_abordar">Por abordar (para a fila)</option></select>')+
       lb('Origem','<select class="fi" id="rg-orig">'+ORIG.map(function(o){return '<option'+(o==='Perfil encontrado'?' selected':'')+'>'+o+'</option>';}).join('')+'</select>')+
       lb('Data','<input class="fi" id="rg-data" type="date" value="'+todayISO()+'" max="'+todayISO()+'">')+
       '<button type="button" class="btn bp" onclick="haPros.registar()">Guardar</button></div></div>';
@@ -8850,6 +8863,11 @@ window.haPros=(function(){
       var ls=(DB.leads||[]).filter(function(x){return (x.area||'mentorias')===a&&igual(x.nome,x.insta);});
       if(ps.length>1||ls.length>1){ toast('Há mais de uma pessoa com esse nome: use o @','#C0392B'); return; }
       var p=ps[0], l=ls[0];
+      if(oque==='por_abordar'){
+        if(p||l){ toast('Essa pessoa já está na lista ou no pipeline','#C0392B'); return; }
+        novoP(a,eArroba?'':quem,eArroba?clean(quem):'',orig,'');
+        save(); renderAll(); toast('✓ Na fila'); return;
+      }
       if(!p){
         var insta=eArroba?clean(quem):(l?String(l.insta||'').replace(/^@/,''):'');
         novoP(a,l?l.nome:(eArroba?'':quem),insta,orig,l?(l.contacto||''):'');
@@ -10626,7 +10644,7 @@ window.haMktX=(function(){
     for(var i=7;i>=0;i--){ var a=addD(seg,-7*i), b=addD(a,6); out.push({l:a.slice(8)+'/'+a.slice(5,7),v:soma(L.filter(function(p){return p.data>=a&&p.data<=b;}),'alcance')}); } return out; }
   function barras(S){ var W=520,H=150,pl=8,pb=22,pt=16,mx=Math.max.apply(null,S.map(function(x){return x.v;}).concat([1])), gw=(W-pl)/S.length, bw=Math.min(34,gw*.6), s='';
     S.forEach(function(x,i){ var cx=pl+gw*i+gw/2, h=(H-pb-pt)*x.v/mx; s+='<rect x="'+(cx-bw/2)+'" y="'+(H-pb-h)+'" width="'+bw+'" height="'+h+'" rx="3" fill="'+(i===S.length-1?'var(--acc)':'#9FD3BF')+'"/><text x="'+cx+'" y="'+(H-pb-h-4)+'" text-anchor="middle" font-size="10" fill="#374151">'+(x.v?N(x.v):'')+'</text><text x="'+cx+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="#6B7280">'+x.l+'</text>'; });
-    return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Alcance por semana">'+s+'</svg>'; }
+    return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Alcance dos posts por semana">'+s+'</svg>'; }
   function PO(a){ return a.filter(function(p){return p.tipo!=='Total do mês';}); }
   function instagram(){
     var L=meus().slice().sort(function(a,b){return (b.data||'').localeCompare(a.data||'');}), hoje=todayISO(), mes=hoje.slice(0,7),
@@ -10657,9 +10675,9 @@ window.haMktX=(function(){
       +'<details style="margin-top:8px"'+(PF().length?'':' open')+'><summary style="cursor:pointer;font-size:12px;color:var(--g);font-weight:600">Os meus perfis ('+PF().length+') · registar novo</summary><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><select class="fi" id="ig-nr" style="width:auto">'+REDES.map(function(r){return '<option>'+r+'</option>';}).join('')+'</select><input class="fi" id="ig-nn" placeholder="Nome do perfil, ex.: @jonassilva.pt" style="width:240px"><button class="btn bs bsm" onclick="haIg.pfAdd()">Guardar perfil</button></div>'
         +(PF().length?'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+PF().map(function(x){return '<span class="tag" style="gap:6px">'+esc(pfTxt(x))+' <a style="cursor:pointer" title="Remover perfil" onclick="haIg.pfDel('+x.id+')">✕</a></span>';}).join('')+'</div>':'')+'</details>'
       +'<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:var(--g);font-weight:600">Colar vários de uma vez</summary><textarea class="fi" id="ig-bulk" rows="4" style="margin-top:6px" placeholder="Uma linha por post: data; rede; tipo; tema; alcance; interações&#10;12/11; Instagram; Reel; Workshop; 4500; 210"></textarea><button class="btn bs bsm" style="margin-top:6px" onclick="haIg.bulk()">Importar linhas</button></details></div>';
-    h+='<div class="hm-g" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"><div class="hm-c"><div class="hm-ch"><h3>Alcance por semana</h3></div>'+barras(semanas(PO(L)))+'<div style="font-size:11.5px;color:var(--g4)">Últimos 30 dias: <b>'+N(soma(PO(t30),'alcance'))+'</b> de alcance em '+PO(t30).length+' posts'+(top?' · melhor do mês: <b>'+esc(top.tema||top.tipo)+'</b> ('+N(top.alcance)+')':'')+'</div></div>'
+    h+='<div class="hm-g" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"><div class="hm-c"><div class="hm-ch"><h3>Alcance dos posts por semana</h3></div>'+barras(semanas(PO(L)))+'<div style="font-size:11.5px;color:var(--g4)">Últimos 30 dias: <b>'+N(soma(PO(t30),'alcance'))+'</b> de alcance em '+PO(t30).length+' posts'+(top?' · melhor do mês: <b>'+esc(top.tema||top.tipo)+'</b> ('+N(top.alcance)+')':'')+'</div></div>'
       +'<div class="hm-c" style="overflow:auto"><div class="hm-ch"><h3>Posts ('+PO(L).length+')</h3></div>'+(PO(L).length?'<table class="ig-t"><tr><th>Data</th><th>Perfil</th><th>Tipo</th><th>Tema</th><th style="text-align:right">Alcance</th><th style="text-align:right">Visualizações</th><th style="text-align:right">Interações</th><th></th></tr>'
-        +PO(L).slice(0,60).map(function(p){ return '<tr><td>'+fmtDate(p.data)+'</td><td><select class="fi" style="width:auto;padding:3px 6px;font-size:12px" aria-label="Perfil do post" onchange="haIg.pfSet('+p.id+',this.value)">'+(p.perfil&&pfDe(p.perfil)?'':'<option value="" selected>'+esc(rede(p))+' · sem @</option>')+PF().map(function(x){return '<option value="'+x.id+'"'+(x.id==p.perfil?' selected':'')+'>'+esc(pfTxt(x))+'</option>';}).join('')+'</select></td><td>'+esc(p.tipo||'')+'</td><td>'+esc(p.tema||'')+(p.colab?'<div style="font-size:10.5px;color:var(--g4)">colab com '+esc(p.colabCom||'—')+'</div>':'')+'</td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.alcance||0)+'" onchange="haIg.set('+p.id+',\'alcance\',this.value)"></td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.visualizacoes||0)+'" onchange="haIg.set('+p.id+',\'visualizacoes\',this.value)"></td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.interacoes||0)+'" onchange="haIg.set('+p.id+',\'interacoes\',this.value)"></td><td><button class="btn bsm" onclick="haIg.del('+p.id+')" title="Apagar">✕</button></td></tr>'; }).join('')+'</table>':'<div class="hm-e">Ainda sem posts. Adicione o primeiro acima, com o alcance que vê nas estatísticas do Instagram.</div>')+'</div></div>';
+        +PO(L).slice(0,60).map(function(p){ return '<tr><td>'+fmtDate(p.data)+'</td><td><select class="fi" style="width:auto;padding:3px 6px;font-size:12px" aria-label="Perfil do post" onchange="haIg.pfSet('+p.id+',this.value)">'+(p.perfil&&pfDe(p.perfil)?'':'<option value="" selected>'+esc(rede(p))+' · sem @</option>')+PF().map(function(x){return '<option value="'+x.id+'"'+(x.id==p.perfil?' selected':'')+'>'+esc(pfTxt(x))+'</option>';}).join('')+'</select></td><td>'+esc(p.tipo||'')+'</td><td>'+esc(p.tema||'')+(p.colab?'<div style="font-size:10.5px;color:var(--g4)">colab com '+esc(p.colabCom||'—')+'</div>':'')+'</td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.alcance||0)+'" onchange="haIg.set('+p.id+',\'alcance\',this.value)"></td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(!+p.visualizacoes&&+p.alcance>0?'':(+p.visualizacoes||0))+'" placeholder="—" onchange="haIg.set('+p.id+',\'visualizacoes\',this.value)"></td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.interacoes||0)+'" onchange="haIg.set('+p.id+',\'interacoes\',this.value)"></td><td><button class="btn bsm" onclick="haIg.del('+p.id+')" title="Apagar">✕</button></td></tr>'; }).join('')+'</table>':'<div class="hm-e">Ainda sem posts. Adicione o primeiro acima, com o alcance que vê nas estatísticas do Instagram.</div>')+'</div></div>';
     var TM=L.filter(function(p){return p.tipo==='Total do mês';});
     if(TM.length) h+='<div class="hm-c" style="margin-top:12px;overflow:auto"><div class="hm-ch"><h3>Totais mensais</h3></div><table class="ig-t"><tr><th>Data</th><th>Descrição</th><th style="text-align:right">Alcance</th><th style="text-align:right">Visualizações</th><th style="text-align:right">Interações</th></tr>'+TM.map(function(p){ return '<tr><td>'+fmtDate(p.data)+'</td><td>'+esc(p.tema||'')+'</td><td style="text-align:right">'+N(p.alcance)+'</td><td style="text-align:right">'+N(p.visualizacoes)+'</td><td style="text-align:right">'+N(p.interacoes)+'</td></tr>'; }).join('')+'</table></div>';
     return h;
@@ -10724,10 +10742,10 @@ window.haMktX=(function(){
     if(!acoes.length) acoes.push(['Tudo em dia: aborde novas pessoas para encher o dia seguinte','adicione pessoas à lista ICP mais abaixo']);
     var falta=Math.max(0,metaReu-R.length), diasR=Math.max(1,dm-dia+1);
     var dir=st==='ok'?'No ritmo. Mantenha as abordagens diárias e a resposta no mesmo dia.':
-      ((!okA?'Está a abordar '+Math.round(ritmoDia)+' por dia, abaixo da meta de '+metaDia+': reserve um bloco fixo só para abordar. ':'')+(!okR?'Faltam '+falta+' reuniões para a meta do mês ('+(Math.round(falta/diasR*10)/10).toString().replace('.',',')+' por dia): foque nas pessoas qualificadas e proponha dia e hora na primeira resposta.':''));
+      ((!okA?'Está a abordar '+(ritmoDia>0&&ritmoDia<1?'menos de 1':Math.round(ritmoDia))+' por dia, abaixo da meta de '+metaDia+': reserve um bloco fixo só para abordar. ':'')+(!okR?'Faltam '+falta+' reuniões para a meta do mês ('+(Math.round(falta/diasR*10)/10).toString().replace('.',',')+' por dia): foque nas pessoas qualificadas e proponha dia e hora na primeira resposta.':''));
     return '<div class="rp-c" style="border-color:var(--accb)">'
       +'<div class="rp-h"><div><b style="font-size:15px">Painel do SDR</b><div style="font-size:11.5px;color:var(--g4)">metas, ações de hoje e como está o mês</div></div><span class="tag '+(st==='ok'?'tg':'tr')+'">'+(st==='ok'?'No ritmo':'Atrás do ritmo')+'</span></div>'
-      +'<div class="rp-k">'+K('abordadas hoje',hojeN+' / '+metaDia)+K('abordadas · 7 dias',N(sete),Math.round(ritmoDia)+'/dia')+K('reuniões no mês',R.length+' / '+metaReu)+K('passadas p/ vendas',pass,'este mês')+'</div>'
+      +'<div class="rp-k">'+K('abordadas hoje',hojeN+' / '+metaDia)+K('abordadas · 7 dias',N(sete),ritmoDia>0&&ritmoDia<1?'menos de 1/dia':Math.round(ritmoDia)+'/dia')+K('reuniões no mês',R.length+' / '+metaReu)+K('passadas p/ vendas',pass,'este mês')+'</div>'
       +'<div style="font-size:10.5px;color:var(--g4)">Abordagens de hoje</div>'+barra(hojeN,metaDia)
       +'<div style="font-size:10.5px;color:var(--g4);margin-top:6px">Reuniões do mês (traço = onde devia estar)</div><div class="rp-bw"><i style="width:'+Math.min(100,R.length/metaReu*100)+'%"></i><u style="left:'+Math.min(100,esperado/metaReu*100)+'%"></u></div>'
       +'<div class="rp-k" style="margin-top:10px">'+K('responderam',resp,txResp!=null?txResp+'% das abordadas':'')+K('qualificadas',qual)+K('por marcar',porMarcar)+K('reuniões hoje',hojeR)+'</div>'
@@ -11385,7 +11403,7 @@ window.haMktX=(function(){
   function pior(a){var o={r:3,y:2,g:1,n:0},best='n';a.forEach(function(c){if(o[c]>o[best])best=c;});return best;}
   function widgetHTML(s,L){
     saudeHTML(s,L);
-    var G=[['Meta',[0,1],0],['Financeiro',[2,3,4],4],['Marketing',[5],5],['Comercial',[6],6],['Entrega',[7],7]];
+    var G=[['Meta de vendas',[0,1],0],['Financeiro',[2,3,4],4],['Marketing',[5],5],['Comercial',[6],6],['Entrega',[7],7]];
     var pts={g:2,y:1,r:0},soma=0,n=0,rows=[];
     G.forEach(function(g){
       var cs=g[1].map(function(i){return _ind[i]?_ind[i].c:'n';}),c=pior(cs);
@@ -11752,7 +11770,7 @@ window.haMktX=(function(){
   function pior(a){var o={r:3,y:2,g:1,n:0},best='n';a.forEach(function(c){if(o[c]>o[best])best=c;});return best;}
   function widgetHTML(s,L){
     saudeHTML(s,L);
-    var G=[['Meta',[0,1],0],['Financeiro',[2,3,4],4],['Marketing',[5],5],['Comercial',[6],6],['Entrega',[7],7]];
+    var G=[['Meta de vendas',[0,1],0],['Financeiro',[2,3,4],4],['Marketing',[5],5],['Comercial',[6],6],['Entrega',[7],7]];
     var pts={g:2,y:1,r:0},soma=0,n=0,rows=[];
     G.forEach(function(g){
       var cs=g[1].map(function(i){return _ind[i]?_ind[i].c:'n';}),c=pior(cs);
