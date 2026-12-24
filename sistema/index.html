@@ -8702,13 +8702,15 @@ window.haPros=(function(){
   function fila(a){
     var h=todayISO(), out=[];
     lista(a).forEach(function(p){
-      if(p.estado==='novo') out.push({p:p,tipo:'Abordar',passo:1,pri:interage(p)?1:2});
+      if(p.estado==='novo'){ if(!(p.abordarEm>h)) out.push({p:p,tipo:'Abordar',passo:1,pri:interage(p)?1:2}); }
       else if(p.estado==='abordado'&&p.passo<3&&addD(p.ultimo,p.passo===1?2:3)<=h) out.push({p:p,tipo:'Follow-up '+(p.passo+1)+'/3',passo:p.passo+1,pri:3});
       else if(p.estado==='respondeu'||p.estado==='qualificado') out.push({p:p,tipo:'Qualificar e avançar',passo:0,pri:0});
     });
     doPipeline(a).hoje.forEach(function(x){ out.push({p:{criado:(x.l.createdAt||'').slice(0,10)},l:x.l,tipo:x.tipo,pri:x.tipo==='Follow-up'?3:2}); });
     return out.sort(function(x,y){ return x.pri-y.pri||(x.p.criado||'').localeCompare(y.p.criado||''); });
   }
+
+  function adiados(a){ var h=todayISO(); return lista(a).filter(function(p){return p.estado==='novo'&&p.abordarEm>h;}).sort(function(x,y){return x.abordarEm.localeCompare(y.abordarEm);}); }
 
   function sugestao(p){
     var m=CFG[p.area].msg, nv=nivel(p), t, ti;
@@ -8759,7 +8761,7 @@ window.haPros=(function(){
     var mt=meta(a), feitas=hojeN(a);
     var fu=f.filter(function(x){return x.l?x.tipo==='Follow-up':x.p.estado==='abordado';}).length;
     var novos=f.filter(function(x){return x.l?x.tipo==='Abordar':x.p.estado==='novo';});
-    var depois=doPipeline(a).depois;
+    var depois=doPipeline(a).depois.concat(adiados(a));
     var falta=Math.max(0,mt-feitas-fu-novos.length);
     var lin=function(t,v,sub){ return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--g6)"><div style="font-size:13px">'+t+(sub?'<div style="font-size:11px;color:var(--g4);margin-top:2px">'+sub+'</div>':'')+'</div><b style="font:700 18px \'Space Grotesk\',\'Inter\',sans-serif">'+v+'</b></div>'; };
     var por=ORIG.map(function(o){ var n=novos.filter(function(x){return !x.l&&x.p.origem===o;}).length; return n?esc(o)+' '+n:''; }).filter(Boolean).join(' · ');
@@ -8783,8 +8785,8 @@ window.haPros=(function(){
       '<button type="button" class="btn bp" onclick="haPros.registar()">Guardar</button></div></div>';
     var q=f.slice(0,20);
     h+='<div class="card"><div class="ct" style="margin-bottom:6px">A fila de hoje · '+f.length+'</div>'+(q.length?q.map(function(x){ return x.l?linhaLead(x.l,x.tipo):linha(x.p,x.tipo); }).join(''):'<div class="empty" style="padding:14px">Ninguém na fila. Registe quem abordar.</div>')+'</div>';
-    var ag=doPipeline(a).depois;
-    if(ag.length) h+='<div class="card"><div class="ct" style="margin-bottom:6px">Agendadas · '+ag.length+'</div>'+ag.slice(0,20).map(function(x){ return linhaLead(x.l,x.tipo,x.data); }).join('')+'</div>';
+    var ag=doPipeline(a).depois, ad=adiados(a);
+    if(ag.length+ad.length) h+='<div class="card"><div class="ct" style="margin-bottom:6px">Agendadas · '+(ag.length+ad.length)+'</div>'+ad.slice(0,20).map(function(p){ return linha(p,'Abordar a '+fmtDate(p.abordarEm)); }).join('')+ag.slice(0,20).map(function(x){ return linhaLead(x.l,x.tipo,x.data); }).join('')+'</div>';
     h+='<details class="card"><summary style="cursor:pointer;font-weight:600">Somar abordagens sem nome</summary><div style="font-size:11.5px;color:var(--g4);margin:8px 0">Só para quem não registar acima, para não contar duas vezes.</div>'+
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="fi" id="pr-dia" type="number" min="0" inputmode="numeric" value="'+hojeN(a)+'" style="max-width:110px"><button type="button" class="btn bp bsm" onclick="haPros.diaSet()">Guardar total</button><button type="button" class="btn bs bsm" onclick="haPros.dia(1)">+1</button><button type="button" class="btn bs bsm" onclick="haPros.dia(5)">+5</button><button type="button" class="btn bs bsm" onclick="haPros.dia(10)">+10</button></div></details>';
     return h;
