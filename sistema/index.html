@@ -8681,6 +8681,24 @@ window.haPros=(function(){
   function hojeN(a){ var h=todayISO(); return todos(a).reduce(function(n,p){ return n+(p.msgs||[]).filter(function(m){return m.d===h&&typeof m.p==='number';}).length; },0); }
   function ontemN(a){ var o=addD(todayISO(),-1); return todos(a).reduce(function(n,p){ return n+(p.msgs||[]).filter(function(m){return m.d===o&&typeof m.p==='number';}).length; },0); }
 
+  /* Leads do Pipeline ainda em Lead Novo ou SDR: também fazem parte da fila */
+  function doPipeline(a){
+    var h=todayISO(), chave=function(t){ return String(t||'').trim().replace(/^@/,'').toLowerCase(); };
+    var mesma=function(l,p){ var i=chave(l.insta); return (i&&i===chave(p.insta))||chave(l.nome)===chave(p.nome); };
+    var hoje=[], depois=[];
+    (DB.leads||[]).forEach(function(l){
+      if((l.area||'mentorias')!==a||(l.etapa!=='novo'&&l.etapa!=='sdr')) return;
+      var ps=lista(a).filter(function(p){ return mesma(l,p); });
+      if(ps.some(function(p){ return p.estado!=='pipeline'; })) return; /* já está na fila pela lista de prospeção */
+      if(ps.some(function(p){ return (p.msgs||[]).some(function(m){ return m.d===h; }); })) return; /* já contactada hoje */
+      var ja=l.etapa==='sdr'||/^follow-?up/i.test(l.proxAcao||'')||/\bDM\b[^.]*enviada/i.test(l.notas||'');
+      var x={l:l,tipo:ja?'Follow-up':'Abordar',data:l.proxData||''};
+      (x.data&&x.data>h?depois:hoje).push(x);
+    });
+    var ord=function(x,y){ return x.data.localeCompare(y.data); };
+    return {hoje:hoje.sort(ord),depois:depois.sort(ord)};
+  }
+
   function fila(a){
     var h=todayISO(), out=[];
     lista(a).forEach(function(p){
@@ -8688,6 +8706,7 @@ window.haPros=(function(){
       else if(p.estado==='abordado'&&p.passo<3&&addD(p.ultimo,p.passo===1?2:3)<=h) out.push({p:p,tipo:'Follow-up '+(p.passo+1)+'/3',passo:p.passo+1,pri:3});
       else if(p.estado==='respondeu'||p.estado==='qualificado') out.push({p:p,tipo:'Qualificar e avançar',passo:0,pri:0});
     });
+    doPipeline(a).hoje.forEach(function(x){ out.push({p:{criado:(x.l.createdAt||'').slice(0,10)},l:x.l,tipo:x.tipo,pri:x.tipo==='Follow-up'?3:2}); });
     return out.sort(function(x,y){ return x.pri-y.pri||(x.p.criado||'').localeCompare(y.p.criado||''); });
   }
 
@@ -8732,18 +8751,24 @@ window.haPros=(function(){
   function linha(p,tipo){
     return '<div class="pr-row"><div class="pr-n"><b>'+esc(p.nome)+'</b><small>'+(p.insta?'@'+esc(p.insta)+' · ':'')+esc(p.origem)+' · '+(tipo||EST[p.estado])+'</small></div>'+tagNv(p)+'<button type="button" class="btn bp bsm" onclick="haPros.abrir('+p.id+')">Abrir</button></div>';
   }
+  function linhaLead(l,tipo,data){
+    var i=String(l.insta||'').replace(/^@/,'');
+    return '<div class="pr-row"><div class="pr-n"><b>'+esc(l.nome)+'</b><small>'+(i?'@'+esc(i)+' · ':'')+'Pipeline · '+tipo+(data?' · '+fmtDate(data):'')+(l.proxAcao?' · '+esc(l.proxAcao):'')+'</small></div><button type="button" class="btn bp bsm" onclick="editLead('+l.id+')">Abrir</button></div>';
+  }
   function v60(a,f){
     var mt=meta(a), feitas=hojeN(a);
-    var fu=f.filter(function(x){return x.p.estado==='abordado';}).length;
-    var novos=f.filter(function(x){return x.p.estado==='novo';});
+    var fu=f.filter(function(x){return x.l?x.tipo==='Follow-up':x.p.estado==='abordado';}).length;
+    var novos=f.filter(function(x){return x.l?x.tipo==='Abordar':x.p.estado==='novo';});
+    var depois=doPipeline(a).depois;
     var falta=Math.max(0,mt-feitas-fu-novos.length);
     var lin=function(t,v,sub){ return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--g6)"><div style="font-size:13px">'+t+(sub?'<div style="font-size:11px;color:var(--g4);margin-top:2px">'+sub+'</div>':'')+'</div><b style="font:700 18px \'Space Grotesk\',\'Inter\',sans-serif">'+v+'</b></div>'; };
-    var por=ORIG.map(function(o){ var n=novos.filter(function(x){return x.p.origem===o;}).length; return n?esc(o)+' '+n:''; }).filter(Boolean).join(' · ');
+    var por=ORIG.map(function(o){ var n=novos.filter(function(x){return !x.l&&x.p.origem===o;}).length; return n?esc(o)+' '+n:''; }).filter(Boolean).join(' · ');
     return '<div class="card"><div class="ct" style="margin-bottom:8px">As '+mt+' de hoje</div>'+
       lin('Já abordadas hoje',feitas)+
       lin('Follow-ups a fazer',fu,'quem não respondeu à mensagem anterior')+
-      lin('Por abordar, já na lista',novos.length,por||'ainda sem nomes na lista')+
-      lin('Por encontrar',falta,falta?'faltam nomes para chegar às '+mt:'há nomes suficientes para hoje')+'</div>';
+      lin('Por abordar, já na lista',novos.length,por||(novos.length?'vêm do Pipeline':'ainda sem nomes na lista'))+
+      lin('Por encontrar',falta,falta?'faltam nomes para chegar às '+mt:'há nomes suficientes para hoje')+
+      (depois.length?lin('Agendadas para outro dia',depois.length,'não contam para hoje; entram na fila no dia marcado'):'')+'</div>';
   }
   function vHoje(a){
     var f=fila(a), h=v60(a,f);
@@ -8757,7 +8782,9 @@ window.haPros=(function(){
       lb('Data','<input class="fi" id="rg-data" type="date" value="'+todayISO()+'" max="'+todayISO()+'">')+
       '<button type="button" class="btn bp" onclick="haPros.registar()">Guardar</button></div></div>';
     var q=f.slice(0,20);
-    h+='<div class="card"><div class="ct" style="margin-bottom:6px">A fila de hoje · '+f.length+'</div>'+(q.length?q.map(function(x){ return linha(x.p,x.tipo); }).join(''):'<div class="empty" style="padding:14px">Ninguém na fila. Registe quem abordar.</div>')+'</div>';
+    h+='<div class="card"><div class="ct" style="margin-bottom:6px">A fila de hoje · '+f.length+'</div>'+(q.length?q.map(function(x){ return x.l?linhaLead(x.l,x.tipo):linha(x.p,x.tipo); }).join(''):'<div class="empty" style="padding:14px">Ninguém na fila. Registe quem abordar.</div>')+'</div>';
+    var ag=doPipeline(a).depois;
+    if(ag.length) h+='<div class="card"><div class="ct" style="margin-bottom:6px">Agendadas · '+ag.length+'</div>'+ag.slice(0,20).map(function(x){ return linhaLead(x.l,x.tipo,x.data); }).join('')+'</div>';
     h+='<details class="card"><summary style="cursor:pointer;font-weight:600">Somar abordagens sem nome</summary><div style="font-size:11.5px;color:var(--g4);margin:8px 0">Só para quem não registar acima, para não contar duas vezes.</div>'+
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="fi" id="pr-dia" type="number" min="0" inputmode="numeric" value="'+hojeN(a)+'" style="max-width:110px"><button type="button" class="btn bp bsm" onclick="haPros.diaSet()">Guardar total</button><button type="button" class="btn bs bsm" onclick="haPros.dia(1)">+1</button><button type="button" class="btn bs bsm" onclick="haPros.dia(5)">+5</button><button type="button" class="btn bs bsm" onclick="haPros.dia(10)">+10</button></div></details>';
     return h;
@@ -8885,6 +8912,7 @@ window.haPros=(function(){
         if(p.estado==='novo'||p.estado==='abordado') p.estado=(p.crit||[]).length?'qualificado':'respondeu';
       }
       if(!p.primeiroEm||d<p.primeiroEm) p.primeiroEm=d;
+      if(l&&oque==='abordei'&&(l.etapa==='novo'||l.etapa==='sdr')&&(!l.proxData||l.proxData<=d)){ l.proxData=addD(d,3); l.proxAcao='Follow-up se não responder'; }
       if(l){ l.interacoes=l.interacoes||[]; l.interacoes.push({id:Date.now(),tipo:'Prospeção',nota:(oque==='abordei'?'Abordada':'Respondeu')+' · '+d,data:new Date(d+'T12:00:00').toISOString()}); }
       save(); renderAll(); toast('✓ Registado');
     },
@@ -10027,13 +10055,13 @@ window.haMktX=(function(){
       fim=(function(){var d=new Date(hoje+'T12:00:00'); d.setDate(d.getDate()+(7-((d.getDay()+6)%7))-1); return isoLocal(d);})(),
       sem=R.filter(function(r){return r.data<=fim;}), m=mes(), feitas=(DB.reunioes||[]).filter(function(r){return /sdr|closer/i.test(r.tipo||'')&&r.estado==='realizada'&&(r.data||'').slice(0,7)===m;}).length;
     var k=function(l,v){ return '<div class="hm-t" style="cursor:default"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>'; };
-    var h='<div class="hm-k" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+k('Leads por abordar',ab.length)+k('Reuniões marcadas',R.length)+k('Marcadas esta semana',sem.length)+k('Realizadas no mês',feitas)+'</div>';
-    h+='<div class="hm-g" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="hm-c"><div class="hm-ch"><h3>Abordar · '+ab.length+'</h3></div>'+(ab.length?ab.slice(0,12).map(function(l){
+    var h='<div class="hm-k" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+k('Em acompanhamento',ab.length)+k('Reuniões marcadas',R.length)+k('Marcadas esta semana',sem.length)+k('Realizadas no mês',feitas)+'</div>';
+    h+='<div class="hm-g" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="hm-c"><div class="hm-ch"><h3>Leads em SDR · '+ab.length+'</h3></div>'+(ab.length?ab.slice(0,12).map(function(l){
       var tel=typeof normalizeTel==='function'?normalizeTel(l.contacto||''):'', atras=l.proxData&&l.proxData<hoje;
-      return '<div class="hm-r"><div class="n"><b>'+esc(l.nome)+(atras?' <span class="tag tr" style="font-size:9.5px">atrasado</span>':'')+'</b><span>'+esc(l.origem||'')+(l.produto?' · '+esc(l.produto):'')+(l.proxAcao?' · '+esc(l.proxAcao):'')+'</span></div>'
+      return '<div class="hm-r"><div class="n"><b>'+esc(l.nome)+(atras?' <span class="tag tr" style="font-size:9.5px">atrasado</span>':'')+'</b><span>'+esc(l.origem||'')+(l.produto?' · '+esc(l.produto):'')+(l.proxAcao?' · '+esc(l.proxAcao):'')+(l.proxData?' · '+fmtDate(l.proxData):'')+'</span></div>'
         +(tel&&tel.length>=6?'<a class="btn bs bsm" target="_blank" href="https://wa.me/'+tel+'">WhatsApp</a>':'')
         +'<button class="btn bs bsm" onclick="openMarcar(\'lead\','+l.id+')">📅 Marcar</button><button class="btn bp bsm" onclick="openProxContacto('+l.id+')">Feito</button></div>';
-    }).join(''):'<div class="hm-e">Sem leads por abordar.</div>')+'</div>'
+    }).join(''):'<div class="hm-e">Sem leads em SDR.</div>')+'</div>'
     +'<div class="hm-c"><div class="hm-ch"><h3>Reuniões marcadas · '+R.length+'</h3></div>'+(R.length?R.slice(0,10).map(function(r){ return '<div class="hm-r"><div class="n"><b>'+esc(r.who)+'</b><span>'+esc(r.tipo||'')+' · '+fmtDate(r.data)+(r.hora?' às '+r.hora:'')+'</span></div></div>'; }).join(''):'<div class="hm-e">Nenhuma reunião marcada. Marque a primeira a partir da lista ao lado.</div>')+'</div></div>';
     return h;
   }
