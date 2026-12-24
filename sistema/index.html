@@ -8565,11 +8565,11 @@ window.haFM=(function(){
     var hoje=todayISO(), PL=planos(), L=DB.leads||[];
     var inv=PL.reduce(function(s,x){return s+(parseFloat(x.gasto)||0);},0);
     var lg=PL.reduce(function(s,x){return s+leadsDe(x).length;},0);
-    var CANAIS={}; L.forEach(function(l){ var o=l.origem||'Outro'; CANAIS[o]=(CANAIS[o]||0)+1; });
+    var CANAIS={}; L.forEach(function(l){ var o=l.origem||'Outro'; if(/^instagram/i.test(o)) o='Instagram'; CANAIS[o]=(CANAIS[o]||0)+1; });
     var linhas=Object.keys(CANAIS).map(function(k){return {c:k,n:CANAIS[k]};}).sort(function(a,b){return b.n-a.n;});
     var h='<div class="hm-top"><div><h2 style="margin:0 0 4px">Campanhas &amp; conteúdo</h2><div class="f" style="font-style:normal">Onde estão a vir os leads e o que está a ser publicado.</div></div><div style="display:flex;gap:10px;align-items:center"><div class="hm-sync"><i></i>'+(navigator.onLine?'Online — sincronizado':'Offline')+'</div><button class="btn bp" onclick="haMkt.novoPlano()">Nova campanha</button></div></div>';
-    h+='<div class="hm-k" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+kpi('Investido total',eur(inv))+kpi('Leads gerados',lg)+kpi('Custo por lead',lg&&inv?eur(inv/lg):'—')+'</div>';
-    h+='<div class="hm-c" style="margin-bottom:14px"><div class="hm-ch"><h3>📊 Leads por canal de origem ('+L.length+' total)</h3></div>'+(linhas.length?linhas.map(function(x){ var p=Math.round(x.n/L.length*100); return '<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><b>'+esc(x.c)+'</b><span style="color:var(--g4)">'+x.n+' lead'+(x.n>1?'s':'')+' · '+p+'%</span></div><div class="sbw" style="width:100%"><div class="sbb" style="width:'+p+'%;background:var(--g)"></div></div></div>'; }).join(''):'<div class="hm-e">Ainda não há leads com origem registada.</div>')+'</div>';
+    h+='<div class="hm-k" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+kpi('Investido total',eur(inv))+kpi('Leads das campanhas',lg)+kpi('Custo por lead',lg&&inv?eur(inv/lg):'—')+'</div>';
+    h+='<div class="hm-c" style="margin-bottom:14px"><div class="hm-ch"><h3>📊 Leads por canal de origem ('+L.length+' · desde sempre)</h3></div>'+(linhas.length?linhas.map(function(x){ var p=Math.round(x.n/L.length*100); return '<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><b>'+esc(x.c)+'</b><span style="color:var(--g4)">'+x.n+' lead'+(x.n>1?'s':'')+' · '+p+'%</span></div><div class="sbw" style="width:100%"><div class="sbb" style="width:'+p+'%;background:var(--g)"></div></div></div>'; }).join(''):'<div class="hm-e">Ainda não há leads com origem registada.</div>')+'</div>';
     h+='<div style="display:flex;gap:8px;margin-bottom:12px">'+[['instagram','Resultado dos conteúdos e alcance']].map(function(t){ return '<button class="rc-pill'+(aba===t[0]?' on':'')+'" onclick="haMktF.aba(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+'</div>';
     if(aba!=='campanhas'&&aba!=='conteudo'&&window.haMktX&&haMktX[aba]){
       h+=haMktX[aba]();
@@ -8716,12 +8716,13 @@ window.haPros=(function(){
     }
     var hn=hojeN(a), mt=meta(a), pc=Math.min(100,Math.round(hn/mt*100)), on=ontemN(a);
     var sete=addD(todayISO(),-6), L=lista(a).filter(function(p){return p.primeiroEm&&p.primeiroEm>=sete;}), n7=todos(a).reduce(function(n,p){ return n+(p.msgs||[]).filter(function(m){return m.d>=sete&&typeof m.p==='number';}).length; },0);
-    var resp=L.filter(function(p){return ['respondeu','qualificado','pipeline'].indexOf(p.estado)>=0;}).length;
+    var ab=L.filter(function(p){return (p.msgs||[]).some(function(m){return typeof m.p==='number';});});
+    var resp=ab.filter(function(p){return p.respondeuEm||p.estado==='respondeu'||p.estado==='qualificado';}).length;
     var q=lista(a).filter(function(p){return nivel(p)==='quente'&&p.estado!=='descartado';}).length;
     var pip=lista(a).filter(function(p){return p.estado==='pipeline';}).length;
     h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><div class="ct">Prospeção · '+c.nome+'</div><div style="font-size:11.5px;color:var(--g4)">Ontem: '+on+' abordadas</div></div>'+
       '<div style="display:flex;align-items:baseline;gap:6px;margin-top:8px"><b style="font:700 30px \'Space Grotesk\',\'Inter\',sans-serif">'+hn+'</b><span style="color:var(--g4);font-size:13px">/ '+mt+' abordadas hoje</span></div><div class="pr-bar"><i style="width:'+pc+'%"></i></div>'+
-      '<div class="pr-kpis" style="margin-top:12px"><div class="pr-k"><b>'+n7+'</b><span>abordadas · 7 dias</span></div><div class="pr-k"><b>'+(n7?Math.round(resp/n7*100)+'%':'—')+'</b><span>responderam ('+resp+')</span></div><div class="pr-k"><b>'+q+'</b><span>quentes</span></div><div class="pr-k"><b>'+pip+'</b><span>passaram ao pipeline</span></div></div></div>';
+      '<div class="pr-kpis" style="margin-top:12px"><div class="pr-k"><b>'+n7+'</b><span>abordadas · 7 dias</span></div><div class="pr-k"><b>'+(ab.length?Math.round(resp/ab.length*100)+'%':'—')+'</b><span>responderam ('+resp+')</span></div><div class="pr-k"><b>'+q+'</b><span>quentes</span></div><div class="pr-k"><b>'+pip+'</b><span>passaram ao pipeline</span></div></div></div>';
     h+='<div class="pr-tabs">'+[['hoje','Hoje'],['lista','Lista'],['icp','ICP & meta']].map(function(t){ return '<button type="button" class="pr-tab'+(tab===t[0]?' on':'')+'" onclick="haPros.tab(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+'</div>';
     h+=tab==='hoje'?vHoje(a):tab==='lista'?vLista(a):vIcp(a);
     el.innerHTML=h+'</div>';
@@ -8734,9 +8735,18 @@ window.haPros=(function(){
   function vHoje(a){
     var f=fila(a), h='';
     var rh=todos(a).filter(function(p){return p.respondeuEm===todayISO();}).length;
-    h+='<div class="card"><div class="ct" style="margin-bottom:4px">Abordagens de hoje</div><div style="font-size:11.5px;color:var(--g4);margin-bottom:10px">Só o número. Vá somando as pessoas que abordar; não precisa de nomes.</div>'+
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="fi" id="pr-dia" type="number" min="0" inputmode="numeric" value="'+hojeN(a)+'" style="max-width:110px"><button type="button" class="btn bp bsm" onclick="haPros.diaSet()">Guardar total</button><button type="button" class="btn bs bsm" onclick="haPros.dia(1)">+1</button><button type="button" class="btn bs bsm" onclick="haPros.dia(5)">+5</button><button type="button" class="btn bs bsm" onclick="haPros.dia(10)">+10</button></div></div>'+
-      '<div class="card"><div class="ct" style="margin-bottom:4px">Responderam · '+rh+' hoje</div><div style="font-size:11.5px;color:var(--g4);margin-bottom:10px">Quando alguém responder, carregue aqui: a lead entra no Pipeline, sem nome. Abra-a no Pipeline e acrescente os dados quando falar com a pessoa.</div><button type="button" class="btn bp bsm" onclick="haPros.respondeu()">+ Respondeu</button></div>';
+    var lb=function(t,x){ return '<div class="fg" style="margin:0"><label class="fl">'+t+'</label>'+x+'</div>'; };
+    h+='<div class="card"><div class="ct" style="margin-bottom:4px">Registar</div><div style="font-size:11.5px;color:var(--g4);margin-bottom:10px">Procura pelo @ ou pelo nome antes de criar. Hoje: '+rh+' responderam.</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;align-items:end">'+
+      lb('Nome ou @','<input class="fi" id="rg-quem" placeholder="@utilizador ou nome">')+
+      lb('O que aconteceu','<select class="fi" id="rg-oque"><option value="abordei">Abordei</option><option value="respondeu">Respondeu</option></select>')+
+      lb('Origem','<select class="fi" id="rg-orig">'+ORIG.map(function(o){return '<option'+(o==='Perfil encontrado'?' selected':'')+'>'+o+'</option>';}).join('')+'</select>')+
+      lb('Data','<input class="fi" id="rg-data" type="date" value="'+todayISO()+'" max="'+todayISO()+'">')+
+      '<button type="button" class="btn bp" onclick="haPros.registar()">Guardar</button></div></div>';
+    var q=f.slice(0,20);
+    h+='<div class="card"><div class="ct" style="margin-bottom:6px">A fila de hoje · '+f.length+'</div>'+(q.length?q.map(function(x){ return linha(x.p,x.tipo); }).join(''):'<div class="empty" style="padding:14px">Ninguém na fila. Registe quem abordar.</div>')+'</div>';
+    h+='<details class="card"><summary style="cursor:pointer;font-weight:600">Somar abordagens sem nome</summary><div style="font-size:11.5px;color:var(--g4);margin:8px 0">Só para quem não registar acima, para não contar duas vezes.</div>'+
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="fi" id="pr-dia" type="number" min="0" inputmode="numeric" value="'+hojeN(a)+'" style="max-width:110px"><button type="button" class="btn bp bsm" onclick="haPros.diaSet()">Guardar total</button><button type="button" class="btn bs bsm" onclick="haPros.dia(1)">+1</button><button type="button" class="btn bs bsm" onclick="haPros.dia(5)">+5</button><button type="button" class="btn bs bsm" onclick="haPros.dia(10)">+10</button></div></details>';
     return h;
   }
   function vLista(a){
@@ -8828,6 +8838,36 @@ window.haPros=(function(){
       D().lista.push({id:uid(),area:a,nome:nome,insta:insta,tel:tl,origem:'Perfil encontrado',estado:'pipeline',passo:1,crit:[],msgs:[],criado:h,primeiroEm:h,respondeuEm:h,pipelineEm:h});
       var m=document.getElementById('modal-resp'); if(m) m.classList.remove('open');
       save(); renderAll(); toast('✓ Entrou no Pipeline');
+    },
+    registar:function(){
+      var a=A(), g=function(i){ return document.getElementById(i).value.trim(); };
+      var quem=g('rg-quem'), oque=g('rg-oque'), orig=g('rg-orig'), d=g('rg-data')||todayISO();
+      if(!quem){ toast('Escreva o nome ou o @','#C0392B'); return; }
+      if(d>todayISO()){ toast('A data não pode ser no futuro','#C0392B'); return; }
+      var eArroba=quem.charAt(0)==='@'||/instagram\.com\//i.test(quem), k=(eArroba?clean(quem):quem).toLowerCase();
+      var igual=function(n,i){ var ii=String(i||'').replace(/^@/,'').toLowerCase(); return ii===k||(!eArroba&&String(n||'').trim().toLowerCase()===k); };
+      var ps=lista(a).filter(function(x){return igual(x.nome,x.insta);});
+      var ls=(DB.leads||[]).filter(function(x){return (x.area||'mentorias')===a&&igual(x.nome,x.insta);});
+      if(ps.length>1||ls.length>1){ toast('Há mais de uma pessoa com esse nome: use o @','#C0392B'); return; }
+      var p=ps[0], l=ls[0];
+      if(!p){
+        var insta=eArroba?clean(quem):(l?String(l.insta||'').replace(/^@/,''):'');
+        novoP(a,l?l.nome:(eArroba?'':quem),insta,orig,l?(l.contacto||''):'');
+        p=D().lista[D().lista.length-1];
+        if(l) p.estado='pipeline';
+      }
+      p.msgs=p.msgs||[];
+      if(oque==='abordei'){
+        p.msgs.push({d:d,p:1});
+        if(p.estado==='novo'){ p.estado='abordado'; p.passo=1; }
+        if(!p.ultimo||d>p.ultimo) p.ultimo=d;
+      } else {
+        p.respondeuEm=d;
+        if(p.estado==='novo'||p.estado==='abordado') p.estado=(p.crit||[]).length?'qualificado':'respondeu';
+      }
+      if(!p.primeiroEm||d<p.primeiroEm) p.primeiroEm=d;
+      if(l){ l.interacoes=l.interacoes||[]; l.interacoes.push({id:Date.now(),tipo:'Prospeção',nota:(oque==='abordei'?'Abordada':'Respondeu')+' · '+d,data:new Date(d+'T12:00:00').toISOString()}); }
+      save(); renderAll(); toast('✓ Registado');
     },
     filtrar:function(v){ filtro=v; render(); },
     fechar:function(){ var m=document.getElementById('modal-prosp'); if(m) m.classList.remove('open'); cur=null; render(); },
@@ -10009,6 +10049,7 @@ window.haMktX=(function(){
   var _e=haMkt.editPlano; haMkt.editPlano=function(id){ var r=_e.apply(this,arguments); opcoes(); var x=(DB.mktPlanos||[]).find(function(p){return p.id===id;}); if(x){ document.getElementById('mkp-produto').value=x.produtoId||''; document.getElementById('mkp-etapa').value=x.etapa||'Atração orgânica'; document.getElementById('mkp-estrategia').value=x.estrategia||''; document.getElementById('mkp-passos').value=(x.passos||[]).map(function(q){return q.t;}).join('\n'); } return r; };
   var _s=haMkt.savePlano; haMkt.savePlano=function(){
     var est=document.getElementById('mkp-estrategia').value.trim(), linhas=document.getElementById('mkp-passos').value.split('\n').map(function(l){return l.replace(/^\s*\d+[.)]\s*/,'').trim();}).filter(Boolean), pid=parseInt(document.getElementById('mkp-produto').value,10)||null, et=document.getElementById('mkp-etapa').value, id=parseInt(document.getElementById('mkp-id').value,10)||0, antes=(DB.mktPlanos||[]).length;
+    if(!pid){ toast('Escolha o produto da campanha','#C0392B'); return; }
     var r=_s.apply(this,arguments);
     var x=id?(DB.mktPlanos||[]).find(function(p){return p.id===id;}):((DB.mktPlanos||[]).length>antes?DB.mktPlanos[DB.mktPlanos.length-1]:null);
     if(x){ x.produtoId=pid; x.etapa=et; x.estrategia=est; var ant=x.passos||[]; x.passos=linhas.map(function(t){ var a=ant.find(function(q){return q.t===t;}); return {t:t,feito:a?!!a.feito:false}; }); save(); renderAll(); }
