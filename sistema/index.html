@@ -12214,8 +12214,27 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
       var ag=est.campanhas.filter(function(x){return x.estado==='scheduled';}).sort(function(a,b){return new Date(a.quando)-new Date(b.quando);});
       $('ce-ag').innerHTML=ag.length?ag.map(function(x){ return '<div class="ce-l">'+nome(x)+'<span>'+e(quandoPt(x.quando))+' <button type="button" class="ce-x" data-id="'+e(x.id)+'" data-n="'+nome(x)+'">Cancelar</button></span></div>'; }).join(''):'<p class="ce-l">Nada agendado.</p>';
       var c=est.campanhas.filter(function(x){return x.estado!=='scheduled';}).sort(function(a,b){return String(b.quando).localeCompare(String(a.quando));}).slice(0,30);
-      $('ce-hist').innerHTML=c.length?c.map(function(x){ return '<div class="ce-l">'+nome(x)+'<span>'+e(ESTADOS[x.estado]||x.estado)+' · '+e(x.quando?fmtDate(String(x.quando).slice(0,10)):'')+'</span></div>'; }).join(''):'<p class="ce-l">Ainda não há campanhas.</p>';
+      $('ce-hist').innerHTML=c.length?c.map(function(x){ return '<div class="ce-l">'+nome(x)+'<span>'+e(ESTADOS[x.estado]||x.estado)+' · '+e(x.quando?fmtDate(String(x.quando).slice(0,10)):'')+'</span><span data-rel="'+e(x.id)+'"></span></div>'; }).join(''):'<p class="ce-l">Ainda não há campanhas.</p>';
+      relatorio();
     }catch(err){ $('ce-hist').innerHTML='<p class="ce-l">'+e(err.message)+'</p>'; }
+  }
+  async function relatorio(){
+    var nota=$('ce-rel');
+    try{
+      var pedir=function(){ return fetch(CONFIG.SUPABASE_URL+'/functions/v1/relatorio-email',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},haHdr()),body:'{}'}); };
+      var r=await pedir();
+      if(r.status===401&&await haRenovar()) r=await pedir();
+      var j=await r.json();
+      if(j.erro) throw new Error(j.erro);
+      var por={}; j.campanhas.forEach(function(c){ por[c.broadcast_id]=c; });
+      var pc=function(n,t){ return t?' ('+Math.round(n/t*100)+'%)':''; };
+      Array.prototype.forEach.call(document.querySelectorAll('#ce-hist [data-rel]'),function(el){
+        var c=por[el.getAttribute('data-rel')];
+        el.textContent=c?'Entregues '+c.entregues+' · Abertos '+c.abertos+pc(c.abertos,c.entregues)+' · Cliques '+c.cliques+pc(c.cliques,c.entregues)+(c.devolvidos?' · Devolvidos '+c.devolvidos:''):'';
+      });
+      var reg=j.registo, off=reg&&(reg.aberturas===false||reg.cliques===false);
+      nota.textContent='Resultados contados desde '+fmtDate(String(j.desde).slice(0,10))+'.'+(off?' Atenção: o registo de aberturas ou cliques está desligado na Resend.':' As aberturas são aproximadas.');
+    }catch(err){ nota.textContent='Relatório indisponível: '+err.message; }
   }
   function dados(){ return {assunto:$('ce-ass').value.trim(),texto:$('ce-txt').value.trim(),botao:$('ce-bt').value.trim(),link:$('ce-link').value.trim()}; }
   async function agir(acao){
@@ -12258,7 +12277,7 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
       +'<div class="acoes"><button class="btn bs" id="ce-teste">Enviar teste para mim</button><button class="btn bp" id="ce-env">Enviar campanha</button></div>'
       +'<p id="ce-aviso" role="status" style="font-size:12.5px;margin:10px 0 0"></p>'
       +'<p style="font-size:11.5px;color:#6B7280;margin:10px 0 0">Vai como "Jonas da Silva | Advance Lab", de ola@hubadvance.pt, com o link para cancelar. Só recebem os contactos inscritos na Resend.</p>'
-      +'</div><div class="card"><b style="font-size:13px">Agendados</b><div id="ce-ag"></div><b style="font-size:13px;display:block;margin-top:16px">Campanhas</b><div id="ce-hist"></div></div></div>';
+      +'</div><div class="card"><b style="font-size:13px">Agendados</b><div id="ce-ag"></div><b style="font-size:13px;display:block;margin-top:16px">Campanhas</b><p id="ce-rel" style="font-size:11.5px;color:#6B7280;margin:4px 0"></p><div id="ce-hist"></div></div></div>';
     alvo.parentNode.insertBefore(P,alvo.nextSibling);
     $('ce-teste').onclick=function(){agir('teste');};
     $('ce-env').onclick=function(){agir('enviar');};
