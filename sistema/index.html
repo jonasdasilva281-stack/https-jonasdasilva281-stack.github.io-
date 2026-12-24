@@ -4795,8 +4795,8 @@ body.area-solutions .ha-mentoria-only{display:none!important}
           </svg></div>
           <div><svg class="as-spark" id="as-sp-mentorias" viewBox="0 0 120 40" preserveAspectRatio="none"></svg><div class="as-spark-l">últimos 6 meses</div></div>
         </div>
-        <div class="as-brand">Hub Advance</div>
-        <div class="as-name">Mentorias</div>
+        <div class="as-brand">Educação</div>
+        <div class="as-name">Advance Lab</div>
         <div class="as-desc">Mentoria, comunidade, cursos e produtos digitais.</div>
         <div class="as-stats" id="as-st-mentorias"></div>
         <div class="as-enter">Entrar<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
@@ -4850,7 +4850,7 @@ body.area-solutions .ha-mentoria-only{display:none!important}
       +'<button id="login-criar-btn" type="button" onclick="haToggleCriar()" style="background:none;border:none;color:rgba(255,255,255,.62);font:600 12px Inter,sans-serif;cursor:pointer;margin-top:12px;padding:6px">Primeiro acesso? Criar palavra-passe</button>'
       +'<div id="login-db-status"></div>'
       +'</div>'
-      +'<div class="ls-areas"><span>'+cubo+'Solutions</span><span>'+mont+'Mentorias</span><span>'+adm+'Administração</span></div>'
+      +'<div class="ls-areas"><span>'+cubo+'Solutions</span><span>'+mont+'Advance Lab</span><span>'+adm+'Administração</span></div>'
       +'<div class="ls-foot"><b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Ligação segura</b><span>© '+new Date().getFullYear()+' Hub Advance</span></div>'
       +'</div>';
   }
@@ -4865,7 +4865,7 @@ body.area-solutions .ha-mentoria-only{display:none!important}
 
   var AREAS={
     solutions:{nome:'Hub Advance Solutions',curto:'Solutions'},
-    mentorias:{nome:'Hub Advance Mentorias',curto:'Mentorias'},
+    mentorias:{nome:'Advance Lab',curto:'Advance Lab'},
     geral:{nome:'Administração',curto:'Administração'}
   };
   // base de clientes única, mas cada área só mostra o que lhe diz respeito:
@@ -5444,7 +5444,7 @@ body.area-geral .ni.on .ni-icon svg{color:#fff}
 <script>
 (function(){
   var COR={solutions:'#2563EB',mentorias:'#0E9F6E'};
-  var NOME={solutions:'Solutions',mentorias:'Mentorias'};
+  var NOME={solutions:'Solutions',mentorias:'Advance Lab'};
   var MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 
   // painel, item de menu e título
@@ -5558,8 +5558,8 @@ body.area-geral .ni.on .ni-icon svg{color:#fff}
 
     var mesNome=hoje.toLocaleDateString('pt-PT',{month:'long',year:'numeric'});
     el.innerHTML=
-      '<div class="ad-head"><div><div class="ad-title">Painel da empresa</div><div class="ad-sub">Solutions e Mentorias · '+mesNome+'</div></div>'
-      +'<div class="ad-leg"><span><i style="background:'+COR.solutions+'"></i>Solutions</span><span><i style="background:'+COR.mentorias+'"></i>Mentorias</span></div></div>'
+      '<div class="ad-head"><div><div class="ad-title">Painel da empresa</div><div class="ad-sub">Solutions e Advance Lab · '+mesNome+'</div></div>'
+      +'<div class="ad-leg"><span><i style="background:'+COR.solutions+'"></i>Solutions</span><span><i style="background:'+COR.mentorias+'"></i>Advance Lab</span></div></div>'
       +'<div class="ad-g ad-k4">'
         +'<div class="card"><div class="ad-kl">Receita do mês</div><div class="ad-kv">'+eur(recMes)+'</div><div class="ad-ks">'+(delta===null?'—':'<span class="'+(delta>=0?'up':'down')+'">'+(delta>=0?'+':'')+delta+'%</span> vs mês anterior')+'</div></div>'
         +'<div class="card"><div class="ad-kl">Saídas do mês</div><div class="ad-kv">'+eur(saidas)+'</div><div class="ad-ks">'+catL.length+' categoria'+(catL.length===1?'':'s')+'</div></div>'
@@ -5634,7 +5634,7 @@ body.area-geral #p-produtos > div:first-child{display:none!important}
 <script>
 (function(){
   var COR={solutions:'#2563EB',mentorias:'#0E9F6E',pendente:'#9CA3AF'};
-  var NOME={solutions:'Solutions',mentorias:'Mentorias',pendente:'Por enviar'};
+  var NOME={solutions:'Solutions',mentorias:'Advance Lab',pendente:'Por enviar'};
   var metrica='receita';
   function areaOf(x){ return (x&&x.area)||'mentorias'; }
   function eur(v){ return '€'+Math.round(v||0).toLocaleString('pt-PT'); }
@@ -5715,7 +5715,7 @@ body.area-geral #p-produtos > div:first-child{display:none!important}
         +k('Melhor valor por hora',tH,function(s){return eur(s.hora)+' por hora de trabalho';})
         +'<div class="card"><div class="pg-kl">Produtos com vendas</div><div class="pg-kv">'+com.length+' de '+S.length+'</div><div class="pg-ks">'+eur(S.reduce(function(t,s){return t+s.receita;},0))+' recebidos no total</div></div>'
       +'</div>'
-      +'<div class="card"><div class="pg-rank-h"><div><div class="pg-ct">Ranking de produtos</div><div class="pg-cs">'+M.l+' por produto · azul Solutions, verde Mentorias</div></div><div class="pg-seg">'+seg+'</div></div>'+rank+'</div>'
+      +'<div class="card"><div class="pg-rank-h"><div><div class="pg-ct">Ranking de produtos</div><div class="pg-cs">'+M.l+' por produto · azul Solutions, verde Advance Lab</div></div><div class="pg-seg">'+seg+'</div></div>'+rank+'</div>'
       +'<div class="pg-cols">'+col('pendente')+col('solutions')+col('mentorias')+'</div>';
   }
 
@@ -5895,11 +5895,11 @@ mark.cb-hl{background:#FEF3C7;color:inherit;border-radius:3px;padding:0 1px}
   function tags(p){
     var t='';
     if(p.areas.solutions) t+='<span class="tag cr-sol">Solutions</span>';
-    if(p.areas.mentorias) t+='<span class="tag cr-men">Mentorias</span>';
+    if(p.areas.mentorias) t+='<span class="tag cr-men">Advance Lab</span>';
     if(!p.areas.solutions&&!p.areas.mentorias){
       var al=p.areasLead||{};
       if(al.solutions) t+='<span class="tag cr-sol" style="opacity:.75">Lead Solutions</span>';
-      if(al.mentorias) t+='<span class="tag cr-men" style="opacity:.75">Lead Mentorias</span>';
+      if(al.mentorias) t+='<span class="tag cr-men" style="opacity:.75">Lead Advance Lab</span>';
       if(!al.solutions&&!al.mentorias) t+='<span class="tag cr-con">Contacto</span>';
     }
     return t;
@@ -5973,15 +5973,15 @@ mark.cb-hl{background:#FEF3C7;color:inherit;border-radius:3px;padding:0 1px}
     var nCli=P.filter(function(p){return p.cliente;}).length;
     var nDuas=P.filter(function(p){return p.areas.solutions&&p.areas.mentorias;}).length;
     var nLeads=P.filter(function(p){return !p.cliente&&p.leadsAbertos.length;}).length;
-    var seg=[['todos','Todos'],['solutions','Solutions'],['mentorias','Mentorias'],['duas','As duas áreas'],['contactos','Ainda não clientes']].map(function(x){
+    var seg=[['todos','Todos'],['solutions','Solutions'],['mentorias','Advance Lab'],['duas','As duas áreas'],['contactos','Ainda não clientes']].map(function(x){
       return '<button class="'+(filtro===x[0]?'on':'')+'" onclick="haCrmFiltro(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('');
     var qv=qEl?qEl.value:'';
-    el.innerHTML='<div class="cr-head"><div><div class="cr-title">Base de clientes</div><div class="cr-sub">Todos os contactos da Hub Advance — Solutions e Mentorias.</div></div>'
+    el.innerHTML='<div class="cr-head"><div><div class="cr-title">Base de clientes</div><div class="cr-sub">Todos os contactos da Hub Advance — Solutions e Advance Lab.</div></div>'
       +'<button class="btn bp" onclick="haCrmNovoContacto()">+ Novo contacto</button></div>'
       +'<div class="cr-k4">'
         +'<div class="card"><div class="cr-kl">Contactos</div><div class="cr-kv">'+P.length+'</div><div class="cr-ks">na base</div></div>'
         +'<div class="card"><div class="cr-kl">Clientes</div><div class="cr-kv">'+nCli+'</div><div class="cr-ks">já compraram</div></div>'
-        +'<div class="card"><div class="cr-kl">Clientes das duas áreas</div><div class="cr-kv">'+nDuas+'</div><div class="cr-ks">Solutions e Mentorias</div></div>'
+        +'<div class="card"><div class="cr-kl">Clientes das duas áreas</div><div class="cr-kv">'+nDuas+'</div><div class="cr-ks">Solutions e Advance Lab</div></div>'
         +'<div class="card"><div class="cr-kl">Leads em aberto</div><div class="cr-kv">'+nLeads+'</div><div class="cr-ks">ainda não clientes</div></div>'
       +'</div>'
       +'<div class="cr-bar"><div class="cr-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
@@ -6466,7 +6466,7 @@ try{
     if(mesSel===iso(new Date()).slice(0,7)) h+=renderHoje();
 
     // faturação
-    h+='<div class="card"><div class="ct" style="margin-bottom:8px">Faturação do mês (Mentorias)</div><div class="fn-tot"><span class="big">'+eur(r.faturado)+'</span><span class="of">de '+eur(metaFat)+' de meta · '+pct+'%</span>';
+    h+='<div class="card"><div class="ct" style="margin-bottom:8px">Faturação do mês (Advance Lab)</div><div class="fn-tot"><span class="big">'+eur(r.faturado)+'</span><span class="of">de '+eur(metaFat)+' de meta · '+pct+'%</span>';
     h+='<span class="fn-num" style="margin-left:auto">Meta € <input id="fn-meta-fat" type="number" min="0" value="'+metaFat+'" onchange="haFunil.meta(\'faturado\',this.value)"></span></div>';
     h+='<div class="fn-bar'+(pct<40?' no':pct<80?' lo':'')+'" style="margin-top:10px"><i style="width:'+pct+'%"></i></div>';
     h+='<div class="fn-auto" style="margin-top:6px">Conta sozinha: pagamentos marcados como Pago neste mês</div></div>';
@@ -8020,7 +8020,7 @@ window.haCap=(function(){
       return '<button type="button" onclick="'+go(t[0])+'" style="flex:1;min-width:150px;text-align:left;padding:10px 14px;border-radius:10px;border:1.5px solid '+(on?'var(--acc)':'#E5E7EB')+';background:'+(on?'var(--acc)':'#fff')+';color:'+(on?'#fff':'inherit')+';cursor:pointer;font-family:inherit"><div style="font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.05em">'+(i===0?'início':i)+'</div><div style="font-size:13.5px;font-weight:700">'+t[1]+'</div><div style="font-size:11px;opacity:.8">'+t[2]+'</div></button>'; }).join('')+'</div>';
   }
   function ga(){ return (typeof HA_AREA!=='undefined'&&HA_AREA)||null; }
-  function at(x){ var g=ga(); if(g==='mentorias'||g==='solutions') return ''; return ' <span class="tag tgr" style="font-size:9.5px">'+((x.area||'mentorias')==='solutions'?'Solutions':'Mentorias')+'</span>'; }
+  function at(x){ var g=ga(); if(g==='mentorias'||g==='solutions') return ''; return ' <span class="tag tgr" style="font-size:9.5px">'+((x.area||'mentorias')==='solutions'?'Solutions':'Advance Lab')+'</span>'; }
   function agora(){
     var hoje=todayISO(), g=ga(), its=[];
     var ok=function(x){return !g||g==='geral'||(x.area||'mentorias')===g;};
@@ -8052,7 +8052,7 @@ window.haCap=(function(){
   var Y='2026-';
   var PL={
     mentorias:{
-      nome:'Hub Mentorias', resumo:'Workshop Precificação Inteligente (23/11, com a Rafa) → Black Friday (27–30/11, pacote da gravação do workshop).',
+      nome:'Advance Lab', resumo:'Workshop Precificação Inteligente (23/11, com a Rafa) → Black Friday (27–30/11, pacote da gravação do workshop).',
       passos:[
         ['11-13','alcance','Reel de lançamento do workshop Precificação Inteligente (23/11) — em colab com a Rafa'],
         ['11-14','conversas','Mensagem a 30 pessoas da lista quente com o convite do workshop'],
@@ -8473,7 +8473,7 @@ window.haHome=(function(){
     var et=ETAPAS.filter(function(e){return !['fechado','perdido'].includes(e.id);});
     var pl='<div class="hm-c" style="margin-bottom:12px"><div class="hm-ch"><h3>Pipeline · onde estão os leads</h3><a onclick="haHome.go(\'pipeline\')">Abrir pipeline</a></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+et.map(function(e){ var ls=ativos.filter(function(l){return l.etapa===e.id;}), v=ls.reduce(function(s,l){return s+(+l.valor||0);},0); return '<div style="flex:1;min-width:110px;border-left:3px solid '+e.hex+';padding:2px 10px"><div style="font-size:20px;font-weight:700">'+ls.length+'</div><div style="font-size:11px;color:var(--g4)">'+e.l+(v?' · '+Math.round(v)+' €':'')+'</div></div>'; }).join('')+'</div></div>';
     var sal=h<12?'Bom dia':h<20?'Boa tarde':'Boa noite';
-    var nomeArea=(typeof HA_AREA!=='undefined'&&HA_AREA==='solutions')?'Hub Solutions':(typeof HA_AREA!=='undefined'&&HA_AREA==='mentorias')?'Hub Mentorias':'Hub Advance';
+    var nomeArea=(typeof HA_AREA!=='undefined'&&HA_AREA==='solutions')?'Hub Solutions':(typeof HA_AREA!=='undefined'&&HA_AREA==='mentorias')?'Advance Lab':'Hub Advance';
     box.innerHTML='<div class="hm-top"><div><div class="d">'+now.toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'})+'</div><h2>'+sal+', equipa '+nomeArea+' ✨</h2><div class="f">'+FR[now.getDate()%FR.length]+'</div></div><div class="hm-sync"><i></i>'+(navigator.onLine?'Online — sincronizado':'Offline — guardado neste dispositivo')+'</div></div>'+k+
       '<div class="hm-g"><div>'+fz+'</div><div>'+mvH+'</div></div>'+pl+'<div class="hm-g" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+tH+cH+'</div>';
   }
@@ -8626,7 +8626,7 @@ window.haFM=(function(){
 window.haPros=(function(){
   var CFG={
     mentorias:{
-      nome:'Hub Mentorias',
+      nome:'Advance Lab',
       icp:'Profissionais de beleza e estética (manicure, lash, estética, cabeleireira, massagem) em Portugal, com negócio a funcionar ou a começar, agenda irregular e vontade de cobrar melhor e organizar o negócio.',
       meta:60, prod:/mentoria/i,
       crit:[['Profissional de beleza ou estética',25],['Vive em Portugal ou na Europa',10],['Tem clientes ou negócio a funcionar',20],['Interagiu com o conteúdo (comentou, respondeu, guardou)',15],['Perfil ativo (publica toda a semana)',10],['Diz que a agenda está vazia ou que não sabe quanto cobrar',20]],
@@ -9651,7 +9651,7 @@ window.haFormatoUI=(function(){
     alvo.parentNode.insertBefore(d,alvo);
     d.querySelector('select').addEventListener('change',function(){ var dg=document.getElementById('pd-digital'); if(dg) dg.checked=(this.value==='produto'); });
     var c=document.createElement('div'); c.className='fg';
-    c.innerHTML='<label class="fl">Categoria <span style="font-size:9.5px;color:var(--g4);font-weight:400">decide onde o produto aparece</span></label><select class="fi" id="pd-categoria"><option value="mentorias">Educação · Hub Mentorias</option><option value="solutions">Serviços · Hub Advance Solutions</option></select>';
+    c.innerHTML='<label class="fl">Categoria <span style="font-size:9.5px;color:var(--g4);font-weight:400">decide onde o produto aparece</span></label><select class="fi" id="pd-categoria"><option value="mentorias">Educação · Advance Lab</option><option value="solutions">Serviços · Hub Advance Solutions</option></select>';
     d.parentNode.insertBefore(c,d);
     c.querySelector('select').addEventListener('change',function(){ d.style.display=this.value==='solutions'?'none':''; });
   }
@@ -9671,7 +9671,7 @@ window.haFormatoUI=(function(){
     var ce=document.getElementById('pd-categoria'), area=ce?ce.value:null;
     if(p&&area){ p.area=area; if(area==='solutions'){ fm='sessoes'; } }
     if(p){ p.formato=fm; if(fm==='produto') p.digital=true; else if(p.digital&&fm!=='produto') p.digital=false; try{ save(); renderAll(); }catch(er){}
-      if(area&&window.HA_AREA&&window.HA_AREA!=='geral'&&area!==window.HA_AREA) toast('✓ Produto enviado para '+(area==='solutions'?'Serviços (Hub Advance Solutions)':'Educação (Hub Mentorias)')); }
+      if(area&&window.HA_AREA&&window.HA_AREA!=='geral'&&area!==window.HA_AREA) toast('✓ Produto enviado para '+(area==='solutions'?'Serviços (Hub Advance Solutions)':'Educação (Advance Lab)')); }
     return r;
   };
   return {};
@@ -10632,11 +10632,17 @@ window.haMktX=(function(){
     var L=meus().slice().sort(function(a,b){return (b.data||'').localeCompare(a.data||'');}), hoje=todayISO(), mes=hoje.slice(0,7),
       dow=(new Date(hoje+'T12:00:00').getDay()+6)%7, seg=addD(hoje,-dow), l30=addD(hoje,-29),
       sem=L.filter(function(p){return p.data>=seg;}), m=L.filter(function(p){return (p.data||'').slice(0,7)===mes;}), t30=L.filter(function(p){return p.data>=l30;}),
-      ar=soma(m,'alcance'), ai=soma(m,'interacoes'), med=PO(m).length?Math.round(ar/PO(m).length):0, IS=A()==='mentorias'?(DB.igSemana||{}).atual:null, IA=A()==='mentorias'?(DB.igSemana||{}).anterior:null, tx=ar?(ai/ar*100):0, top=m.slice().sort(function(a,b){return (+b.alcance||0)-(+a.alcance||0);})[0];
+      ar=soma(m,'alcance'), ai=soma(m,'interacoes'), med=PO(m).length?Math.round(ar/PO(m).length):0, IS=A()==='mentorias'?(DB.igSemana||{}).atual:null, IA=A()==='mentorias'?(DB.igSemana||{}).anterior:null, tx=ar?(ai/ar*100):0, top=m.filter(function(p){return p.tipo!=='Total do mês';}).sort(function(a,b){return (+b.alcance||0)-(+a.alcance||0);})[0];
     var K=function(l,v,s){ return '<div class="hm-t" style="cursor:default"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; };
     var TR=todasRedes(), usadas=REDES.filter(function(r){return TR.some(function(p){return rede(p)===r;});}), mm=TR.filter(function(p){return (p.data||'').slice(0,7)===mes;});
     var pills='<div class="rp-bar"><button class="'+(filtroRede?'':'on')+'" onclick="haIg.rede(\'\')">Todas as redes</button>'+usadas.map(function(r){ return '<button class="'+(filtroRede===r?'on':'')+'" onclick="haIg.rede(\''+r+'\')">'+r+' · '+N(soma(mm.filter(function(p){return rede(p)===r;}),'alcance'))+'</button>'; }).join('')+'</div>';
-    var h=pills+'<div class="hm-k" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+K('Alcance esta semana',N(IS?IS.alcance:soma(sem,'alcance')),IS?('semana anterior '+N(IA?IA.alcance:0)+' · dados do Instagram'):PO(sem).length+' post'+(PO(sem).length===1?'':'s'))+K('Alcance este mês',N(ar),PO(m).length+' post'+(PO(m).length===1?'':'s'))+K('Visualizações este mês',N(soma(m,'visualizacoes')),N(soma(t30,'visualizacoes'))+' nos últimos 30 dias')+K('Média por post',N(med),'no mês')+K('Interação',tx.toFixed(1).replace('.',',')+'%',N(ai)+' interações / alcance')+'</div>';
+    var dm=function(d){ return d?d.slice(8,10)+'/'+d.slice(5,7):'—'; }, ult=PO(L)[0], alt=DB.instaAlterado;
+    var fontes='<details class="hm-c" style="margin-bottom:12px;font-size:12.5px;line-height:1.7"><summary style="cursor:pointer;font-weight:600">De onde vêm os números e o que querem dizer</summary>'
+      +'<div style="margin-top:8px"><b>Semana:</b> '+(IS&&IS.de?'resumo semanal do Instagram de '+dm(IS.de)+' a '+dm(IS.ate):'soma dos posts registados nesta semana')+'.<br><b>Mês, média e interação:</b> soma do que está registado na lista de posts deste mês.<br>'
+      +'<b>Alcance:</b> contas diferentes que viram o conteúdo.<br><b>Visualizações:</b> vezes que o conteúdo foi visto, contando repetições.<br><b>Interações:</b> gostos, comentários, partilhas e guardados.<br><b>Interação (%):</b> interações a dividir pelo alcance.</div></details>';
+    var quando='<div style="font-size:11.5px;color:var(--g4);margin:-4px 0 10px">Último post registado: '+(ult?dm(ult.data):'—')+' · '+(alt?'lista alterada aqui a '+new Date(alt).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'hora da última atualização ainda não registada')+'</div>';
+    var h=pills+'<div class="hm-k" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+K('Alcance · '+(IS&&IS.de?dm(IS.de)+' a '+dm(IS.ate):dm(seg)+' a '+dm(addD(seg,6))),N(IS?IS.alcance:soma(sem,'alcance')),IS?('semana anterior '+N(IA?IA.alcance:0)+' · dados do Instagram'):PO(sem).length+' post'+(PO(sem).length===1?'':'s'))+K('Alcance · '+dm(mes+'-01')+' a '+dm(hoje),N(ar),PO(m).length+' post'+(PO(m).length===1?'':'s'))+K('Visualizações · mês',N(soma(m,'visualizacoes')),N(soma(t30,'visualizacoes'))+' nos últimos 30 dias')+K('Média por post · mês',N(med),'no mês')+K('Interação · mês',tx.toFixed(1).replace('.',',')+'%',N(ai)+' interações / alcance')+'</div>';
+    h+=quando+fontes;
     h+='<div class="hm-c" style="margin-bottom:12px"><div class="hm-ch"><h3>Adicionar post</h3></div><div class="ig-f">'
       +'<div><label>Data</label><input class="fi" type="date" id="ig-d" value="'+hoje+'"></div>'
       +'<div><label>Perfil (rede social)</label><select class="fi" id="ig-pf">'+(PF().length?PF().map(function(x){return '<option value="'+x.id+'">'+esc(pfTxt(x))+'</option>';}).join(''):'<option value="">Registe um perfil abaixo</option>')+'</select></div>'
@@ -10651,9 +10657,11 @@ window.haMktX=(function(){
       +'<details style="margin-top:8px"'+(PF().length?'':' open')+'><summary style="cursor:pointer;font-size:12px;color:var(--g);font-weight:600">Os meus perfis ('+PF().length+') · registar novo</summary><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><select class="fi" id="ig-nr" style="width:auto">'+REDES.map(function(r){return '<option>'+r+'</option>';}).join('')+'</select><input class="fi" id="ig-nn" placeholder="Nome do perfil, ex.: @jonassilva.pt" style="width:240px"><button class="btn bs bsm" onclick="haIg.pfAdd()">Guardar perfil</button></div>'
         +(PF().length?'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+PF().map(function(x){return '<span class="tag" style="gap:6px">'+esc(pfTxt(x))+' <a style="cursor:pointer" title="Remover perfil" onclick="haIg.pfDel('+x.id+')">✕</a></span>';}).join('')+'</div>':'')+'</details>'
       +'<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:var(--g);font-weight:600">Colar vários de uma vez</summary><textarea class="fi" id="ig-bulk" rows="4" style="margin-top:6px" placeholder="Uma linha por post: data; rede; tipo; tema; alcance; interações&#10;12/11; Instagram; Reel; Workshop; 4500; 210"></textarea><button class="btn bs bsm" style="margin-top:6px" onclick="haIg.bulk()">Importar linhas</button></details></div>';
-    h+='<div class="hm-g" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"><div class="hm-c"><div class="hm-ch"><h3>Alcance por semana</h3></div>'+barras(semanas(L))+'<div style="font-size:11.5px;color:var(--g4)">Últimos 30 dias: <b>'+N(soma(t30,'alcance'))+'</b> de alcance em '+t30.length+' posts'+(top?' · melhor do mês: <b>'+esc(top.tema||top.tipo)+'</b> ('+N(top.alcance)+')':'')+'</div></div>'
-      +'<div class="hm-c" style="overflow:auto"><div class="hm-ch"><h3>Posts ('+L.length+')</h3></div>'+(L.length?'<table class="ig-t"><tr><th>Data</th><th>Perfil</th><th>Tipo</th><th>Tema</th><th style="text-align:right">Alcance</th><th style="text-align:right">Visualizações</th><th style="text-align:right">Interações</th><th></th></tr>'
-        +L.slice(0,60).map(function(p){ return '<tr><td>'+fmtDate(p.data)+'</td><td>'+esc(p.perfil&&pfDe(p.perfil)?pfTxt(pfDe(p.perfil)):rede(p))+'</td><td>'+esc(p.tipo||'')+'</td><td>'+esc(p.tema||'')+(p.colab?'<div style="font-size:10.5px;color:var(--g4)">colab com '+esc(p.colabCom||'—')+'</div>':'')+'</td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.alcance||0)+'" onchange="haIg.set('+p.id+',\'alcance\',this.value)"></td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.visualizacoes||0)+'" onchange="haIg.set('+p.id+',\'visualizacoes\',this.value)"></td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.interacoes||0)+'" onchange="haIg.set('+p.id+',\'interacoes\',this.value)"></td><td><button class="btn bsm" onclick="haIg.del('+p.id+')" title="Apagar">✕</button></td></tr>'; }).join('')+'</table>':'<div class="hm-e">Ainda sem posts. Adicione o primeiro acima, com o alcance que vê nas estatísticas do Instagram.</div>')+'</div></div>';
+    h+='<div class="hm-g" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"><div class="hm-c"><div class="hm-ch"><h3>Alcance por semana</h3></div>'+barras(semanas(PO(L)))+'<div style="font-size:11.5px;color:var(--g4)">Últimos 30 dias: <b>'+N(soma(PO(t30),'alcance'))+'</b> de alcance em '+PO(t30).length+' posts'+(top?' · melhor do mês: <b>'+esc(top.tema||top.tipo)+'</b> ('+N(top.alcance)+')':'')+'</div></div>'
+      +'<div class="hm-c" style="overflow:auto"><div class="hm-ch"><h3>Posts ('+PO(L).length+')</h3></div>'+(PO(L).length?'<table class="ig-t"><tr><th>Data</th><th>Perfil</th><th>Tipo</th><th>Tema</th><th style="text-align:right">Alcance</th><th style="text-align:right">Visualizações</th><th style="text-align:right">Interações</th><th></th></tr>'
+        +PO(L).slice(0,60).map(function(p){ return '<tr><td>'+fmtDate(p.data)+'</td><td>'+esc(p.perfil&&pfDe(p.perfil)?pfTxt(pfDe(p.perfil)):rede(p))+'</td><td>'+esc(p.tipo||'')+'</td><td>'+esc(p.tema||'')+(p.colab?'<div style="font-size:10.5px;color:var(--g4)">colab com '+esc(p.colabCom||'—')+'</div>':'')+'</td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.alcance||0)+'" onchange="haIg.set('+p.id+',\'alcance\',this.value)"></td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.visualizacoes||0)+'" onchange="haIg.set('+p.id+',\'visualizacoes\',this.value)"></td><td style="text-align:right"><input class="n" type="number" min="0" value="'+(+p.interacoes||0)+'" onchange="haIg.set('+p.id+',\'interacoes\',this.value)"></td><td><button class="btn bsm" onclick="haIg.del('+p.id+')" title="Apagar">✕</button></td></tr>'; }).join('')+'</table>':'<div class="hm-e">Ainda sem posts. Adicione o primeiro acima, com o alcance que vê nas estatísticas do Instagram.</div>')+'</div></div>';
+    var TM=L.filter(function(p){return p.tipo==='Total do mês';});
+    if(TM.length) h+='<div class="hm-c" style="margin-top:12px;overflow:auto"><div class="hm-ch"><h3>Totais mensais</h3></div><table class="ig-t"><tr><th>Data</th><th>Descrição</th><th style="text-align:right">Alcance</th><th style="text-align:right">Visualizações</th><th style="text-align:right">Interações</th></tr>'+TM.map(function(p){ return '<tr><td>'+fmtDate(p.data)+'</td><td>'+esc(p.tema||'')+'</td><td style="text-align:right">'+N(p.alcance)+'</td><td style="text-align:right">'+N(p.visualizacoes)+'</td><td style="text-align:right">'+N(p.interacoes)+'</td></tr>'; }).join('')+'</table></div>';
     return h;
   }
   window.haIg={
@@ -10664,15 +10672,15 @@ window.haMktX=(function(){
       var pid=g('ig-pf'); if(!pid){ toast('Registe e escolha o perfil (rede social)','#C0392B'); return; }
       var pfx=pfDe(pid), co=document.getElementById('ig-co').checked, com='';
       if(co){ var w=g('ig-cw'); com=(w==='outro')?g('ig-cx').trim():pfTxt(pfDe(w)); if(!com){ toast('Indique com quem foi a colaboração','#C0392B'); return; } if(w==pid){ toast('Escolha outro perfil para a colaboração','#C0392B'); return; } }
-      D().push({id:uid(),data:d,perfil:pfx.id,rede:pfx.rede,colab:co,colabCom:com,tipo:g('ig-ti'),tema:g('ig-te').trim(),alcance:+g('ig-a')||0,visualizacoes:+g('ig-v')||0,interacoes:+g('ig-i')||0,area:A()||'mentorias'}); save(); renderAll(); toast('✓ Post adicionado'); },
+      D().push({id:uid(),data:d,perfil:pfx.id,rede:pfx.rede,colab:co,colabCom:com,tipo:g('ig-ti'),tema:g('ig-te').trim(),alcance:+g('ig-a')||0,visualizacoes:+g('ig-v')||0,interacoes:+g('ig-i')||0,area:A()||'mentorias'}); DB.instaAlterado=new Date().toISOString(); save(); renderAll(); toast('✓ Post adicionado'); },
     bulk:function(){ var t=document.getElementById('ig-bulk').value, n=0;
       t.split('\n').forEach(function(ln){ var c=ln.split(/\t|;/).map(function(x){return x.trim();}); if(c.length<3) c=ln.split(',').map(function(x){return x.trim();}); var d=isoDe(c[0]); if(!d) return;
         var nums=c.slice(1).filter(function(x){return /^\d[\d\s.]*$/.test(x);}).map(function(x){return +x.replace(/[\s.]/g,'');}), txt=c.slice(1).filter(function(x){return !/^\d[\d\s.]*$/.test(x);});
         if(!nums.length) return; var rd=REDES.filter(function(r){return txt.some(function(x){return x.toLowerCase()===r.toLowerCase();});})[0]||'Instagram'; txt=txt.filter(function(x){return x.toLowerCase()!==rd.toLowerCase();}); D().push({id:uid(),data:d,rede:rd,tipo:txt[0]||'Reel',tema:txt[1]||'',alcance:nums[0]||0,interacoes:nums[1]||0,area:A()||'mentorias'}); n++; });
-      if(!n){ toast('Nenhuma linha reconhecida. Use: data; tipo; tema; alcance; interações','#C0392B'); return; } save(); renderAll(); toast('✓ '+n+' post'+(n>1?'s':'')+' importado'+(n>1?'s':'')); },
+      if(!n){ toast('Nenhuma linha reconhecida. Use: data; tipo; tema; alcance; interações','#C0392B'); return; } DB.instaAlterado=new Date().toISOString(); save(); renderAll(); toast('✓ '+n+' post'+(n>1?'s':'')+' importado'+(n>1?'s':'')); },
     rede:function(r){ filtroRede=r; renderAll(); },
-    set:function(id,k,v){ var p=D().find(function(x){return x.id===id;}); if(!p) return; p[k]=+v||0; save(); renderAll(); },
-    del:function(id){ if(!confirm('Apagar este post?')) return; DB.instaPosts=D().filter(function(x){return x.id!==id;}); save(); renderAll(); }
+    set:function(id,k,v){ var p=D().find(function(x){return x.id===id;}); if(!p) return; p[k]=+v||0; DB.instaAlterado=new Date().toISOString(); save(); renderAll(); },
+    del:function(id){ if(!confirm('Apagar este post?')) return; DB.instaPosts=D().filter(function(x){return x.id!==id;}); DB.instaAlterado=new Date().toISOString(); save(); renderAll(); }
   };
   if(window.haMktX) haMktX.instagram=instagram;
 })();
