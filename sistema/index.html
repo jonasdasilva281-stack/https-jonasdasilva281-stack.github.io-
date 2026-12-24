@@ -12497,7 +12497,9 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
     L.filter(function(l){return l.etapa==='followup'&&l.proxData&&l.proxData<=h&&!comReuniao[l.id];}).forEach(function(l){ precisa.push(item(l.nome,'Follow up desde '+fmtDate(l.proxData),'Pipeline','pipeline')); });
     var tarefas=[];
     ((DB.captacao&&DB.captacao.passos)||[]).filter(function(x){return !x.feito&&minha(x)&&x.data&&x.data<=h;}).forEach(function(x){ tarefas.push('<div class="p2-r"><input type="checkbox" style="accent-color:var(--g);width:17px;height:17px" onchange="haCap.tick('+x.id+',this.checked)"><div class="n"><b>'+esc(x.t)+'</b><small>'+(x.data<h?'atrasado desde '+fmtDate(x.data):'hoje')+'</small></div></div>'); });
-    (DB.conteudo||[]).filter(function(c){return c.estado!=='Publicado'&&minha(c)&&c.data&&c.data<=addD(h,2);}).forEach(function(c){ tarefas.push(item('Publicar: '+c.titulo,c.data<h?'atrasado desde '+fmtDate(c.data):c.data===h?'hoje':fmtDate(c.data),'Abrir','marketing')); });
+    var porPub=(DB.conteudo||[]).filter(function(c){return c.estado!=='Publicado'&&minha(c)&&c.data&&c.data<=addD(h,2);}), antigos=porPub.filter(function(c){return c.data<addD(h,-7);}).length;
+    porPub.filter(function(c){return c.data>=addD(h,-7);}).forEach(function(c){ tarefas.push(item('Publicar: '+c.titulo,c.data<h?'atrasado desde '+fmtDate(c.data):c.data===h?'hoje':fmtDate(c.data),'Abrir','marketing')); });
+    if(antigos) tarefas.push(item(antigos+(antigos===1?' conteúdo':' conteúdos')+' por publicar há mais de uma semana','Publicar, mudar a data ou apagar','Abrir','marketing'));
     var k=function(t,v){ return '<div><span>'+t+'</span><b>'+v+'</b></div>'; };
     var o='<div class="p2-k">'+k('Abordadas hoje',abHoje+' <small>/ '+meta+'</small>')+k('Responderam hoje',respHoje)+k('Chamadas · próximos 7 dias',prox.length)+k('Precisa de si',precisa.length)+'</div>';
     var mais=function(l,n,vazio){ return l.length?l.slice(0,n).join('')+(l.length>n?'<div style="font-size:11.5px;color:var(--g4);padding-top:8px">e mais '+(l.length-n)+'</div>':''):'<div style="font-size:12.5px;color:var(--g4);padding:10px 0">'+vazio+'</div>'; };
@@ -12506,12 +12508,13 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
     // funis
     var ab30=pessoas.filter(function(p){return msg(p,function(d){return d>=ini;}).length;});
     var rp30=ab30.filter(function(p){return p.respondeuEm||p.estado==='respondeu'||p.estado==='qualificado';}).length;
+    var semNome=P.reduce(function(n,p){return n+(p.estado==='contador'?msg(p,function(d){return d>=ini;}).length:0);},0);
     var marc=(DB.reunioes||[]).filter(function(r){return r.personType==='lead'&&porId[r.personId]&&r.data>=ini;}).length;
     var fechou=function(f){ return L.filter(function(l){return l.etapa==='fechado'&&(l.interacoes||[]).some(function(i){return /→ Fechado/.test(i.nota||'')&&f(dia(i.data));});}).length; };
     var IP=(DB.instaPosts||[]).filter(function(p){return minha(p)&&(p.data||'').slice(0,7)===mes;});
     var soma=function(c){ return IP.reduce(function(s,p){return s+(+p[c]||0);},0); };
     var novos=L.filter(function(l){return dia(l.createdAt).slice(0,7)===mes;}).length;
-    o+='<div class="p2-g">'+funil('Prospeção','Últimos 30 dias',[['Abordadas',ab30.length],['Responderam',rp30],['Chamadas marcadas',marc],['Vendas fechadas',fechou(function(d){return d>=ini;})]])
+    o+='<div class="p2-g">'+funil('Prospeção','Últimos 30 dias',[['Abordadas',ab30.length+semNome],['Responderam',rp30],['Chamadas marcadas',marc],['Vendas fechadas',fechou(function(d){return d>=ini;})]])
       +funil('Marketing','Este mês',[['Alcance',soma('alcance')],['Interações',soma('interacoes')],['Leads novos',novos],['Vendas fechadas',fechou(function(d){return d.slice(0,7)===mes;})]])+'</div>';
     return o;
   }
