@@ -12233,7 +12233,7 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
         el.textContent=c?'Entregues '+c.entregues+' · Abertos '+c.abertos+pc(c.abertos,c.entregues)+' · Cliques '+c.cliques+pc(c.cliques,c.entregues)+(c.devolvidos?' · Devolvidos '+c.devolvidos:''):'';
       });
       var reg=j.registo, off=reg&&(reg.aberturas===false||reg.cliques===false);
-      nota.textContent='Resultados contados desde '+fmtDate(String(j.desde).slice(0,10))+'.'+(off?' Atenção: o registo de aberturas ou cliques está desligado na Resend.':' As aberturas são aproximadas.');
+      nota.textContent='Resultados contados desde '+fmtDate(String(j.desde).slice(0,10))+'.'+(off?' Atenção: o registo de aberturas ou cliques está desligado na Resend.':(reg&&(reg.dns||[]).some(function(d){return d.status!=='verified';}))?' Falta o registo DNS para contar aberturas e cliques.':' As aberturas são aproximadas.');
     }catch(err){ nota.textContent='Relatório indisponível: '+err.message; }
   }
   function dados(){ return {assunto:$('ce-ass').value.trim(),texto:$('ce-txt').value.trim(),botao:$('ce-bt').value.trim(),link:$('ce-link').value.trim()}; }
