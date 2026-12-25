@@ -4403,6 +4403,18 @@ function dbSave(data){
   return _saveChain;
 }
 
+// Segurança: dados que vêm de fora (formulários, pagamentos) nunca podem virar HTML no ecrã.
+var CAMPOS_NOME={nome:1,contacto:1,contato:1,insta:1,instagram:1,who:1,tel:1,email:1,waNum:1};
+function limparExternos(o,chave){
+  if(typeof o==='string'){
+    var t=o.replace(/<(?=[A-Za-z\/!])/g,'‹');
+    return CAMPOS_NOME[chave]?t.replace(/"/g,'”'):t;
+  }
+  if(o&&typeof o==='object') for(var k in o) o[k]=limparExternos(o[k],k);
+  return o;
+}
+function limparDB(){ ['leads','reunioes','pagamentos','mentorados'].forEach(function(k){ if(DB[k]) limparExternos(DB[k],k); }); }
+
 async function dbLoad(){
   if(DB_MODE==='supabase'){
     var h=haHdr();
@@ -4414,6 +4426,7 @@ async function dbLoad(){
         if(Array.isArray(rows)){
           if(rows[0]&&rows[0].data){
             Object.assign(DB,JSON.parse(rows[0].data));
+            limparDB();
             _lastSyncAt=rows[0].updated_at||null;
           }
           _loadOK=true; _loadedTotal=dbTotal(DB);
