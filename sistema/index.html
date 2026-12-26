@@ -11041,6 +11041,7 @@ window.haMktX=(function(){
   function link(f){ var u=location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,'')+'ficha.html?t='+encodeURIComponent(f.token); return f.snap?u+'&k=s#d='+b64(f.snap):u; }
   function nomeServico(f){ return f&&f.snap?f.snap.n:'90D'; }
   /* Ficha de um serviço da Solutions, feita a partir do produto e da venda */
+  function areaV(v){ var p=(DB.produtos||[]).find(function(x){return x.nome===v.produto;})||{}; return v.area||p.area||'mentorias'; }
   function snapDe(v){
     var p=(DB.produtos||[]).find(function(x){return x.id===v.produtoId;})||(DB.produtos||[]).find(function(x){return x.nome===v.produto;})||{};
     var pg=(DB.pagamentos||[]).find(function(x){return x.grupoId===v.grupoId;})||{}, valor=Math.round((pg.valorTotal||p.valor||0)*100)/100;
@@ -11050,7 +11051,12 @@ window.haMktX=(function(){
       var r=(DB.produtos||[]).find(function(x){ return x.tipo==='recorrente'&&x.area===p.area&&Number(x.valor)===Number(mm[1])&&palavras.some(function(w){return nrm(x.nome).indexOf(w)>=0;}); });
       if(r) mensal=r.nome+': '+(r.desc||'');
     }
-    return {n:String(v.produto||''),v:valor,d:desc,c:String(p.condicoes||(pg.totalParcelas>1?pg.totalParcelas+' prestações':'')),m:mensal,p:v.fim?String(v.fim).split('-').reverse().join('/'):'',r:p.tipo==='recorrente'?1:0};
+    var s={n:String(v.produto||''),v:valor,d:desc,c:String(p.condicoes||(pg.totalParcelas>1?pg.totalParcelas+' prestações':'')),m:mensal,p:v.fim?String(v.fim).split('-').reverse().join('/'):'',r:p.tipo==='recorrente'?1:0};
+    if(areaV(v)==='mentorias'){
+      s.a='m'; s.e=(p.entregaveis||[]).reduce(function(t,x){return t+(x.u==='encontros'?Number(x.q)||0:0);},0);
+      s.c=pg.totalParcelas>1?pg.totalParcelas+' prestações':(p.tipo==='recorrente'?'Mensalidade no início de cada mês':'1 pagamento');
+    }
+    return s;
   }
   function quando(iso){ if(!iso) return '—'; var d=new Date(iso); return d.toLocaleDateString('pt-PT')+' às '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}); }
   function fichaDe(a){
@@ -11075,9 +11081,13 @@ window.haMktX=(function(){
     (DB.vendas||[]).forEach(function(v){
       if(!v.cliente||v.oferta) return;
       if(!eh90D(v)){
-        if(v.area!=='solutions'||String(v.data||'')<'2026-12-26') return;
+        if(String(v.data||'')<'2026-12-26') return;
+        var lab=areaV(v)==='mentorias';
         var ja=fichas().find(function(f){ return f.grupoId===v.grupoId; });
-        if(ja){ if(!ja.preenchidaEm){ var novo=snapDe(v); if(resumo(novo)!==resumo(ja.snap)){ ja.snap=novo; mud++; } } return; }
+        /* No Lab a ficha nasce sozinha só em programas e mensalidades (não em kits, livros ou eventos) e uma vez por cliente e serviço. */
+        if(lab&&!ja){ var pr=(DB.produtos||[]).find(function(x){return x.nome===v.produto;})||{};
+          if((pr.tipo!=='parcelado'&&pr.tipo!=='recorrente')||fichas().some(function(f){return f.snap&&f.snap.n===v.produto&&nrm(f.para)===nrm(v.cliente);})) return; }
+        if(ja){ if(!lab&&!ja.preenchidaEm){ var novo=snapDe(v); if(resumo(novo)!==resumo(ja.snap)){ ja.snap=novo; mud++; } } return; }
         var mt=(DB.mentorados||[]).find(function(x){ return v.mentoradoId?x.id===v.mentoradoId:nrm(x.nome)===nrm(v.cliente); });
         fichas().push({id:uid(),token:rnd(),key:mt?'m'+mt.id:'c'+nrm(v.cliente),para:v.cliente,grupoId:v.grupoId,snap:snapDe(v),auto:true,criadaEm:new Date().toISOString()}); nomes.push(v.cliente); return;
       }

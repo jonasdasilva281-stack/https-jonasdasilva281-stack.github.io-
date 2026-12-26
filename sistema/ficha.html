@@ -191,22 +191,32 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
     }catch(x){ $('main').classList.add('hide'); $('invalido').classList.remove('hide'); return; }
     montar();
   }
+  /* Ficha do braço educacional (S.a==='m'): encontros, faltas e materiais, com a marca Advance Lab. */
   function montar(){
+    var lab=S.a==='m', marca=lab?'Advance Lab':'Hub Advance Solutions';
     function E(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
     var n=0, h='';
     function sec(t,c){ h+='<h2>'+(++n+1)+'. '+t+'</h2>'+c; }
     sec('Serviço contratado','<p><b>'+E(S.n)+'</b></p>'+(S.d?'<p>'+E(S.d)+'</p>':'')+(S.p?'<p><b>Prazo de entrega:</b> '+E(S.p)+', desde que o Cliente envie a tempo o que for pedido.</p>':''));
     sec('Investimento','<p><b>Valor:</b> '+E(S.v)+' €'+(S.r?' por mês':'')+'.</p>'+(S.c?'<p><b>Pagamento:</b> '+E(S.c)+'.</p>':'')+(S.m?'<p><b>Serviço mensal, à parte:</b> '+E(S.m)+'</p>':'')+'<p>Em caso de atraso no pagamento, o serviço fica suspenso até à regularização.</p>');
+    if(lab){
+      if(S.e) sec('Encontros','<p>O serviço inclui '+E(S.e)+' encontro'+(S.e>1?'s':'')+(S.r?' (conforme o plano)':'')+'. São marcados com antecedência e o horário fica reservado para o Cliente. Falta sem aviso de pelo menos 24 horas conta como encontro realizado. Um encontro pode ser remarcado uma única vez, com 24 horas de antecedência. Os encontros não utilizados até ao fim do prazo não são transferidos nem reembolsados.</p>');
+      sec('Materiais e propriedade intelectual','<p>Os métodos, modelos, aulas e materiais são propriedade do Advance Lab e destinam-se ao uso exclusivo do Cliente. É proibido revender, partilhar, copiar ou divulgar estes materiais a terceiros.</p>');
+      sec('Resultados','<p>O Advance Lab entrega o que está descrito. Os resultados dependem da aplicação pelo Cliente, do mercado e da oferta, e <b>não há garantia de resultados específicos</b>.</p>');
+      sec('Cancelamento e reembolso','<p>Depois de entregue o acesso ou iniciado o acompanhamento, não há reembolso dos valores já pagos.'+(S.r?' A mensalidade pode ser cancelada com 30 dias de aviso.':' O Cliente que desistir continua obrigado a pagar o valor total contratado.')+'</p>');
+    }else{
     sec('O que não está incluído','<ul><li>Verba de anúncios (Meta, Google ou outros), paga pelo Cliente à plataforma.</li><li>Ferramentas, domínios, alojamento e subscrições de terceiros.</li><li>Trabalho não descrito no ponto 2, que é orçamentado à parte.</li></ul>');
     sec('Compromissos do Cliente','<p>O Cliente envia os acessos, materiais e informações pedidos em até 48 horas. Os atrasos do Cliente adiam o prazo de entrega na mesma medida.</p>');
     sec('Resultados','<p>A Hub Advance Solutions entrega o serviço descrito. Os resultados (clientes, vendas, faturação) dependem do mercado, da oferta e do investimento do Cliente, e <b>não há garantia de resultados específicos</b>.</p>');
     sec('Cancelamento e reembolso','<p>Depois de iniciado o trabalho, não há reembolso dos valores já pagos.</p>'+((S.r||S.m)?'<p>No serviço mensal, cumprido o período mínimo indicado (se houver), o Cliente pode cancelar com 30 dias de aviso.</p>':''));
-    sec('Dados e proteção','<p>As informações do negócio são confidenciais. Os dados desta ficha são usados apenas para o serviço, faturação e contacto, de acordo com o RGPD.</p><label class="chk"><input type="checkbox" id="comunic"><span>O Cliente aceita receber comunicações da Hub Advance Solutions (novidades e ofertas).</span></label>');
-    sec('Uso de imagem e resultados','<label class="chk"><input type="radio" name="img" value="sim"><span>O Cliente autoriza a Hub Advance Solutions a divulgar o seu nome, imagem e resultados como caso de sucesso.</span></label><label class="chk"><input type="radio" name="img" value="nao"><span>O Cliente não autoriza.</span></label>');
+    }
+    sec('Dados e proteção','<p>As informações do negócio são confidenciais. Os dados desta ficha são usados apenas para o serviço, faturação e contacto, de acordo com o RGPD.</p><label class="chk"><input type="checkbox" id="comunic"><span>O Cliente aceita receber comunicações '+(lab?'do ':'da ')+marca+' (novidades e ofertas).</span></label>');
+    sec('Uso de imagem e resultados','<label class="chk"><input type="radio" name="img" value="sim"><span>O Cliente autoriza '+(lab?'o ':'a ')+marca+' a divulgar o seu nome, imagem e resultados como caso de sucesso.</span></label><label class="chk"><input type="radio" name="img" value="nao"><span>O Cliente não autoriza.</span></label>');
     sec('Declaração do Cliente','<p>O Cliente declara que contrata o serviço para o seu negócio, que leu e aceita todos os pontos desta ficha e que os dados indicados são verdadeiros. Aplica-se a lei portuguesa, com foro na comarca de Lisboa.</p>');
     document.querySelector('.term').innerHTML=h;
     document.querySelector('.term').nextElementSibling.querySelector('h2').textContent=(n+2)+'. Assinatura';
     document.querySelector('h1').textContent='Ficha de Adesão: '+S.n;
+    if(lab){ document.title='Ficha de Adesão — Advance Lab'; document.querySelector('.top b').textContent=marca; document.querySelector('.foot').textContent='Advance Lab · hubadvance.pt'; document.querySelector('.top img').classList.add('hide'); }
   }
   $('form').addEventListener('submit',async function(e){
     e.preventDefault(); erro('');
