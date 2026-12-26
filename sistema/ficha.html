@@ -181,6 +181,33 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
   if(!/^[A-Za-z0-9_-]{16,64}$/.test(token)){ $('main').classList.add('hide'); $('invalido').classList.remove('hide'); return; }
   function erro(m){ $('err').textContent=m||''; }
   function v(i){ return ($(i).value||'').trim(); }
+  /* Ficha de um serviço: os dados do produto vêm no link (&k=s#d=…). Sem eles, o link é inválido. */
+  var S=null;
+  if(new URLSearchParams(location.search).get('k')==='s'){
+    try{
+      var bin=atob(location.hash.replace(/^#d=/,'').replace(/-/g,'+').replace(/_/g,'/'));
+      S=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,function(c){return c.charCodeAt(0);})));
+      if(!S.n||!S.v) throw 0;
+    }catch(x){ $('main').classList.add('hide'); $('invalido').classList.remove('hide'); return; }
+    montar();
+  }
+  function montar(){
+    function E(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+    var n=0, h='';
+    function sec(t,c){ h+='<h2>'+(++n+1)+'. '+t+'</h2>'+c; }
+    sec('Serviço contratado','<p><b>'+E(S.n)+'</b></p>'+(S.d?'<p>'+E(S.d)+'</p>':'')+(S.p?'<p><b>Prazo de entrega:</b> '+E(S.p)+', desde que o Cliente envie a tempo o que for pedido.</p>':''));
+    sec('Investimento','<p><b>Valor:</b> '+E(S.v)+' €'+(S.r?' por mês':'')+'.</p>'+(S.c?'<p><b>Pagamento:</b> '+E(S.c)+'.</p>':'')+(S.m?'<p><b>Serviço mensal, à parte:</b> '+E(S.m)+'</p>':'')+'<p>Em caso de atraso no pagamento, o serviço fica suspenso até à regularização.</p>');
+    sec('O que não está incluído','<ul><li>Verba de anúncios (Meta, Google ou outros), paga pelo Cliente à plataforma.</li><li>Ferramentas, domínios, alojamento e subscrições de terceiros.</li><li>Trabalho não descrito no ponto 2, que é orçamentado à parte.</li></ul>');
+    sec('Compromissos do Cliente','<p>O Cliente envia os acessos, materiais e informações pedidos em até 48 horas. Os atrasos do Cliente adiam o prazo de entrega na mesma medida.</p>');
+    sec('Resultados','<p>A Hub Advance Solutions entrega o serviço descrito. Os resultados (clientes, vendas, faturação) dependem do mercado, da oferta e do investimento do Cliente, e <b>não há garantia de resultados específicos</b>.</p>');
+    sec('Cancelamento e reembolso','<p>Depois de iniciado o trabalho, não há reembolso dos valores já pagos.</p>'+((S.r||S.m)?'<p>No serviço mensal, cumprido o período mínimo indicado (se houver), o Cliente pode cancelar com 30 dias de aviso.</p>':''));
+    sec('Dados e proteção','<p>As informações do negócio são confidenciais. Os dados desta ficha são usados apenas para o serviço, faturação e contacto, de acordo com o RGPD.</p><label class="chk"><input type="checkbox" id="comunic"><span>O Cliente aceita receber comunicações da Hub Advance Solutions (novidades e ofertas).</span></label>');
+    sec('Uso de imagem e resultados','<label class="chk"><input type="radio" name="img" value="sim"><span>O Cliente autoriza a Hub Advance Solutions a divulgar o seu nome, imagem e resultados como caso de sucesso.</span></label><label class="chk"><input type="radio" name="img" value="nao"><span>O Cliente não autoriza.</span></label>');
+    sec('Declaração do Cliente','<p>O Cliente declara que contrata o serviço para o seu negócio, que leu e aceita todos os pontos desta ficha e que os dados indicados são verdadeiros. Aplica-se a lei portuguesa, com foro na comarca de Lisboa.</p>');
+    document.querySelector('.term').innerHTML=h;
+    document.querySelector('.term').nextElementSibling.querySelector('h2').textContent=(n+2)+'. Assinatura';
+    document.querySelector('h1').textContent='Ficha de Adesão: '+S.n;
+  }
   $('form').addEventListener('submit',async function(e){
     e.preventDefault(); erro('');
     var nome=v('nome'), empresa=v('empresa'), nif=v('nif'), tel=v('telefone'), email=v('email'), ass=v('assinatura');
@@ -188,11 +215,11 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
     if(!nome||!empresa||!nif||!tel||!email){ erro('Preencha os dados do ponto 1 (os campos com *).'); $('nome').scrollIntoView({behavior:'smooth',block:'center'}); return; }
     if(!/^\S+@\S+\.\S+$/.test(email)){ erro('O email não parece estar certo.'); return; }
     if(tel.replace(/\D/g,'').length<9){ erro('O telefone não parece estar certo.'); return; }
-    if(!img){ erro('Escolha uma opção no ponto 12 (uso de imagem).'); return; }
+    if(!img){ erro('Escolha uma opção sobre o uso de imagem.'); return; }
     if(!$('aceito').checked){ erro('Para enviar, tem de aceitar as condições.'); return; }
     if(ass.length<5||ass.indexOf(' ')<0){ erro('Escreva o seu nome completo na assinatura.'); return; }
     var body={token:token,nome:nome,empresa:empresa,nif:nif,telefone:tel,email:email,instagram:v('instagram'),site:v('site'),assinatura:ass,
-      aceita_condicoes:true,aceita_comunicacoes:$('comunic').checked,autoriza_imagem:img==='sim',versao:VERSAO,user_agent:navigator.userAgent.slice(0,240)};
+      aceita_condicoes:true,aceita_comunicacoes:$('comunic').checked,autoriza_imagem:img==='sim',versao:S?'SERV-v1-2026-12-26':VERSAO,produto:S?[S.n,S.v+' €',S.d,S.c,S.m,S.p].join(' | '):undefined,user_agent:navigator.userAgent.slice(0,240)};
     $('enviar').disabled=true; $('enviar').textContent='A enviar…';
     try{
       var r=await fetch(URL_+'/rest/v1/'+TAB,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(body)});
@@ -201,7 +228,7 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
       else{
         var d=new Date();
         $('quando').textContent=d.toLocaleDateString('pt-PT')+' às '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
-        $('resumo').innerHTML=[['Cliente',nome],['Empresa',empresa],['NIF',nif],['Telefone',tel],['Email',email],['Assinatura',ass],['Serviço','90D: Acompanhamento de 3 meses · 697 € (IVA incluído)']].map(function(x){
+        $('resumo').innerHTML=[['Cliente',nome],['Empresa',empresa],['NIF',nif],['Telefone',tel],['Email',email],['Assinatura',ass],['Serviço',S?S.n+' · '+S.v+' €':'90D: Acompanhamento de 3 meses · 697 € (IVA incluído)']].map(function(x){
           var dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=x[0]; dd.textContent=x[1]; return dt.outerHTML+dd.outerHTML; }).join('');
         $('form').classList.add('hide'); document.querySelector('.lead').classList.add('hide'); document.querySelector('h1').classList.add('hide'); $('feito').classList.remove('hide'); window.scrollTo(0,0);
         return;
