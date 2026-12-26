@@ -11038,7 +11038,10 @@ window.haMktX=(function(){
   function rnd(){ var al='abcdefghijklmnopqrstuvwxyz0123456789', a=new Uint8Array(20); (window.crypto||window.msCrypto).getRandomValues(a); var s=''; for(var i=0;i<a.length;i++) s+=al[a[i]%36]; return s; }
   function b64(o){ var b=new TextEncoder().encode(JSON.stringify(o)), s=''; for(var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
   function resumo(s){ return [s.n,s.v+' €',s.d,s.c,s.m,s.p].join(' | '); }
-  function link(f){ var u=location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,'')+'ficha.html?t='+encodeURIComponent(f.token); return f.snap?u+'&k=s#d='+b64(f.snap):u; }
+  function link(f){ var u=location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,'')+'ficha.html?t='+encodeURIComponent(f.token); return f.snap?u.replace('ficha.html','f/'+pagina(f.snap)+'.html')+'&k=s#d='+b64(f.snap):u; }
+  /* Cada serviço tem a sua página em f/, para a pré-visualização do link mostrar a imagem certa. Serviço novo usa a genérica. */
+  var SLUGS=[]; fetch('f/slugs.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(l){SLUGS=l;}).catch(function(){});
+  function pagina(s){ var g=String(s.n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); return SLUGS.indexOf(g)>=0?g:(s.a==='m'?'lab':'servico'); }
   function nomeServico(f){ return f&&f.snap?f.snap.n:'90D'; }
   /* Ficha de um serviço da Solutions, feita a partir do produto e da venda */
   function areaV(v){ var p=(DB.produtos||[]).find(function(x){return x.nome===v.produto;})||{}; return v.area||p.area||'mentorias'; }
