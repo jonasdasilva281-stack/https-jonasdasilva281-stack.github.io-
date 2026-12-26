@@ -7,12 +7,12 @@
 <title>Ficha de Adesão — Hub Advance Solutions</title>
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ficha de Adesão · Hub Advance Solutions">
-  <meta property="og:description" content="Preencha os seus dados em 2 minutos para começarmos o seu acompanhamento.">
-  <meta property="og:image" content="https://hubadvance.pt/sistema/og-ficha.jpg">
+  <meta property="og:description" content="Preencha os seus dados e aceite as condições do seu serviço.">
+  <meta property="og:image" content="https://hubadvance.pt/sistema/f/servico.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="Preencha os seus dados em 2 minutos para começarmos o seu acompanhamento.">
+  <meta name="description" content="Preencha os seus dados e aceite as condições do seu serviço.">
 <link rel="icon" href="favicon-32.png">
 <style>
 :root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--acc:#2563eb;--ok:#0f9d6b;--err:#c0392b}
@@ -210,6 +210,9 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
         if(!d){ invalido('Este link ainda não está disponível. Tente de novo daqui a um minuto ou peça à Hub Advance Solutions um novo link.'); return; }
         if(d.snap){ S=d.snap; montar(); }
         $('main').classList.remove('hide'); preparar();
+        /* Repõe o link do serviço na barra de endereço: quem o copiar daqui leva a imagem certa. */
+        var g=S?String(S.n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''):'90d';
+        fetch('/f/'+g+'.html',{method:'HEAD'}).then(function(r){ history.replaceState(null,'','/f/'+(r.ok?g:(S.a==='m'?'lab':'servico'))+'?t='+encodeURIComponent(token)); }).catch(function(){});
       })
       .catch(function(){ invalido('Não foi possível abrir a ficha. Verifique a internet e recarregue a página.'); });
   }

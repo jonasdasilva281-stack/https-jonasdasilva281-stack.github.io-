@@ -11066,7 +11066,8 @@ window.haMktX=(function(){
     var tel=d9(a.m&&(a.m.tel||a.m.contacto||a.m.whatsapp)), nome=nrm(a.nome), found=null;
     fichas().forEach(function(f){
       var hit=(f.key===a.k)||(f.preenchidaEm&&f.dados&&((tel&&d9(f.dados.telefone)===tel)||(nome&&nrm(f.dados.nome)===nome)));
-      if(hit&&(!found||(f.preenchidaEm&&!found.preenchidaEm))) found=f;
+      /* Uma aceite ganha sempre; entre as que faltam, ganha a do serviço comprado sobre um link 90D criado à mão. */
+      if(hit&&(!found||(f.preenchidaEm&&!found.preenchidaEm)||(!found.preenchidaEm&&f.snap&&!found.snap))) found=f;
     });
     return found;
   }
