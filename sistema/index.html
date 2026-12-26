@@ -11048,7 +11048,11 @@ window.haMktX=(function(){
   }
   function estado(f){ return !f?['Por enviar','#64748B','#F1F5F9']:(f.preenchidaEm?['Preenchida e aceite','#0F7B55','#E3F6EE']:[f.auto?'Em espera':'Enviada, à espera','#B45309','#FEF3C7']); }
   /* Venda 90D fechada: a ficha é criada sozinha e fica em espera até o cliente a preencher (vendas desde o 1.º 90D, 9 dez 2026). */
-  function eh90D(v){ return !v.oferta && v.produto!=='Acompanhamento €697' && (/\b90\s*d\b/i.test(v.produto||'')||Math.round(v.valorTotal||0)===697||Math.round((((DB.pagamentos||[]).find(function(p){return p.grupoId===v.grupoId;})||{}).valorTotal)||0)===697); }
+  function eh90D(v){
+    if(v.oferta||v.produto==='Acompanhamento €697') return false;
+    var pg=(DB.pagamentos||[]).find(function(p){return p.grupoId===v.grupoId;})||{};
+    return Math.round(v.valorTotal||pg.valorTotal||0)===697||(v.area==='solutions'&&/\b90\s*d\b/i.test(v.produto||''));
+  }
   function auto(){
     if(typeof DB==='undefined'||typeof _loadOK==='undefined'||!_loadOK) return;
     var nomes=[];
