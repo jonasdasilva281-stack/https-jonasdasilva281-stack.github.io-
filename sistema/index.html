@@ -11046,7 +11046,22 @@ window.haMktX=(function(){
     });
     return found;
   }
-  function estado(f){ return !f?['Por enviar','#64748B','#F1F5F9']:(f.preenchidaEm?['Preenchida e aceite','#0F7B55','#E3F6EE']:['Enviada, à espera','#B45309','#FEF3C7']); }
+  function estado(f){ return !f?['Por enviar','#64748B','#F1F5F9']:(f.preenchidaEm?['Preenchida e aceite','#0F7B55','#E3F6EE']:[f.auto?'Em espera':'Enviada, à espera','#B45309','#FEF3C7']); }
+  /* Venda 90D fechada: a ficha é criada sozinha e fica em espera até o cliente a preencher (vendas desde o 1.º 90D, 9 dez 2026). */
+  function eh90D(v){ return !v.oferta && v.produto!=='Acompanhamento €697' && (/\b90\s*d\b/i.test(v.produto||'')||Math.round(v.valorTotal||0)===697||Math.round((((DB.pagamentos||[]).find(function(p){return p.grupoId===v.grupoId;})||{}).valorTotal)||0)===697); }
+  function auto(){
+    if(typeof DB==='undefined'||typeof _loadOK==='undefined'||!_loadOK) return;
+    var nomes=[];
+    (DB.vendas||[]).forEach(function(v){
+      if(!v.cliente||String(v.data||'')<'2026-12-09'||!eh90D(v)) return;
+      var m=(DB.mentorados||[]).find(function(x){ return v.mentoradoId?x.id===v.mentoradoId:nrm(x.nome)===nrm(v.cliente); });
+      var a={k:m?'m'+m.id:'c'+nrm(v.cliente),m:m||null,nome:m?m.nome:v.cliente};
+      var n=nrm(a.nome);
+      if(fichaDe(a)||fichas().some(function(f){ return nrm(f.para)===n; })) return;
+      fichas().push({id:uid(),token:rnd(),key:a.k,para:a.nome,auto:true,criadaEm:new Date().toISOString()}); nomes.push(a.nome);
+    });
+    if(nomes.length){ save(); try{ toast('Ficha 90D pronta a enviar: '+nomes.join(', ')); }catch(e){} }
+  }
   function chip(f){ var s=estado(f); return '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;color:'+s[1]+';background:'+s[2]+'">'+s[0]+'</span>'; }
   function copiarTxt(t){
     if(navigator.clipboard&&navigator.clipboard.writeText){ return navigator.clipboard.writeText(t).then(function(){return true;},function(){return false;}); }
@@ -11072,7 +11087,7 @@ window.haMktX=(function(){
     if(!f){
       h+='<div style="font-size:12.5px;color:var(--g4);margin:8px 0 12px">Gere o link e envie ao cliente. Ele preenche os dados e aceita as condições no telemóvel, e a ficha fica guardada aqui.</div><button class="btn bp bsm" onclick="haDossie.gerar()">Gerar link da ficha</button>';
     } else if(!f.preenchidaEm){
-      h+='<div style="font-size:12.5px;color:var(--g4);margin:8px 0 8px">Link enviado a '+quando(f.criadaEm)+'. Assim que o cliente aceitar, aparece aqui.</div>'+
+      h+='<div style="font-size:12.5px;color:var(--g4);margin:8px 0 8px">'+(f.auto?'Link pronto a enviar, criado a ':'Link criado a ')+quando(f.criadaEm)+'. Assim que o cliente aceitar, aparece aqui.</div>'+
         '<input class="fi" readonly value="'+E(link(f))+'" onclick="this.select()" style="margin-bottom:8px">'+
         '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn bp bsm" onclick="haDossie.copiar(\''+f.id+'\')">Copiar link</button>'+
         (a&&d9(a.m&&(a.m.tel||a.m.contacto||a.m.whatsapp))?'<button class="btn bs bsm" onclick="haDossie.whats(\''+f.id+'\')">Enviar por WhatsApp</button>':'')+
@@ -11095,7 +11110,7 @@ window.haMktX=(function(){
     var F=fichas().slice().sort(function(x,y){ return String(y.preenchidaEm||y.criadaEm).localeCompare(String(x.preenchidaEm||x.criadaEm)); });
     var rows=F.length?F.map(function(f){
       var nome=(f.dados&&f.dados.nome)||f.para||'Sem nome', emp=f.dados&&f.dados.empresa;
-      return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--g6)"><div style="flex:1;min-width:0"><b style="font-size:13px">'+E(nome)+'</b>'+(emp?'<span style="color:var(--g4);font-size:12px"> · '+E(emp)+'</span>':'')+'<div style="font-size:11.5px;color:var(--g4)">'+(f.preenchidaEm?'Aceite a '+quando(f.preenchidaEm):'Link criado a '+quando(f.criadaEm))+'</div></div>'+chip(f)+
+      return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--g6)"><div style="flex:1;min-width:0"><b style="font-size:13px">'+E(nome)+'</b>'+(emp?'<span style="color:var(--g4);font-size:12px"> · '+E(emp)+'</span>':'')+'<div style="font-size:11.5px;color:var(--g4)">'+(f.preenchidaEm?'Aceite a '+quando(f.preenchidaEm):(f.auto?'Link pronto a enviar, criado a ':'Link criado a ')+quando(f.criadaEm))+'</div></div>'+chip(f)+
         (f.preenchidaEm?'<button class="btn bs bsm" onclick="haDossie.ver(\''+f.id+'\')">Ver</button>':'<button class="btn bs bsm" onclick="haDossie.copiar(\''+f.id+'\')">Copiar link</button>')+'</div>';
     }).join(''):'<div style="font-size:12.5px;color:var(--g4);padding:10px 0">Ainda não há fichas. Crie o primeiro link acima.</div>';
     mostrar(cab('Fichas de adesão','Cada cliente recebe o seu link e preenche sozinho')+
@@ -11126,7 +11141,7 @@ window.haMktX=(function(){
   function refresh(){ if(atual&&atual.lista) renderLista(); else if(atual&&atual.a) render(); }
   window.haDossie={
     abrir:function(i){ var a=(window._haVista||[])[i]; if(!a) return; atual={a:a}; render(); sync().then(function(){ if(atual&&atual.a===a) render(); }); },
-    lista:function(){ atual={lista:true}; renderLista(); sync().then(function(){ if(atual&&atual.lista) renderLista(); }); },
+    lista:function(){ auto(); atual={lista:true}; renderLista(); sync().then(function(){ if(atual&&atual.lista) renderLista(); }); },
     fechar:fechar,
     tag:function(a){ var f=fichaDe(a); return f?(f.preenchidaEm?' · ficha ✓':' · ficha enviada'):''; },
     gerar:function(){ if(!atual||!atual.a) return; var f=fichaDe(atual.a); if(!f){ fichas().push({id:uid(),token:rnd(),key:atual.a.k,para:atual.a.nome,criadaEm:new Date().toISOString()}); save(); } render(); },
@@ -11143,7 +11158,11 @@ window.haMktX=(function(){
       w.document.close(); setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },300); },
     sync:sync
   };
-  var t=setInterval(function(){ if(typeof _loadOK!=='undefined'&&_loadOK){ clearInterval(t); sync(); setInterval(sync,180000); } },2000);
+  var t=setInterval(function(){ if(typeof _loadOK!=='undefined'&&_loadOK){ clearInterval(t); sync().then(auto); setInterval(function(){ sync().then(auto); },180000); } },2000);
+  if(typeof window.saveVendaRapida==='function'){
+    var guardar=window.saveVendaRapida;
+    window.saveVendaRapida=function(){ var r=guardar.apply(this,arguments); auto(); return r; };
+  }
 })();
 </script>
 
