@@ -50,6 +50,14 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
 .ok{text-align:center;padding:34px 22px}
 .ok .tick{width:54px;height:54px;border-radius:50%;background:#e6f6ef;color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 14px}
 .hide{display:none!important}
+.pad{position:relative}
+.pad canvas{width:100%;height:180px;display:block;background:#fff;border:1.5px dashed #c3cbd6;border-radius:14px;touch-action:none}
+.pad.tem canvas{border:1.5px solid var(--ink)}
+.pad span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a9b3c1;pointer-events:none}
+.pad.tem span{display:none}
+.pad i{position:absolute;left:22px;right:22px;bottom:38px;border-bottom:1px solid #e3e8ef;pointer-events:none}
+.limpar{display:block;margin:6px 0 0 auto;background:none;border:0;padding:0;color:var(--acc);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sig{display:block;max-width:260px;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px}
 .foot{color:var(--mut);font-size:12px;text-align:center;margin-top:18px}
 .sum dt{font-size:12px;color:var(--mut);margin-top:10px}.sum dd{margin:2px 0 0;font-weight:600}
 @media print{.top,.btn,.foot,#form-card .f,#acao{display:none!important}body{background:#fff}.card{border:0;padding:0}}
@@ -153,7 +161,10 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
 <div class="card">
   <h2>14. Assinatura</h2>
   <label class="chk"><input type="checkbox" id="aceito"><span>Li e aceito todas as condições desta ficha. *</span></label>
-  <div class="f" style="margin-top:14px"><label class="l" for="assinatura">Assinatura: escreva o seu nome completo *</label><input type="text" id="assinatura" autocomplete="off"></div>
+  <div class="f" style="margin-top:14px"><label class="l" for="assinatura">Nome completo *</label><input type="text" id="assinatura" autocomplete="off"></div>
+  <div class="f"><span class="l" style="display:block;font-size:13px;font-weight:600;margin:0 0 5px">Assinatura *</span>
+    <div class="pad"><canvas id="pad" aria-label="Assine aqui com o dedo"></canvas><span id="dica">Assine aqui com o dedo</span><i></i></div>
+    <button type="button" class="limpar hide" id="limpar">Apagar e assinar outra vez</button></div>
   <p class="err" id="err" role="alert"></p>
   <button class="btn" id="enviar" type="submit">Aceitar e enviar a ficha</button>
 </div>
@@ -218,6 +229,16 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
     document.querySelector('h1').textContent='Ficha de Adesão: '+S.n;
     if(lab){ document.title='Ficha de Adesão — Advance Lab'; document.querySelector('.top b').textContent=marca; document.querySelector('.foot').textContent='Advance Lab · hubadvance.pt'; document.querySelector('.top img').classList.add('hide'); }
   }
+  /* Assinatura com o dedo (ou rato), como na ficha da Academy */
+  var cv=$('pad'), ctx=cv.getContext('2d'), traco=0, ult=null, W=0;
+  function preparar(){ if(W||!cv.clientWidth) return; W=cv.clientWidth; var k=Math.max(1,Math.min(2,window.devicePixelRatio||1)); cv.width=W*k; cv.height=180*k; ctx.scale(k,k); ctx.lineWidth=2.4; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#0f172a'; }
+  function pos(e){ var r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*180/r.height}; }
+  cv.addEventListener('pointerdown',function(e){ e.preventDefault(); preparar(); ult=pos(e); if(cv.setPointerCapture) cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove',function(e){ if(!ult) return; e.preventDefault(); var p=pos(e); ctx.beginPath(); ctx.moveTo(ult.x,ult.y); ctx.lineTo(p.x,p.y); ctx.stroke(); traco+=Math.hypot(p.x-ult.x,p.y-ult.y); ult=p; if(traco>0){ cv.parentNode.classList.add('tem'); $('limpar').classList.remove('hide'); } });
+  ['pointerup','pointercancel'].forEach(function(t){ window.addEventListener(t,function(){ ult=null; }); });
+  $('limpar').addEventListener('click',function(){ ctx.clearRect(0,0,W,180); traco=0; cv.parentNode.classList.remove('tem'); this.classList.add('hide'); });
+  preparar();
+  function desenho(){ var o=document.createElement('canvas'); o.width=480; o.height=Math.round(480*180/W); var c=o.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,o.width,o.height); c.drawImage(cv,0,0,o.width,o.height); return o.toDataURL('image/png'); }
   $('form').addEventListener('submit',async function(e){
     e.preventDefault(); erro('');
     var nome=v('nome'), empresa=v('empresa'), nif=v('nif'), tel=v('telefone'), email=v('email'), ass=v('assinatura');
@@ -227,8 +248,10 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
     if(tel.replace(/\D/g,'').length<9){ erro('O telefone não parece estar certo.'); return; }
     if(!img){ erro('Escolha uma opção sobre o uso de imagem.'); return; }
     if(!$('aceito').checked){ erro('Para enviar, tem de aceitar as condições.'); return; }
-    if(ass.length<5||ass.indexOf(' ')<0){ erro('Escreva o seu nome completo na assinatura.'); return; }
-    var body={token:token,nome:nome,empresa:empresa,nif:nif,telefone:tel,email:email,instagram:v('instagram'),site:v('site'),assinatura:ass,
+    if(ass.length<5||ass.indexOf(' ')<0){ erro('Escreva o seu nome completo.'); return; }
+    if(traco<60){ erro('Falta assinar no quadro, com o dedo.'); return; }
+    var img_ass=desenho();
+    var body={token:token,nome:nome,empresa:empresa,nif:nif,telefone:tel,email:email,instagram:v('instagram'),site:v('site'),assinatura:ass,assinatura_img:img_ass,
       aceita_condicoes:true,aceita_comunicacoes:$('comunic').checked,autoriza_imagem:img==='sim',versao:S?'SERV-v1-2026-12-26':VERSAO,produto:S?[S.n,S.v+' €',S.d,S.c,S.m,S.p].join(' | '):undefined,user_agent:navigator.userAgent.slice(0,240)};
     $('enviar').disabled=true; $('enviar').textContent='A enviar…';
     try{
@@ -238,8 +261,8 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
       else{
         var d=new Date();
         $('quando').textContent=d.toLocaleDateString('pt-PT')+' às '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
-        $('resumo').innerHTML=[['Cliente',nome],['Empresa',empresa],['NIF',nif],['Telefone',tel],['Email',email],['Assinatura',ass],['Serviço',S?S.n+' · '+S.v+' €':'90D: Acompanhamento de 3 meses · 697 € (IVA incluído)']].map(function(x){
-          var dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=x[0]; dd.textContent=x[1]; return dt.outerHTML+dd.outerHTML; }).join('');
+        $('resumo').innerHTML=[['Cliente',nome],['Empresa',empresa],['NIF',nif],['Telefone',tel],['Email',email],['Nome completo',ass],['Serviço',S?S.n+' · '+S.v+' €':'90D: Acompanhamento de 3 meses · 697 € (IVA incluído)']].map(function(x){
+          var dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=x[0]; dd.textContent=x[1]; return dt.outerHTML+dd.outerHTML; }).join('')+'<dt>Assinatura</dt><dd><img class="sig" alt="Assinatura" src="'+img_ass+'"></dd>';
         $('form').classList.add('hide'); document.querySelector('.lead').classList.add('hide'); document.querySelector('h1').classList.add('hide'); $('feito').classList.remove('hide'); window.scrollTo(0,0);
         return;
       }

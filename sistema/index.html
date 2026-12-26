@@ -11135,7 +11135,7 @@ window.haMktX=(function(){
         (a&&d9(a.m&&(a.m.tel||a.m.contacto||a.m.whatsapp))?'<button class="btn bs bsm" onclick="haDossie.whats(\''+f.id+'\')">Enviar por WhatsApp</button>':'')+
         '<button class="btn bs bsm" onclick="haDossie.atualizar()">Atualizar</button></div>';
     } else {
-      h+='<div style="margin:8px 0 6px">'+respostas(f)+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn bp bsm" onclick="haDossie.imprimir(\''+f.id+'\')">Guardar / imprimir PDF</button></div>';
+      h+='<div style="margin:8px 0 6px">'+respostas(f)+'</div><div data-ass="'+E(f.token)+'"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn bp bsm" onclick="haDossie.imprimir(\''+f.id+'\')">Guardar / imprimir PDF</button></div>';
     }
     if(estadoTab) h+='<div style="margin-top:10px;font-size:12px;color:#B45309">'+estadoTab+'</div>';
     return h;
@@ -11147,6 +11147,7 @@ window.haMktX=(function(){
       return linhaDado(E(nm),(v.data?fmtDate(v.data)+' · ':'')+(v.oferta?'oferta':'pago '+Math.round(pg).toLocaleString('pt-PT')+' €'));
     }).join('')||'<div style="font-size:12.5px;color:var(--g4)">Sem compras registadas.</div>';
     mostrar(cab('Dossiê · '+a.nome,E(tel)+(ig?(tel?' · ':'')+'@'+E(ig):''))+sec('Ficha de adesão')+blocoFicha(f,a)+sec('Compras e serviços')+vs);
+    if(f&&f.preenchidaEm) porAssinatura(f,document.querySelector('#dossie-body [data-ass]'));
   }
   function renderLista(){
     var F=fichas().slice().sort(function(x,y){ return String(y.preenchidaEm||y.criadaEm).localeCompare(String(x.preenchidaEm||x.criadaEm)); });
@@ -11158,12 +11159,15 @@ window.haMktX=(function(){
     mostrar(cab('Fichas de adesão','Cada cliente recebe o seu link e preenche sozinho')+
       '<div style="display:flex;gap:8px;margin-bottom:4px"><input class="fi" id="ficha-novo-nome" placeholder="Para quem é o link? (nome, só para si)" style="flex:1"><button class="btn bp bsm" onclick="haDossie.novo()">Criar link</button></div>'+(estadoTab?'<div style="margin:8px 0;font-size:12px;color:#B45309">'+estadoTab+'</div>':'')+rows);
   }
+  /* O desenho da assinatura fica só na tabela (não entra nos dados do sistema) e é lido ao abrir a ficha. */
+  async function assinaturaImg(f){ try{ var r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+TAB+'?select=assinatura_img&token=eq.'+encodeURIComponent(f.token),{headers:hdr(),cache:'no-store'}); var x=(await r.json())[0]; var s=x&&x.assinatura_img; return /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(s||'')?'<img alt="Assinatura" src="'+s+'" style="display:block;max-width:260px;width:100%;margin:6px 0;border:1px solid #e2e8f0;border-radius:10px">':''; }catch(e){ return ''; } }
+  function porAssinatura(f,el){ assinaturaImg(f).then(function(h){ if(el&&h) el.innerHTML=h; }); }
   function achar(id){ return fichas().find(function(f){ return String(f.id)===String(id); }); }
   async function sync(){
     if(ocupado||typeof DB==='undefined'||typeof _loadOK==='undefined'||!_loadOK||typeof CONFIG==='undefined'||!CONFIG.SUPABASE_URL) return false;
     ocupado=true;
     try{
-      var r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+TAB+'?select=*&order=id.desc&limit=300',{headers:hdr(),cache:'no-store'});
+      var r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+TAB+'?select=token,nome,empresa,nif,telefone,email,instagram,site,assinatura,aceita_comunicacoes,autoriza_imagem,produto,versao,preenchida_em&order=id.desc&limit=300',{headers:hdr(),cache:'no-store'});
       if(!r.ok){ estadoTab=(r.status===404||r.status===400)?'A tabela das fichas ainda não foi criada no Supabase (correr o ficheiro supabase-fichas.sql).':'Não foi possível ler as fichas agora.'; return false; }
       estadoTab='';
       var rows=await r.json(), mud=0, nomes=[];
@@ -11193,11 +11197,11 @@ window.haMktX=(function(){
       var txt='Olá! Segue a ficha do seu '+(f.snap?'serviço ('+f.snap.n+')':'acompanhamento 90D')+'.\nÉ só preencher os seus dados e aceitar as condições:\n'+link(f); window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(txt),'_blank'); },
     atualizar:function(){ sync().then(refresh); },
     ver:function(id){ var f=achar(id); if(!f) return; abertoF=f; var d=f.dados||{};
-      mostrar(cab('Ficha · '+(d.nome||f.para),chip(f))+'<div style="margin-top:8px">'+respostas(f)+'</div><div style="display:flex;gap:6px;margin-top:14px"><button class="btn bp bsm" onclick="haDossie.imprimir(\''+f.id+'\')">Guardar / imprimir PDF</button><button class="btn bs bsm" onclick="haDossie.lista()">Voltar</button></div>'); },
+      mostrar(cab('Ficha · '+(d.nome||f.para),chip(f))+'<div style="margin-top:8px">'+respostas(f)+'</div><div data-ass="1"></div><div style="display:flex;gap:6px;margin-top:14px"><button class="btn bp bsm" onclick="haDossie.imprimir(\''+f.id+'\')">Guardar / imprimir PDF</button><button class="btn bs bsm" onclick="haDossie.lista()">Voltar</button></div>'); porAssinatura(f,document.querySelector('#dossie-body [data-ass]')); },
     imprimir:function(id){ var f=achar(id); if(!f) return; var w=window.open('','_blank'); if(!w){ try{ toast('Permita janelas pop-up para imprimir','#C0392B'); }catch(e){} return; }
       w.document.write('<!doctype html><meta charset="utf-8"><title>Ficha de Adesão — '+E((f.dados&&f.dados.nome)||'')+'</title><style>body{font:14px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#0f172a;max-width:720px;margin:32px auto;padding:0 20px}h1{font-size:22px;margin:0 0 4px}small{color:#64748b}.r{display:flex;gap:12px;padding:8px 0;border-top:1px solid #e2e8f0}.r div:first-child{width:200px;color:#64748b;flex:none}</style><h1>Ficha de Adesão: '+E(f.snap?f.snap.n:'Acompanhamento 3 Meses')+'</h1><small>Hub Advance Solutions · '+E(f.snap?f.snap.v+' €':'90D · 697 € (IVA incluído)')+'</small><div style="margin:18px 0">'+
-        respostas(f).replace(/<div style="display:flex[^>]*>/g,'<div class="r">').replace(/<div style="width:150px[^>]*>/g,'<div>').replace(/<div style="font-weight:500[^>]*>/g,'<div>')+'</div><small>O Cliente aceitou as condições da ficha (versão '+E((f.dados&&f.dados.versao)||'')+') em '+quando(f.preenchidaEm)+'.</small>');
-      w.document.close(); setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },300); },
+        respostas(f).replace(/<div style="display:flex[^>]*>/g,'<div class="r">').replace(/<div style="width:150px[^>]*>/g,'<div>').replace(/<div style="font-weight:500[^>]*>/g,'<div>')+'</div><div id="ass"></div><small>O Cliente aceitou as condições da ficha (versão '+E((f.dados&&f.dados.versao)||'')+') em '+quando(f.preenchidaEm)+'.</small>');
+      w.document.close(); assinaturaImg(f).then(function(h){ try{ w.document.getElementById('ass').innerHTML=h; }catch(e){} setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },300); }); },
     sync:sync
   };
   var t=setInterval(function(){ if(typeof _loadOK!=='undefined'&&_loadOK){ clearInterval(t); sync().then(auto); setInterval(function(){ sync().then(auto); },180000); } },2000);
