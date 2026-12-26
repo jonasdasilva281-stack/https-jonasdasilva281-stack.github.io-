@@ -194,13 +194,24 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99
   function v(i){ return ($(i).value||'').trim(); }
   /* Ficha de um serviço: os dados do produto vêm no link (&k=s#d=…). Sem eles, o link é inválido. */
   var S=null;
-  if(new URLSearchParams(location.search).get('k')==='s'){
+  function invalido(m){ $('main').classList.add('hide'); if(m) $('invalido').querySelector('p').textContent=m; $('invalido').classList.remove('hide'); }
+  if(/^#d=/.test(location.hash)){   /* links antigos, com os dados no próprio link */
     try{
       var bin=atob(location.hash.replace(/^#d=/,'').replace(/-/g,'+').replace(/_/g,'/'));
       S=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,function(c){return c.charCodeAt(0);})));
       if(!S.n||!S.v) throw 0;
     }catch(x){ $('main').classList.add('hide'); $('invalido').classList.remove('hide'); return; }
     montar();
+  } else {   /* link curto: o serviço é lido pelo código secreto. Sem resposta, nunca se mostram outras condições. */
+    $('main').classList.add('hide');
+    fetch(URL_+'/rest/v1/rpc/ficha_publica',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:token})})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(d){
+        if(!d){ invalido('Este link ainda não está disponível. Tente de novo daqui a um minuto ou peça à Hub Advance Solutions um novo link.'); return; }
+        if(d.snap){ S=d.snap; montar(); }
+        $('main').classList.remove('hide'); preparar();
+      })
+      .catch(function(){ invalido('Não foi possível abrir a ficha. Verifique a internet e recarregue a página.'); });
   }
   /* Ficha do braço educacional (S.a==='m'): encontros, faltas e materiais, com a marca Advance Lab. */
   function montar(){
