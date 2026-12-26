@@ -4017,7 +4017,7 @@ function saveVendaRapida(){
   if(!cliente||!valor){toast('Preenche cliente e valor','#C0392B');return;}
   if(!produto||!prodPorNome(produto)){toast('⚠ Toda a compra tem de estar ligada a um produto','#C0392B');return;}
   var _mb=DB.mentorados.find(function(m){return m.nome===cliente;}), _ub=_mb&&haProg.ultimo(_mb);
-  if(_ub&&_ub.produto!==produto&&!haProg.concluida(_ub)){ toast('⏳ '+cliente+' ainda está em '+_ub.produto+(haProg.fim(_ub)?' até '+fmtDate(haProg.fim(_ub)):'')+'. Só pode começar o próximo depois de terminar.','#C0392B'); return; }
+  if(_ub&&_ub.produto!==produto&&!haProg.concluida(_ub)&&!confirm(cliente+' ainda está em '+_ub.produto+(haProg.fim(_ub)?' até '+fmtDate(haProg.fim(_ub)):'')+'.\n\nRegistar também '+produto+'?')) return;
   const vlParcela=parseFloat((valor/parcelas).toFixed(2));
   const datas=gerarDatas(dataInicio,parcelas);
   const grupoId=uid();
