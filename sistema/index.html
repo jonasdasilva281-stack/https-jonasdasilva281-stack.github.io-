@@ -12676,5 +12676,91 @@ body.area-mentorias .ni.ni-conv,body.area-solutions .ni.ni-cv{display:flex}
   window.haP2=tentar;
 })();
 </script>
+<!-- RITUAIS 2027 (bloco aditivo) -->
+<script>
+(function(){
+  var ACADEMY=false;
+  var OFFICE='https://claude.ai/artifact/LoPmhtqoe633jv6uXdrqXy';
+  var R=[
+    ['receita','Comité de Receita','Segunda, quarta e sexta','Começar pelo que foi prometido: feito ou não feito. Depois leads, contactos e reuniões.'],
+    ['qualidade','Comité de Qualidade','Segunda','Do primeiro contacto ao pós-venda. Nota de 0 a 100, meta 85. Atacar o que está no vermelho.'],
+    ['geral','Reunião geral','De 15 em 15 dias','Meta, quanto falta, o que está no vermelho e próximos passos.'],
+    ['resultados','Reunião de Resultados','Até dia 5','Facto, causa, ação, dono e prazo. Três meses na mesma direção são tendência.'],
+    ['custos','Controlo de custos','Até dia 5','Gastos por pacote, com teto e dono. Não cortar o que piora a entrega.']];
+  var cache={},nota='';
+  function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+  function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function dia(x){var d=new Date(x);return !x||isNaN(d)?'':ymd(d);}
+  function desde(){var d=new Date();d.setDate(d.getDate()-6);return ymd(d);}
+  function area(){if(ACADEMY)return window.__tok?'academy':null;var a=window.HA_AREA;return a==='mentorias'||a==='solutions'?a:null;}
+  function hdr(){return {apikey:SUPA_KEY,Authorization:'Bearer '+(window.__tok||SUPA_KEY),'Content-Type':'application/json'};}
+  function ler(a){
+    if(!ACADEMY){return (DB.rituais2027&&DB.rituais2027[a])||{};}
+    return cache;
+  }
+  function gravar(a,s,antes){
+    if(!ACADEMY){DB.rituais2027=DB.rituais2027||{};DB.rituais2027[a]=s;if(typeof window.save==='function')window.save();return desenhar();}
+    cache=s;desenhar();
+    fetch(SUPA_URL+'/rest/v1/academy_data',{method:'POST',headers:Object.assign(hdr(),{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({id:'rituais2027',data:s,updated_at:new Date().toISOString()})})
+      .then(function(r){if(!r.ok)throw 0;}).catch(function(){cache=antes;nota='Não gravou. Tente outra vez.';desenhar();});
+  }
+  function numeros(a){
+    var i=desde();
+    if(ACADEMY){
+      return fetch(SUPA_URL+'/rest/v1/academy_data?id=eq.main&select=data',{headers:hdr(),cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(x){
+        var L=((x[0]&&x[0].data&&x[0].data.sales)||{}).leads||[];
+        var n=function(e){return L.filter(function(l){return l.stage===e;}).length;};
+        return [['Leads com registo nos últimos 7 dias',L.filter(function(l){return (l.historico||[]).some(function(h){return dia(h.data)>=i;});}).length],['Em Lead',n('Lead')],['Em negociação',n('Negociação')],['Inscritas',n('Inscrito')]];
+      });
+    }
+    var L=(DB.leads||[]).filter(function(l){return (l.area||'mentorias')===a;}),ids={};L.forEach(function(l){ids[l.id]=1;});
+    var P=((DB.prospecao&&DB.prospecao.lista)||[]).filter(function(p){return (p.area||'mentorias')===a;});
+    var ab=P.reduce(function(n,p){return n+(p.msgs||[]).filter(function(m){return typeof m.p==='number'&&m.d>=i;}).length;},0);
+    var Re=(DB.reunioes||[]).filter(function(r){return r.personType==='lead'&&ids[r.personId]&&r.data>=i&&r.data<=ymd(new Date());});
+    return Promise.resolve([['Leads novas',L.filter(function(l){return dia(l.createdAt)>=i;}).length],['Abordagens',ab],['Reuniões (até hoje)',Re.length],['Reuniões feitas',Re.filter(function(r){return r.estado==='realizada';}).length]]);
+  }
+  var ov=document.createElement('div');ov.id='rit27-ov';
+  ov.style.cssText='display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,20,30,.55);overflow:auto;padding:16px 10px;font:14px/1.45 Inter,system-ui,sans-serif';
+  var st=document.createElement('style');
+  st.textContent='#rit27-box{max-width:640px;margin:auto;background:#fff;color:#17242d;border-radius:14px;padding:18px}#rit27-box h2{font-size:19px;margin:0}#rit27-box .k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}#rit27-box .k div{border:1px solid #d8e0e7;border-radius:10px;padding:10px}#rit27-box .k b{display:block;font-size:22px}#rit27-box small{color:#627381;display:block}#rit27-box section{border-top:1px solid #d8e0e7;padding:12px 0}#rit27-box button,#rit27-box a.b{border:1px solid #d8e0e7;background:#fff;color:#17242d;border-radius:8px;padding:9px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-block;margin:6px 6px 0 0}#rit27-box input{box-sizing:border-box;width:100%;border:1px solid #d8e0e7;border-radius:8px;padding:9px;font:16px Inter,system-ui,sans-serif;margin-top:6px}';
+  function desenhar(){
+    var a=area();if(!a||ov.style.display==='none')return;
+    var s=ler(a),h=ymd(new Date());
+    ov.firstChild.innerHTML='<button type="button" id="rit27-x" style="float:right">Fechar</button><h2>Rituais 2027</h2><small>'+(ACADEMY?'Academy Rafa Mendonça':a==='solutions'?'Hub Advance Solutions':'Advance Lab')+' · números dos últimos 7 dias, tirados deste sistema</small><div class="k" id="rit27-k"></div><a class="b" href="'+OFFICE+'" target="_blank" rel="noopener">Abrir o Escritório Virtual</a><small>'+E(nota)+'</small>'+R.map(function(r){
+      var x=s[r[0]]||{};
+      return '<section><b>'+r[1]+'</b><small>'+r[2]+'</small><div>'+r[3]+'</div>'+
+        (x.prometido?'<small style="margin-top:6px">Prometido: <b style="display:inline">'+E(x.prometido)+'</b></small><button type="button" data-f="1" data-r="'+r[0]+'">Feito</button><button type="button" data-f="0" data-r="'+r[0]+'">Não feito</button>':'')+
+        (x.ultimo?'<small>Último: '+E(x.ultimo)+'</small>':'')+
+        '<input maxlength="200" id="rit27-i-'+r[0]+'" placeholder="Compromisso até à próxima reunião" aria-label="Compromisso, '+r[1]+'"><button type="button" data-g="'+r[0]+'">Guardar compromisso</button></section>';
+    }).join('');
+    numeros(a).then(function(N){var k=document.getElementById('rit27-k');if(k&&area()===a)k.innerHTML=N.map(function(n){return '<div><b>'+n[1]+'</b><small>'+n[0]+'</small></div>';}).join('');})
+      .catch(function(){var k=document.getElementById('rit27-k');if(k)k.innerHTML='<small>Não foi possível ler os números agora.</small>';});
+  }
+  function abrir(){
+    nota='';ov.style.display='block';
+    if(!ACADEMY)return desenhar();
+    ov.firstChild.innerHTML='A carregar…';
+    fetch(SUPA_URL+'/rest/v1/academy_data?id=eq.rituais2027&select=data',{headers:hdr(),cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(x){cache=(x[0]&&x[0].data)||{};desenhar();})
+      .catch(function(){ov.firstChild.innerHTML='<button type="button" id="rit27-x">Fechar</button><p>Não foi possível abrir os rituais agora.</p>';});
+  }
+  ov.addEventListener('click',function(e){
+    var t=e.target,a=area();
+    if(t===ov||t.id==='rit27-x'){ov.style.display='none';return;}
+    if(!a||!(t.dataset.g||t.dataset.r))return;
+    var antes=ler(a),s=JSON.parse(JSON.stringify(antes)),k=t.dataset.g||t.dataset.r,x=s[k]=s[k]||{};nota='';
+    if(t.dataset.g){var v=document.getElementById('rit27-i-'+k).value.trim();if(!v)return;x.prometido=v;}
+    else{x.ultimo=x.prometido+' · '+(t.dataset.f==='1'?'FEITO':'NÃO FEITO')+' · '+ymd(new Date());(x.historico=x.historico||[]).push(x.ultimo);x.prometido='';}
+    gravar(a,s,antes);
+  });
+  var btn=document.createElement('button');btn.type='button';btn.textContent='Rituais 2027';
+  btn.style.cssText='position:fixed;left:12px;bottom:12px;z-index:99998;border:0;border-radius:99px;padding:11px 16px;background:#17242d;color:#fff;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer;display:none';
+  btn.onclick=abrir;
+  var box=document.createElement('div');box.id='rit27-box';ov.appendChild(box);
+  document.head.appendChild(st);document.body.appendChild(ov);document.body.appendChild(btn);
+  setInterval(function(){var a=area();btn.style.display=a?'':'none';if(!a)ov.style.display='none';},800);
+})();
+</script>
+<!-- FIM RITUAIS 2027 -->
 </body>
 </html>
