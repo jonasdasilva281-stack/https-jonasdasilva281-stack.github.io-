@@ -8357,7 +8357,8 @@ window.haFinR=(function(){
   function chave(){ return todayISO()+'|'+(ga()||'geral'); }
   function ticks(){ DB.finRotina=DB.finRotina||{}; return DB.finRotina; }
   function tel(c){ var m=(DB.mentorados||[]).concat(DB.leads||[]).find(function(x){return x.nome===c;}); var n=m?normalizeTel(m.tel||m.contacto||''):''; return n&&n.length>=6?n:''; }
-  function render(){
+  function render(){ if(window.haArea) window.haArea(pintar); else pintar(); }
+  function pintar(){
     var P=document.getElementById('p-financeiro'); if(!P) return;
     var box=document.getElementById('fin-rotina'); if(!box){ box=document.createElement('div'); box.id='fin-rotina'; box.style.marginBottom='16px'; P.insertBefore(box,P.firstChild); }
     var sol=ga()==='solutions'; TAREFAS=sol?TS:TM; var hoje=todayISO(), mes=hoje.slice(0,7), ini=seg(hoje), PG=DB.pagamentos||[], DS=DB.despesas||[];
@@ -9814,7 +9815,7 @@ window.haFinX=(function(){
   function objAno(){
     var ano=new Date().getFullYear(), sv=(DB.finObjAno||{})[chaveAno()];
     if(sv!=null&&sv!=='') return {v:+sv,def:false};
-    var soma=0,n=0; for(var m=1;m<=12;m++){ var mm=ano+'-'+('0'+m).slice(-2), f=DB.funil&&DB.funil.meses&&DB.funil.meses[mm]; if(f&&f.metas&&f.metas.faturado!=null){ soma+=+f.metas.faturado; n++; } }
+    var soma=0,n=0; for(var m=1;m<=12;m++){ var mm=ano+'-'+('0'+m).slice(-2), f=ga()!=='solutions'&&DB.funil&&DB.funil.meses&&DB.funil.meses[mm]; if(f&&f.metas&&f.metas.faturado!=null){ soma+=+f.metas.faturado; n++; } }
     return {v:n?soma+(12-n)*metaMes(todayISO().slice(0,7)):12*metaMes(todayISO().slice(0,7)),def:true};
   }
   function seg(){
@@ -9885,7 +9886,8 @@ window.haFinX=(function(){
     var sol=ga()==='solutions', tk=((DB.finRotina||{})[todayISO()+'|'+(ga()||'geral')])||{}, feitos=Object.keys(tk).length;
     det.firstChild.innerHTML='💰 Rotina financeira de sexta-feira <small>'+(sol?'9h00–10h00':'11h00–12h00')+' · '+feitos+' de 4 feitos</small>';
   }
-  function render(){
+  function render(){ if(window.haArea) window.haArea(pintar); else pintar(); }
+  function pintar(){
     var P=document.getElementById('p-financeiro'); if(!P) return;
     var m=document.getElementById('fin-metas'); if(!m){ m=document.createElement('div'); m.id='fin-metas'; var bt=P.firstElementChild; P.insertBefore(m,bt&&bt.nextSibling); }
     m.innerHTML=metas();
